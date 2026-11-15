@@ -1,0 +1,49 @@
+using UnityEngine;
+
+namespace FlightSimulator.Flight
+{
+    /// <summary>
+    /// Tuning values for a plane model. Stored as an asset so different planes
+    /// (player fighter, enemy variants) share the same code with different numbers,
+    /// and so they can be tweaked in the Inspector without touching code.
+    /// </summary>
+    [CreateAssetMenu(fileName = "PlaneStats", menuName = "Flight Simulator/Plane Stats")]
+    public class PlaneStats : ScriptableObject
+    {
+        [Header("Mass and engine")]
+        [Tooltip("Rigidbody mass in kilograms.")]
+        [SerializeField, Min(1f)] private float mass = 9000f;
+
+        [Tooltip("Engine force in newtons at full throttle.")]
+        [SerializeField, Min(0f)] private float maxThrust = 120000f;
+
+        [Header("Aerodynamics")]
+        [Tooltip("Lift force per (m/s)^2 of forward speed at the reference angle of attack.")]
+        [SerializeField, Min(0f)] private float liftCoefficient = 1.2f;
+
+        [Tooltip("Drag force per (m/s)^2 along the direction of travel. Sets the top speed.")]
+        [SerializeField, Min(0f)] private float dragCoefficient = 0.35f;
+
+        [Tooltip("Below this forward speed (m/s) the wings stop producing enough lift: the plane stalls.")]
+        [SerializeField, Min(0f)] private float stallSpeed = 45f;
+
+        [Header("Handling")]
+        [Tooltip("Pitch rotation speed in degrees per second at full stick.")]
+        [SerializeField, Min(0f)] private float pitchRate = 60f;
+
+        [Tooltip("Roll rotation speed in degrees per second at full stick.")]
+        [SerializeField, Min(0f)] private float rollRate = 180f;
+
+        [Tooltip("Yaw rotation speed in degrees per second at full rudder.")]
+        [SerializeField, Min(0f)] private float yawRate = 20f;
+
+        public float Mass => mass;
+        public float MaxThrust => maxThrust;
+        public float LiftCoefficient => liftCoefficient;
+        public float DragCoefficient => dragCoefficient;
+        public float StallSpeed => stallSpeed;
+        public float PitchRate => pitchRate;
+        public float RollRate => rollRate;
+        public float YawRate => yawRate;
+    }
+}
