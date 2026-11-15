@@ -8,6 +8,19 @@ Final project for Programming Paradigms and Techniques (ICAI). An aerial combat 
 - Git and Git LFS (run `git lfs install` once per machine)
 - To train the AI, Python 3.10 with `mlagents` in a `.venv` at the repository root
 
+## Packages
+
+Installed through the Unity Package Manager and listed in `Packages/manifest.json`, so Unity downloads them automatically when the project is opened.
+
+| Package | Version | Used for |
+|---|---|---|
+| Input System (`com.unity.inputsystem`) | 1.20.1 | Keyboard and PlayStation controller input |
+| Cinemachine (`com.unity.cinemachine`) | 6.6.0 | Chase and cockpit cameras |
+| ML-Agents (`com.unity.ml-agents`) | 4.2.0 | Training and running the enemy AI |
+| Universal RP (`com.unity.render-pipelines.universal`) | 17.6.0 | Rendering pipeline |
+
+Active Input Handling is set to the new Input System in Project Settings → Player.
+
 ## Project structure
 
 ```
