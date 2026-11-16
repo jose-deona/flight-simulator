@@ -38,6 +38,7 @@ Assets/
     Models/
     Audio/
     Input/              Input System actions
+    UI/                 HUD layout (UXML), style (USS) and panel settings
     ScriptableObjects/  building templates and plane stats
     Settings/           URP pipeline asset, renderer and global volume profile
   ThirdParty/   external assets
