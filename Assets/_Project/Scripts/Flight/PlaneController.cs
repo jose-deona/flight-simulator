@@ -48,7 +48,8 @@ namespace FlightSimulator.Flight
             ApplyThrust();
             ApplyLift();
             ApplyDrag();
-            // Rotation and stall are added in the next steps.
+            ApplyRotation();
+            // Stall is added in the next step.
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
@@ -98,6 +99,24 @@ namespace FlightSimulator.Flight
 
             float drag = stats.DragCoefficient * speedSquared;
             body.AddForce(-velocity.normalized * drag, ForceMode.Force);
+        }
+
+        /// <summary>
+        /// Turns the plane at the rates in the stats, scaled by the stick.
+        /// Arcade style: the angular velocity is set directly, so the plane
+        /// stops rotating as soon as the stick is released.
+        /// </summary>
+        private void ApplyRotation()
+        {
+            // Unity axes in the plane's local space:
+            // X = pitch (positive is nose down), Y = yaw (positive is nose right),
+            // Z = roll (positive is left wing down).
+            Vector3 localRates = new Vector3(
+                -input.Pitch * stats.PitchRate,
+                input.Yaw * stats.YawRate,
+                -input.Roll * stats.RollRate);
+
+            body.angularVelocity = transform.TransformDirection(localRates * Mathf.Deg2Rad);
         }
     }
 }
