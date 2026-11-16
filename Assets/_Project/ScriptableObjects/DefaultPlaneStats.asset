@@ -20,3 +20,4 @@ MonoBehaviour:
   pitchRate: 60
   rollRate: 180
   yawRate: 20
+  yawStability: 4
