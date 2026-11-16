@@ -39,6 +39,7 @@ Assets/
     Audio/
     Input/              Input System actions
     ScriptableObjects/  building templates and plane stats
+    Settings/           URP pipeline asset, renderer and global volume profile
   ThirdParty/   external assets
 Training/       ML-Agents YAML configs
 Docs/           UML diagrams and documentation
