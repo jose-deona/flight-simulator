@@ -46,6 +46,13 @@ namespace FlightSimulator.City
         [SerializeField] private Material sidewalkMaterial;
         [SerializeField] private Material parkMaterial;
 
+        [Header("Windows")]
+        [Tooltip("Fraction of windows with the light on.")]
+        [SerializeField, Range(0f, 1f)] private float litWindowFraction = 0.25f;
+
+        [Tooltip("Brightness of the lit windows. Above 1 they glow with bloom.")]
+        [SerializeField, Min(0f)] private float windowLightIntensity = 1.5f;
+
         [Header("Ground")]
         [Tooltip("Side of the ground square, in metres. Larger than the city so the horizon is not empty.")]
         [SerializeField, Min(10f)] private float groundSize = 6000f;
@@ -55,6 +62,7 @@ namespace FlightSimulator.City
 
         private readonly List<Building> buildings = new List<Building>();
         private readonly Dictionary<BuildingTemplate, Material> wallMaterials = new Dictionary<BuildingTemplate, Material>();
+        private FacadeTexture facadeTexture;
         private Transform blocksParent;
 
         /// <summary>Every building of the current city.</summary>
@@ -70,7 +78,7 @@ namespace FlightSimulator.City
 
         private void OnDestroy()
         {
-            DestroyWallMaterials();
+            DestroyGeneratedAssets();
         }
 
         /// <summary>Removes the current city, if any, and builds a new one from the seed.</summary>
@@ -82,9 +90,10 @@ namespace FlightSimulator.City
             }
 
             Clear();
-            CreateWallMaterials();
 
             var random = new System.Random(seed);
+            facadeTexture = new FacadeTexture(random, litWindowFraction);
+            CreateWallMaterials();
             CreateGround();
 
             blocksParent = new GameObject("Blocks").transform;
@@ -125,7 +134,7 @@ namespace FlightSimulator.City
                 Destroy(transform.GetChild(i).gameObject);
             }
 
-            DestroyWallMaterials();
+            DestroyGeneratedAssets();
         }
 
         private void CreateGround()
@@ -229,13 +238,17 @@ namespace FlightSimulator.City
             go.transform.SetParent(blocksParent, false);
             go.transform.localPosition = position;
 
-            Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight);
+            Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight) * FacadeTexture.BaysPerTile;
             var building = go.AddComponent<Building>();
             building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial);
             buildings.Add(building);
         }
 
-        /// <summary>One copy of the facade material per template, tinted with the template's wall colour.</summary>
+        /// <summary>
+        /// One copy of the facade material per template, tinted with the template's wall colour,
+        /// with the window texture and the lit windows as emission.
+        /// The facade material must have emission enabled so builds keep the emissive shader variant.
+        /// </summary>
         private void CreateWallMaterials()
         {
             foreach (BuildingTemplate template in templates)
@@ -247,11 +260,16 @@ namespace FlightSimulator.City
 
                 var material = new Material(facadeMaterial) { name = $"{facadeMaterial.name} ({template.name})" };
                 material.color = template.WallColor;
+                material.mainTexture = facadeTexture.Albedo;
+                material.EnableKeyword("_EMISSION");
+                material.SetTexture("_EmissionMap", facadeTexture.Emission);
+                material.SetColor("_EmissionColor", Color.white * windowLightIntensity);
                 wallMaterials.Add(template, material);
             }
         }
 
-        private void DestroyWallMaterials()
+        /// <summary>Frees the materials and textures created by <see cref="Generate"/>.</summary>
+        private void DestroyGeneratedAssets()
         {
             foreach (Material material in wallMaterials.Values)
             {
@@ -259,6 +277,9 @@ namespace FlightSimulator.City
             }
 
             wallMaterials.Clear();
+
+            facadeTexture?.Destroy();
+            facadeTexture = null;
         }
     }
 }
