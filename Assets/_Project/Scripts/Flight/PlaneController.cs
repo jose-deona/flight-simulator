@@ -45,7 +45,15 @@ namespace FlightSimulator.Flight
 
         private void FixedUpdate()
         {
-            // Flight forces are added here in the next steps (thrust, lift, drag, rotation, stall).
+            ApplyThrust();
+            // Lift, drag, rotation and stall are added in the next steps.
+        }
+
+        /// <summary>Engine force along the nose, proportional to the throttle.</summary>
+        private void ApplyThrust()
+        {
+            float thrust = input.Throttle * stats.MaxThrust;
+            body.AddForce(transform.forward * thrust, ForceMode.Force);
         }
     }
 }
