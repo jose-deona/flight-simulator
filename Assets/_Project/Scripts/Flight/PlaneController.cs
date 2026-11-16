@@ -135,13 +135,36 @@ namespace FlightSimulator.Flight
                 input.Yaw * stats.YawRate,
                 -input.Roll * stats.RollRate) * ControlAuthority;
 
-            Vector3 angularVelocity = transform.TransformDirection(localRates * Mathf.Deg2Rad);
+            Vector3 localAngularVelocity = localRates * Mathf.Deg2Rad;
+            localAngularVelocity.y += TailFinYawRate();
+
+            Vector3 angularVelocity = transform.TransformDirection(localAngularVelocity);
             if (IsStalled)
             {
                 angularVelocity += StallNoseDrop();
             }
 
             body.angularVelocity = angularVelocity;
+        }
+
+        /// <summary>
+        /// Tail fin effect, in radians per second around the plane's up axis.
+        /// When the plane slips sideways (for example because banking tilted the lift
+        /// to one side), the fin swings the nose towards the direction of travel.
+        /// Without it a banked plane keeps pointing the same way and barely turns.
+        /// Like the other controls, it fades out below the stall speed.
+        /// </summary>
+        private float TailFinYawRate()
+        {
+            Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
+            if (localVelocity.z <= 1f)
+            {
+                return 0f;
+            }
+
+            // Angle between the nose and the direction of travel seen from above; positive when slipping right.
+            float sideslip = Mathf.Atan2(localVelocity.x, localVelocity.z);
+            return sideslip * stats.YawStability * ControlAuthority;
         }
 
         /// <summary>
