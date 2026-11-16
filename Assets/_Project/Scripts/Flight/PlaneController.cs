@@ -46,7 +46,9 @@ namespace FlightSimulator.Flight
         private void FixedUpdate()
         {
             ApplyThrust();
-            // Lift, drag, rotation and stall are added in the next steps.
+            ApplyLift();
+            ApplyDrag();
+            // Rotation and stall are added in the next steps.
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
@@ -54,6 +56,48 @@ namespace FlightSimulator.Flight
         {
             float thrust = input.Throttle * stats.MaxThrust;
             body.AddForce(transform.forward * thrust, ForceMode.Force);
+        }
+
+        /// <summary>
+        /// Upward force from the wings, along the plane's up axis.
+        /// Grows with forward speed squared and with the angle of attack
+        /// (nose above the direction of travel gives more lift, below gives less).
+        /// </summary>
+        private void ApplyLift()
+        {
+            float speed = ForwardSpeed;
+            if (speed <= 0f)
+            {
+                return;
+            }
+
+            float lift = stats.LiftCoefficient * speed * speed * AngleOfAttackFactor();
+            body.AddForce(transform.up * lift, ForceMode.Force);
+        }
+
+        /// <summary>
+        /// 1 when flying exactly where the nose points, up to 2 with the nose
+        /// raised 10 degrees above the direction of travel, 0 when 10 degrees below.
+        /// </summary>
+        private float AngleOfAttackFactor()
+        {
+            Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
+            float angleOfAttack = Mathf.Atan2(-localVelocity.y, localVelocity.z) * Mathf.Rad2Deg;
+            return Mathf.Clamp(1f + angleOfAttack / 10f, 0f, 2f);
+        }
+
+        /// <summary>Air resistance against the direction of travel, grows with speed squared.</summary>
+        private void ApplyDrag()
+        {
+            Vector3 velocity = body.linearVelocity;
+            float speedSquared = velocity.sqrMagnitude;
+            if (speedSquared < 0.0001f)
+            {
+                return;
+            }
+
+            float drag = stats.DragCoefficient * speedSquared;
+            body.AddForce(-velocity.normalized * drag, ForceMode.Force);
         }
     }
 }
