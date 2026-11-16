@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace FlightSimulator.UI
 {
     /// <summary>
-    /// Shows the plane's speed, altitude and throttle on screen.
+    /// Shows the plane's speed, altitude and throttle on screen, and a warning while it is stalled.
     /// The layout and style live in FlightHud.uxml / FlightHud.uss (assigned to the
     /// UIDocument); this class only finds the elements by name and fills them in.
     /// </summary>
@@ -13,6 +13,7 @@ namespace FlightSimulator.UI
     public class FlightHud : MonoBehaviour
     {
         private const float MetresPerSecondToKmPerHour = 3.6f;
+        private const string StallWarningVisibleClass = "stall-warning--visible";
 
         [Tooltip("Plane whose data is shown.")]
         [SerializeField] private PlaneController plane;
@@ -21,6 +22,7 @@ namespace FlightSimulator.UI
         private Label altitudeValue;
         private Label throttleValue;
         private VisualElement throttleFill;
+        private VisualElement stallWarning;
 
         // Last values written, so the labels are only rebuilt when the number changes.
         private int shownSpeed = int.MinValue;
@@ -41,6 +43,7 @@ namespace FlightSimulator.UI
             altitudeValue = root.Q<Label>("altitude-value");
             throttleValue = root.Q<Label>("throttle-value");
             throttleFill = root.Q<VisualElement>("throttle-fill");
+            stallWarning = root.Q<VisualElement>("stall-warning");
 
             shownSpeed = shownAltitude = shownThrottle = int.MinValue;
         }
@@ -73,6 +76,9 @@ namespace FlightSimulator.UI
                 throttleValue.text = $"{throttle}%";
                 throttleFill.style.width = Length.Percent(throttle);
             }
+
+            // The style sheet shows the warning while it has this class.
+            stallWarning.EnableInClassList(StallWarningVisibleClass, plane.IsStalled);
         }
     }
 }
