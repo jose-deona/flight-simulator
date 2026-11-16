@@ -28,6 +28,7 @@ Assets/
   _Project/
     Scripts/
       Flight/    flight model and player controls
+      Cameras/   chase camera
       City/      city generator and destructible buildings
       Combat/    health, weapons and missiles
       AI/        ML-Agents agents
