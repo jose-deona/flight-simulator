@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   mass: 9000
   maxThrust: 120000
-  liftCoefficient: 1.2
-  dragCoefficient: 0.35
+  liftCoefficient: 14
+  dragCoefficient: 2
   stallSpeed: 45
   pitchRate: 60
   rollRate: 180

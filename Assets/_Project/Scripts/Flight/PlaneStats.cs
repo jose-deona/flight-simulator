@@ -18,11 +18,11 @@ namespace FlightSimulator.Flight
         [SerializeField, Min(0f)] private float maxThrust = 120000f;
 
         [Header("Aerodynamics")]
-        [Tooltip("Lift force per (m/s)^2 of forward speed at the reference angle of attack.")]
-        [SerializeField, Min(0f)] private float liftCoefficient = 1.2f;
+        [Tooltip("Lift force in newtons per (m/s)^2 of forward speed, flying with the nose along the direction of travel.")]
+        [SerializeField, Min(0f)] private float liftCoefficient = 14f;
 
-        [Tooltip("Drag force per (m/s)^2 along the direction of travel. Sets the top speed.")]
-        [SerializeField, Min(0f)] private float dragCoefficient = 0.35f;
+        [Tooltip("Drag force in newtons per (m/s)^2, against the direction of travel. Sets the top speed.")]
+        [SerializeField, Min(0f)] private float dragCoefficient = 2f;
 
         [Tooltip("Below this forward speed (m/s) the wings stop producing enough lift: the plane stalls.")]
         [SerializeField, Min(0f)] private float stallSpeed = 45f;
