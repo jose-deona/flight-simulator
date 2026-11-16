@@ -1,0 +1,73 @@
+/* Flight HUD: translucent panel in the bottom-left corner and a stall warning at the top. */
+
+.hud {
+    flex-grow: 1;
+    justify-content: space-between;
+    padding: 32px;
+}
+
+.panel {
+    align-self: flex-start;
+    padding: 12px 18px;
+    background-color: rgba(8, 16, 24, 0.55);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.35);
+    border-radius: 8px;
+}
+
+.readout {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0;
+}
+
+.readout-label {
+    width: 48px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.7);
+}
+
+.readout-value {
+    width: 90px;
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    color: rgb(120, 255, 170);
+}
+
+.readout-unit {
+    margin-left: 6px;
+    font-size: 16px;
+    color: rgba(120, 255, 170, 0.7);
+}
+
+.throttle-track {
+    width: 90px;
+    height: 12px;
+    background-color: rgba(120, 255, 170, 0.15);
+    border-radius: 3px;
+}
+
+.throttle-fill {
+    width: 0%;
+    height: 100%;
+    background-color: rgb(120, 255, 170);
+    border-radius: 3px;
+}
+
+.stall-warning {
+    display: none;
+    align-self: center;
+    padding: 6px 24px;
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: rgb(255, 80, 60);
+    background-color: rgba(40, 0, 0, 0.5);
+    border-radius: 6px;
+}
+
+/* Added from code while the plane is stalled. */
+.stall-warning--visible {
+    display: flex;
+}
