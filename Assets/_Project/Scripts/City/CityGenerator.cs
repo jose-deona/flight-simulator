@@ -6,7 +6,8 @@ namespace FlightSimulator.City
     /// <summary>
     /// Builds a city when the scene starts: a square grid of blocks separated by
     /// streets, each block split into lots, and a building from a random template
-    /// on each lot. Some blocks are left as parks.
+    /// on each lot. Tall templates are more likely towards the centre (see
+    /// <see cref="BuildingTemplate.WeightAt"/>). Some blocks are left as parks.
     /// The same seed always gives the same city.
     /// The city is centred on this GameObject's position.
     /// </summary>
@@ -162,10 +163,51 @@ namespace FlightSimulator.City
                         sidewalkHeight,
                         -blockSize / 2f + (z + 0.5f) * lotSize.y);
 
-                    BuildingTemplate template = templates[random.Next(templates.Length)];
-                    CreateBuilding(template, template.PickSize(random, buildableSize), lotCentre);
+                    BuildingTemplate template = PickTemplate(ClosenessToCentre(lotCentre), random);
+                    if (template != null)
+                    {
+                        CreateBuilding(template, template.PickSize(random, buildableSize), lotCentre);
+                    }
                 }
             }
+        }
+
+        /// <summary>1 at the centre of the city, falling to 0 at the middle of its sides and beyond.</summary>
+        private float ClosenessToCentre(Vector3 localPosition)
+        {
+            float distance = new Vector2(localPosition.x, localPosition.z).magnitude;
+            return 1f - Mathf.Clamp01(distance / (CitySize / 2f));
+        }
+
+        /// <summary>
+        /// Random template where each one's chance is its weight at that point of the city.
+        /// Null if every template has weight 0 there (the lot stays empty).
+        /// </summary>
+        private BuildingTemplate PickTemplate(float closenessToCentre, System.Random random)
+        {
+            float totalWeight = 0f;
+            foreach (BuildingTemplate template in templates)
+            {
+                totalWeight += template.WeightAt(closenessToCentre);
+            }
+
+            if (totalWeight <= 0f)
+            {
+                return null;
+            }
+
+            // Roll a point along the sum of the weights and find whose share it falls in.
+            float roll = random.Range(0f, totalWeight);
+            foreach (BuildingTemplate template in templates)
+            {
+                roll -= template.WeightAt(closenessToCentre);
+                if (roll < 0f)
+                {
+                    return template;
+                }
+            }
+
+            return templates[templates.Length - 1];
         }
 
         /// <summary>Flat slab covering a whole block: pavement under the buildings, or grass for a park.</summary>

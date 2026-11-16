@@ -33,9 +33,27 @@ namespace FlightSimulator.City
         [Tooltip("Width of one column of windows, in metres.")]
         [SerializeField, Min(1f)] private float bayWidth = 4f;
 
+        [Header("Where it appears")]
+        [Tooltip("How likely this template is in the city centre, compared with the other templates.")]
+        [SerializeField, Min(0f)] private float weightAtCentre = 1f;
+
+        [Tooltip("How likely this template is at the edge of the city, compared with the other templates.")]
+        [SerializeField, Min(0f)] private float weightAtEdge = 1f;
+
         public float FloorHeight => floorHeight;
         public Color WallColor => wallColor;
         public float BayWidth => bayWidth;
+
+        /// <summary>
+        /// Relative chance of picking this template at a point of the city,
+        /// from <paramref name="closenessToCentre"/> 0 (edge) to 1 (centre).
+        /// Giving skyscrapers a high weight at the centre and houses a high weight
+        /// at the edge makes a downtown skyline.
+        /// </summary>
+        public float WeightAt(float closenessToCentre)
+        {
+            return Mathf.Lerp(weightAtEdge, weightAtCentre, closenessToCentre);
+        }
 
         /// <summary>
         /// Random size for a building of this kind that fits in a lot of the given size.
