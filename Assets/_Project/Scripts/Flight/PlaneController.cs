@@ -11,6 +11,12 @@ namespace FlightSimulator.Flight
     [RequireComponent(typeof(Rigidbody))]
     public class PlaneController : MonoBehaviour
     {
+        /// <summary>Fraction of the normal lift the wings still produce while stalled.</summary>
+        private const float StalledLiftFraction = 0.3f;
+
+        /// <summary>How fast the nose falls towards the direction of travel when stalled, in degrees per second.</summary>
+        private const float StallNoseDropRate = 90f;
+
         [SerializeField] private PlaneStats stats;
         [SerializeField] private PlaneInput input = new PlaneInput();
 
@@ -26,6 +32,14 @@ namespace FlightSimulator.Flight
 
         /// <summary>Height above the world origin, in metres.</summary>
         public float Altitude => transform.position.y;
+
+        /// <summary>True when flying slower than the stall speed: the wings no longer hold the plane up.</summary>
+        public bool IsStalled => ForwardSpeed < stats.StallSpeed;
+
+        /// <summary>
+        /// How much the control surfaces bite, from 0 (stopped) to 1 (at or above the stall speed).
+        /// </summary>
+        private float ControlAuthority => Mathf.Clamp01(ForwardSpeed / stats.StallSpeed);
 
         private void Awake()
         {
@@ -49,7 +63,6 @@ namespace FlightSimulator.Flight
             ApplyLift();
             ApplyDrag();
             ApplyRotation();
-            // Stall is added in the next step.
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
@@ -73,6 +86,11 @@ namespace FlightSimulator.Flight
             }
 
             float lift = stats.LiftCoefficient * speed * speed * AngleOfAttackFactor();
+            if (IsStalled)
+            {
+                lift *= StalledLiftFraction;
+            }
+
             body.AddForce(transform.up * lift, ForceMode.Force);
         }
 
@@ -102,7 +120,8 @@ namespace FlightSimulator.Flight
         }
 
         /// <summary>
-        /// Turns the plane at the rates in the stats, scaled by the stick.
+        /// Turns the plane at the rates in the stats, scaled by the stick and by the
+        /// control authority (controls go soft below the stall speed).
         /// Arcade style: the angular velocity is set directly, so the plane
         /// stops rotating as soon as the stick is released.
         /// </summary>
@@ -114,9 +133,32 @@ namespace FlightSimulator.Flight
             Vector3 localRates = new Vector3(
                 -input.Pitch * stats.PitchRate,
                 input.Yaw * stats.YawRate,
-                -input.Roll * stats.RollRate);
+                -input.Roll * stats.RollRate) * ControlAuthority;
 
-            body.angularVelocity = transform.TransformDirection(localRates * Mathf.Deg2Rad);
+            Vector3 angularVelocity = transform.TransformDirection(localRates * Mathf.Deg2Rad);
+            if (IsStalled)
+            {
+                angularVelocity += StallNoseDrop();
+            }
+
+            body.angularVelocity = angularVelocity;
+        }
+
+        /// <summary>
+        /// While stalled the nose falls towards the direction the plane is actually moving
+        /// (downwards when it loses height), stronger the slower it goes.
+        /// </summary>
+        private Vector3 StallNoseDrop()
+        {
+            Vector3 velocity = body.linearVelocity;
+            if (velocity.sqrMagnitude < 1f)
+            {
+                return Vector3.zero;
+            }
+
+            // Axis that turns the nose towards the velocity; its length grows with the angle between them.
+            Vector3 axis = Vector3.Cross(transform.forward, velocity.normalized);
+            return axis * (1f - ControlAuthority) * StallNoseDropRate * Mathf.Deg2Rad;
         }
     }
 }
