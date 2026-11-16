@@ -1,0 +1,26 @@
+using UnityEngine;
+
+namespace FlightSimulator.Flight
+{
+    /// <summary>
+    /// Starts the plane already flying: gives it forward speed and sets the throttle
+    /// when the scene starts, so it does not have to take off first.
+    /// Place the plane in the air, pointing where it should fly.
+    /// </summary>
+    [RequireComponent(typeof(PlaneController))]
+    public class AirStart : MonoBehaviour
+    {
+        [Tooltip("Forward speed when the scene starts, in m/s. Keep it above the stall speed in the plane's stats.")]
+        [SerializeField, Min(0f)] private float startSpeed = 100f;
+
+        [Tooltip("Throttle when the scene starts.")]
+        [SerializeField, Range(0f, 1f)] private float startThrottle = 0.6f;
+
+        // Start runs after every Awake, so this wins over the throttle set by the input scripts.
+        private void Start()
+        {
+            GetComponent<Rigidbody>().linearVelocity = transform.forward * startSpeed;
+            GetComponent<PlaneController>().Input.Throttle = startThrottle;
+        }
+    }
+}
