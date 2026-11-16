@@ -63,6 +63,7 @@ namespace FlightSimulator.Flight
             ApplyLift();
             ApplyDrag();
             ApplyRotation();
+            AlignVelocityWithNose();
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
@@ -145,6 +146,27 @@ namespace FlightSimulator.Flight
             }
 
             body.angularVelocity = angularVelocity;
+        }
+
+        /// <summary>
+        /// Turns the direction of travel towards where the nose points, keeping the speed.
+        /// The controls turn the nose much faster than lift alone can bend the flight path,
+        /// so without this the nose spins while the plane keeps going the same way.
+        /// The gap closes exponentially at <see cref="PlaneStats.VelocityAlignment"/>
+        /// per second, and fades out below the stall speed so a stalled plane still falls.
+        /// </summary>
+        private void AlignVelocityWithNose()
+        {
+            Vector3 velocity = body.linearVelocity;
+            float speed = velocity.magnitude;
+            if (speed < 1f)
+            {
+                return;
+            }
+
+            float gap = Vector3.Angle(velocity, transform.forward) * Mathf.Deg2Rad;
+            float turn = gap * (1f - Mathf.Exp(-stats.VelocityAlignment * ControlAuthority * Time.fixedDeltaTime));
+            body.linearVelocity = Vector3.RotateTowards(velocity, transform.forward * speed, turn, 0f);
         }
 
         /// <summary>
