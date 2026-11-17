@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FlightSimulator.Flight
@@ -22,6 +23,9 @@ namespace FlightSimulator.Flight
 
         private Rigidbody body;
 
+        /// <summary>Colliders the plane is touching right now (runway, ground, buildings...).</summary>
+        private readonly HashSet<Collider> contacts = new HashSet<Collider>();
+
         /// <summary>Commands for this frame. Written by the pilot (player or AI).</summary>
         public PlaneInput Input => input;
 
@@ -33,8 +37,26 @@ namespace FlightSimulator.Flight
         /// <summary>Height above the world origin, in metres.</summary>
         public float Altitude => transform.position.y;
 
-        /// <summary>True when flying slower than the stall speed: the wings no longer hold the plane up.</summary>
-        public bool IsStalled => ForwardSpeed < stats.StallSpeed;
+        /// <summary>
+        /// True while the plane is touching something, such as sitting on the runway.
+        /// Counted with collision enter/exit rather than per-frame contacts, so it stays
+        /// right while the Rigidbody sleeps on the ground.
+        /// </summary>
+        public bool IsGrounded
+        {
+            get
+            {
+                // A collider destroyed or switched off while touching never sends an exit.
+                contacts.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+                return contacts.Count > 0;
+            }
+        }
+
+        /// <summary>
+        /// True when flying slower than the stall speed: the wings no longer hold the plane up.
+        /// Never true on the ground, where being slow is normal (before take-off or after landing).
+        /// </summary>
+        public bool IsStalled => !IsGrounded && ForwardSpeed < stats.StallSpeed;
 
         /// <summary>
         /// How much the control surfaces bite, from 0 (stopped) to 1 (at or above the stall speed).
@@ -64,6 +86,16 @@ namespace FlightSimulator.Flight
             ApplyDrag();
             ApplyRotation();
             AlignVelocityWithNose();
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            contacts.Add(collision.collider);
+        }
+
+        private void OnCollisionExit(Collision collision)
+        {
+            contacts.Remove(collision.collider);
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
