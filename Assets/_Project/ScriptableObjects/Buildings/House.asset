@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e64d8bf02704c15a603cd47b5debdb1, type: 3}
+  m_Name: House
+  m_EditorClassIdentifier:
+  minWidth: 10
+  maxWidth: 16
+  minDepth: 10
+  maxDepth: 16
+  minFloors: 2
+  maxFloors: 3
+  floorHeight: 3.0
+  wallColor: {r: 0.93, g: 0.84, b: 0.7, a: 1}
+  bayWidth: 3.5
+  weightAtCentre: 0
+  weightAtEdge: 3

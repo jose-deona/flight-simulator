@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e64d8bf02704c15a603cd47b5debdb1, type: 3}
+  m_Name: Skyscraper
+  m_EditorClassIdentifier:
+  minWidth: 20
+  maxWidth: 32
+  minDepth: 20
+  maxDepth: 32
+  minFloors: 30
+  maxFloors: 70
+  floorHeight: 3.8
+  wallColor: {r: 0.56, g: 0.66, b: 0.8, a: 1}
+  bayWidth: 3.0
+  weightAtCentre: 3
+  weightAtEdge: 0

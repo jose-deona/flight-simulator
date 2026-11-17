@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e64d8bf02704c15a603cd47b5debdb1, type: 3}
+  m_Name: Office
+  m_EditorClassIdentifier:
+  minWidth: 18
+  maxWidth: 30
+  minDepth: 18
+  maxDepth: 30
+  minFloors: 10
+  maxFloors: 25
+  floorHeight: 3.6
+  wallColor: {r: 0.76, g: 0.79, b: 0.83, a: 1}
+  bayWidth: 4.0
+  weightAtCentre: 2
+  weightAtEdge: 0.3

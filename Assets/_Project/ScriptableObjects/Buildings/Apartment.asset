@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e64d8bf02704c15a603cd47b5debdb1, type: 3}
+  m_Name: Apartment
+  m_EditorClassIdentifier:
+  minWidth: 16
+  maxWidth: 28
+  minDepth: 14
+  maxDepth: 24
+  minFloors: 5
+  maxFloors: 10
+  floorHeight: 3.1
+  wallColor: {r: 0.86, g: 0.76, b: 0.66, a: 1}
+  bayWidth: 4.0
+  weightAtCentre: 0.5
+  weightAtEdge: 2
