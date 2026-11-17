@@ -18,7 +18,7 @@ namespace FlightSimulator.Cameras
         [Tooltip("Field of view when the plane is stopped, in degrees.")]
         [SerializeField, Range(20f, 120f)] private float minFieldOfView = 60f;
 
-        [Tooltip("Field of view at or above the speed below, in degrees.")]
+        [Tooltip("Field of view at or above the speed below, in degrees. Never below the minimum.")]
         [SerializeField, Range(20f, 120f)] private float maxFieldOfView = 78f;
 
         [Tooltip("Forward speed (m/s) at which the field of view reaches its maximum.")]
@@ -66,6 +66,12 @@ namespace FlightSimulator.Cameras
             }
 
             return plane;
+        }
+
+        /// <summary>Keeps the maximum at or above the minimum, so speeding up never narrows the view.</summary>
+        private void OnValidate()
+        {
+            maxFieldOfView = Mathf.Max(maxFieldOfView, minFieldOfView);
         }
     }
 }
