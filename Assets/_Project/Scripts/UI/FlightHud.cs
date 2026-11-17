@@ -39,18 +39,45 @@ namespace FlightSimulator.UI
         private void OnEnable()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            speedValue = root.Q<Label>("speed-value");
-            altitudeValue = root.Q<Label>("altitude-value");
-            throttleValue = root.Q<Label>("throttle-value");
-            throttleFill = root.Q<VisualElement>("throttle-fill");
-            stallWarning = root.Q<VisualElement>("stall-warning");
+            if (root == null)
+            {
+                Debug.LogError($"{name}: FlightHud's UIDocument has no Source Asset (FlightHud.uxml) assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            speedValue = Find<Label>(root, "speed-value");
+            altitudeValue = Find<Label>(root, "altitude-value");
+            throttleValue = Find<Label>(root, "throttle-value");
+            throttleFill = Find<VisualElement>(root, "throttle-fill");
+            stallWarning = Find<VisualElement>(root, "stall-warning");
+
+            // Fail fast: without this, a renamed element would throw a NullReferenceException every frame.
+            if (speedValue == null || altitudeValue == null || throttleValue == null
+                || throttleFill == null || stallWarning == null)
+            {
+                enabled = false;
+                return;
+            }
 
             shownSpeed = shownAltitude = shownThrottle = int.MinValue;
         }
 
+        /// <summary>Finds an element of the UXML by name, logging which one is missing if it is not there.</summary>
+        private T Find<T>(VisualElement root, string elementName) where T : VisualElement
+        {
+            T element = root.Q<T>(elementName);
+            if (element == null)
+            {
+                Debug.LogError($"{name}: FlightHud could not find a {typeof(T).Name} named \"{elementName}\" in the UXML.", this);
+            }
+
+            return element;
+        }
+
         private void Update()
         {
-            if (plane == null || speedValue == null)
+            if (plane == null)
             {
                 return;
             }
