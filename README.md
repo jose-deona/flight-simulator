@@ -28,13 +28,13 @@ Assets/
   _Project/
     Scripts/
       Flight/    flight model and player controls
-      Cameras/   chase camera
+      Cameras/   Cinemachine chase camera helpers
       City/      city generator and destructible buildings
       Combat/    health, weapons and missiles
       AI/        ML-Agents agents
       UI/        HUD and menus
     Scenes/
-    Prefabs/
+    Prefabs/            PlayerCamera (main camera + Cinemachine chase camera)
     Materials/
     Models/
     Audio/
