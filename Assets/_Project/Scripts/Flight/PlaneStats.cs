@@ -37,6 +37,14 @@ namespace FlightSimulator.Flight
         [Tooltip("Yaw rotation speed in degrees per second at full rudder.")]
         [SerializeField, Min(0f)] private float yawRate = 20f;
 
+        [Tooltip("Tail fin effect: how quickly the nose swings towards where the plane is moving when it slips sideways, " +
+                 "in 1/s. This is what makes a banked plane turn. 0 disables it.")]
+        [SerializeField, Min(0f)] private float yawStability = 4f;
+
+        [Tooltip("How quickly the direction of travel turns to where the nose points, in 1/s, keeping the speed. " +
+                 "Arcade handling: higher makes the plane go where it points sooner. 0 leaves it to lift alone.")]
+        [SerializeField, Min(0f)] private float velocityAlignment = 2f;
+
         public float Mass => mass;
         public float MaxThrust => maxThrust;
         public float LiftCoefficient => liftCoefficient;
@@ -45,5 +53,7 @@ namespace FlightSimulator.Flight
         public float PitchRate => pitchRate;
         public float RollRate => rollRate;
         public float YawRate => yawRate;
+        public float YawStability => yawStability;
+        public float VelocityAlignment => velocityAlignment;
     }
 }

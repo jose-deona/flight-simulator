@@ -63,6 +63,7 @@ namespace FlightSimulator.Flight
             ApplyLift();
             ApplyDrag();
             ApplyRotation();
+            AlignVelocityWithNose();
         }
 
         /// <summary>Engine force along the nose, proportional to the throttle.</summary>
@@ -135,13 +136,57 @@ namespace FlightSimulator.Flight
                 input.Yaw * stats.YawRate,
                 -input.Roll * stats.RollRate) * ControlAuthority;
 
-            Vector3 angularVelocity = transform.TransformDirection(localRates * Mathf.Deg2Rad);
+            Vector3 localAngularVelocity = localRates * Mathf.Deg2Rad;
+            localAngularVelocity.y += TailFinYawRate();
+
+            Vector3 angularVelocity = transform.TransformDirection(localAngularVelocity);
             if (IsStalled)
             {
                 angularVelocity += StallNoseDrop();
             }
 
             body.angularVelocity = angularVelocity;
+        }
+
+        /// <summary>
+        /// Turns the direction of travel towards where the nose points, keeping the speed.
+        /// The controls turn the nose much faster than lift alone can bend the flight path,
+        /// so without this the nose spins while the plane keeps going the same way.
+        /// The gap closes exponentially at <see cref="PlaneStats.VelocityAlignment"/>
+        /// per second, and fades out below the stall speed so a stalled plane still falls.
+        /// </summary>
+        private void AlignVelocityWithNose()
+        {
+            Vector3 velocity = body.linearVelocity;
+            float speed = velocity.magnitude;
+            if (speed < 1f)
+            {
+                return;
+            }
+
+            float gap = Vector3.Angle(velocity, transform.forward) * Mathf.Deg2Rad;
+            float turn = gap * (1f - Mathf.Exp(-stats.VelocityAlignment * ControlAuthority * Time.fixedDeltaTime));
+            body.linearVelocity = Vector3.RotateTowards(velocity, transform.forward * speed, turn, 0f);
+        }
+
+        /// <summary>
+        /// Tail fin effect, in radians per second around the plane's up axis.
+        /// When the plane slips sideways (for example because banking tilted the lift
+        /// to one side), the fin swings the nose towards the direction of travel.
+        /// Without it a banked plane keeps pointing the same way and barely turns.
+        /// Like the other controls, it fades out below the stall speed.
+        /// </summary>
+        private float TailFinYawRate()
+        {
+            Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
+            if (localVelocity.z <= 1f)
+            {
+                return 0f;
+            }
+
+            // Angle between the nose and the direction of travel seen from above; positive when slipping right.
+            float sideslip = Mathf.Atan2(localVelocity.x, localVelocity.z);
+            return sideslip * stats.YawStability * ControlAuthority;
         }
 
         /// <summary>
