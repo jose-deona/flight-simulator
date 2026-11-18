@@ -28,7 +28,7 @@ Assets/
   _Project/
     Scripts/
       Flight/    flight model and player controls
-      Cameras/   Cinemachine chase camera helpers
+      Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view)
       City/      city generator and destructible buildings
       Combat/    health, weapons and missiles
       AI/        ML-Agents agents
