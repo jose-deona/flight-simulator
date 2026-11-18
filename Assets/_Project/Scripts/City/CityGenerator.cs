@@ -38,6 +38,9 @@ namespace FlightSimulator.City
         [Header("Buildings")]
         [SerializeField] private BuildingTemplate[] templates;
 
+        [Tooltip("How buildings break apart when hit. Leave empty to make the whole city indestructible.")]
+        [SerializeField] private DebrisSettings debrisSettings;
+
         [Header("Materials")]
         [Tooltip("Base material for the walls. Each template gets a copy tinted with its wall colour.")]
         [SerializeField] private Material facadeMaterial;
@@ -240,7 +243,7 @@ namespace FlightSimulator.City
 
             Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight) * FacadeTexture.BaysPerTile;
             var building = go.AddComponent<Building>();
-            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial);
+            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial, debrisSettings);
             buildings.Add(building);
         }
 
