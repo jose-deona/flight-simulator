@@ -184,11 +184,18 @@ namespace FlightSimulator.Flight
         /// Turns the direction of travel towards where the nose points, keeping the speed.
         /// The controls turn the nose much faster than lift alone can bend the flight path,
         /// so without this the nose spins while the plane keeps going the same way.
-        /// The gap closes exponentially at <see cref="PlaneStats.VelocityAlignment"/>
-        /// per second, and fades out below the stall speed so a stalled plane still falls.
+        /// The gap closes exponentially at <see cref="PlaneStats.VelocityAlignment"/> per second.
+        /// It only works while the wings are flying: not on the ground, where pulling up
+        /// would lift the plane off below the stall speed, and not while stalled, so a
+        /// stalled plane still falls.
         /// </summary>
         private void AlignVelocityWithNose()
         {
+            if (IsGrounded || IsStalled)
+            {
+                return;
+            }
+
             Vector3 velocity = body.linearVelocity;
             float speed = velocity.magnitude;
             if (speed < 1f)
