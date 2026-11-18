@@ -10,7 +10,7 @@ namespace FlightSimulator.Flight
     /// because both are bound to the same actions in the asset.
     ///
     /// Gamepad: left stick pitch and roll (push forward for nose down), L1 / R1 yaw,
-    /// R2 / L2 throttle up / down, Square gun, Cross missile.
+    /// R2 / L2 throttle up / down, Square gun, Circle missile.
     /// Keyboard: W / S pitch, A / D roll, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
