@@ -240,7 +240,7 @@ namespace FlightSimulator.City
 
             Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight) * FacadeTexture.BaysPerTile;
             var building = go.AddComponent<Building>();
-            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial);
+            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial, null);
             buildings.Add(building);
         }
 
