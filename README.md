@@ -67,6 +67,15 @@ git push -u origin feature/flight-model
 
 To avoid scene merge conflicts, each person works in their own scene or in prefabs, and shared scenes are only edited in coordination.
 
+### Pull Requests and reviews
+
+- Every change reaches `develop` and `main` through a Pull Request, never with a direct push.
+- **Nobody merges their own Pull Request.** The other team member reviews it, tests it in the editor and approves it before merging.
+- A Pull Request marked as draft is not reviewed or merged until it is marked as ready for review.
+- Each Pull Request links its issue (`Closes #n`, or `Refs #n` if it only covers part of it) and has the milestone and a label.
+
+GitHub does not enforce branch protection on this private repository, so these rules are an agreement within the team.
+
 ## Roadmap
 
 1. Flight model and PlayStation controller support
