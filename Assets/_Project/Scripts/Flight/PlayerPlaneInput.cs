@@ -9,7 +9,7 @@ namespace FlightSimulator.Flight
     /// Works with a PlayStation controller (or any gamepad) and with the keyboard,
     /// because both are bound to the same actions in the asset.
     ///
-    /// Gamepad: left stick pitch and roll (push forward for nose down), L1 / R1 yaw,
+    /// Gamepad: left stick pitch and roll (push forward for nose down, unless Invert Pitch is on), L1 / R1 yaw,
     /// R2 / L2 throttle up / down, Square gun, Circle missile.
     /// Keyboard: W / S pitch, A / D roll, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile.
     /// </summary>
@@ -26,6 +26,9 @@ namespace FlightSimulator.Flight
 
         [Tooltip("Throttle when the scene starts, so the plane can roll down the runway straight away.")]
         [SerializeField, Range(0f, 1f)] private float startThrottle = 0f;
+
+        [Tooltip("Off: push the stick (or W) forward to lower the nose, like a real plane. On: push forward to raise it.")]
+        [SerializeField] private bool invertPitch = false;
 
         private PlaneController plane;
         private InputActionMap flightMap;
@@ -77,7 +80,8 @@ namespace FlightSimulator.Flight
         private void Update()
         {
             PlaneInput input = plane.Input;
-            input.Pitch = pitch.ReadValue<float>();
+            float pitchValue = pitch.ReadValue<float>();
+            input.Pitch = invertPitch ? -pitchValue : pitchValue;
             input.Roll = roll.ReadValue<float>();
             input.Yaw = yaw.ReadValue<float>();
 
