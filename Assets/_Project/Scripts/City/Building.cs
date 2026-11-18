@@ -83,6 +83,37 @@ namespace FlightSimulator.City
             Collapsed?.Invoke(this);
         }
 
+        /// <summary>
+        /// Collapses the building when something with a Rigidbody (a plane) hits it hard enough.
+        /// Debris is ignored so falling chunks do not knock down the next building.
+        /// </summary>
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (IsCollapsed || debris == null || collision.rigidbody == null)
+            {
+                return;
+            }
+
+            if (collision.rigidbody.GetComponent<DebrisChunk>() != null)
+            {
+                return;
+            }
+
+            float impactSpeed = collision.relativeVelocity.magnitude;
+            if (impactSpeed < debris.MinImpactSpeed)
+            {
+                return;
+            }
+
+            // The direction from the hit point into the building, at the impact speed. Taken from the
+            // geometry instead of relativeVelocity so it does not depend on which body Unity calls first.
+            Vector3 impactPoint = collision.GetContact(0).point;
+            Vector3 centre = transform.position + Vector3.up * size.y / 2f;
+            Vector3 impactVelocity = (centre - impactPoint).normalized * impactSpeed;
+
+            Collapse(impactPoint, impactVelocity);
+        }
+
         /// <summary>Meshes created from code are not freed with the GameObject, so free it here.</summary>
         private void OnDestroy()
         {
