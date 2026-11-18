@@ -18,7 +18,7 @@ namespace FlightSimulator.Flight
     {
         private const string FlightMapName = "Flight";
 
-        [Tooltip("Actions asset with a \"Flight\" map (Assets/_Project/Input/FlightControls).")]
+        [Tooltip("Actions asset with a \"Flight\" map (Assets/_Project/Input/PlaneControls).")]
         [SerializeField] private InputActionAsset actions;
 
         [Tooltip("How fast the throttle lever moves with the triggers fully pressed, in throttle units per second.")]
