@@ -34,7 +34,7 @@ Assets/
       AI/        ML-Agents agents
       UI/        HUD and menus
     Scenes/
-    Prefabs/            PlayerCamera (main camera + Cinemachine chase camera)
+    Prefabs/            PlayerPlane, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/
     Models/
     Audio/
