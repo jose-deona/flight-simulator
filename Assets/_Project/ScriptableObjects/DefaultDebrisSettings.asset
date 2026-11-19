@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DefaultDebrisSettings
   m_EditorClassIdentifier:
   minImpactSpeed: 25
+  healthPerMetre: 10
   chunkSize: 8
   maxChunks: 60
   density: 60

@@ -14,6 +14,10 @@ namespace FlightSimulator.City
         [Tooltip("Relative speed (m/s) an impact needs to bring a building down. Slower touches, like scraping a roof, do nothing.")]
         [SerializeField, Min(0f)] private float minImpactSpeed = 25f;
 
+        [Header("Damage")]
+        [Tooltip("Damage a building can take per metre of height before it collapses, so taller buildings take more hits.")]
+        [SerializeField, Min(0.1f)] private float healthPerMetre = 10f;
+
         [Header("Chunks")]
         [Tooltip("Rough edge length of one debris chunk, in metres. The building is cut into a grid of chunks this size.")]
         [SerializeField, Min(1f)] private float chunkSize = 8f;
@@ -35,6 +39,7 @@ namespace FlightSimulator.City
         [SerializeField, Min(0.1f)] private float lifetime = 8f;
 
         public float MinImpactSpeed => minImpactSpeed;
+        public float HealthPerMetre => healthPerMetre;
         public float ChunkSize => chunkSize;
         public int MaxChunks => maxChunks;
         public float Density => density;

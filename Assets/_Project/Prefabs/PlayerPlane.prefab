@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 516192365}
   - component: {fileID: 516192364}
   - component: {fileID: 516192363}
+  - component: {fileID: 516192367}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -436,3 +437,16 @@ MonoBehaviour:
   throttleChangeRate: 0.5
   startThrottle: 0
   invertPitch: 0
+--- !u!114 &516192367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c362dcfbf241e9aedf39d6bcfbb194, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.Health
+  stats: {fileID: 11400000, guid: 29460acbd89e4097ad06a2019d3e2544, type: 2}
