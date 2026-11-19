@@ -31,7 +31,6 @@ namespace FlightSimulator.Cameras
         [Tooltip("Start the scene in the cockpit instead of behind the plane.")]
         [SerializeField] private bool startInCockpit = false;
 
-        private InputActionMap cameraMap;
         private InputAction switchView;
         private bool inCockpit;
 
@@ -47,7 +46,7 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
+            InputActionMap cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
             switchView = cameraMap.FindAction("SwitchView", throwIfNotFound: true);
 
             // Awake runs before CameraLook.Start swaps the chase target for its pivot,
@@ -59,24 +58,25 @@ namespace FlightSimulator.Cameras
 
         private void OnEnable()
         {
-            if (cameraMap == null)
+            if (switchView == null)
             {
                 return;
             }
 
+            // Only this component's action: the Camera map is shared with CameraLook.
             switchView.performed += OnSwitchView;
-            cameraMap.Enable();
+            switchView.Enable();
         }
 
         private void OnDisable()
         {
-            if (cameraMap == null)
+            if (switchView == null)
             {
                 return;
             }
 
             switchView.performed -= OnSwitchView;
-            cameraMap.Disable();
+            switchView.Disable();
         }
 
         private void OnSwitchView(InputAction.CallbackContext context)

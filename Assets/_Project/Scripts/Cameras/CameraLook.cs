@@ -32,7 +32,6 @@ namespace FlightSimulator.Cameras
         [SerializeField, Min(0.1f)] private float sharpness = 6f;
 
         private CinemachineCamera cinemachineCamera;
-        private InputActionMap cameraMap;
         private InputAction look;
         private Transform pivot;
 
@@ -50,7 +49,7 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
+            InputActionMap cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
             look = cameraMap.FindAction("Look", throwIfNotFound: true);
         }
 
@@ -72,12 +71,14 @@ namespace FlightSimulator.Cameras
 
         private void OnEnable()
         {
-            cameraMap?.Enable();
+            // Only this component's action: the Camera map is shared with CameraViewSwitcher,
+            // and enabling or disabling the whole map here would switch its action too.
+            look?.Enable();
         }
 
         private void OnDisable()
         {
-            cameraMap?.Disable();
+            look?.Disable();
         }
 
         // Update rather than LateUpdate, so the pivot is already turned when Cinemachine
