@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/FlightTest.unity
     guid: bc8746ba941c496c9e42191aca9841e5
+  - enabled: 1
+    path: Assets/_Project/Scenes/CityScene.unity
+    guid: 34581636fe2d72c408799815cdcb4b3c
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
