@@ -31,10 +31,10 @@ Assets/
       Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view)
       City/      city generator and destructible buildings
       Combat/    health, weapons and missiles
-      AI/        ML-Agents agents
+      AI/        scripted pilots (target drones) and ML-Agents agents
       UI/        HUD and menus
     Scenes/
-    Prefabs/            PlayerPlane, PlayerCamera (main camera + Cinemachine chase camera) and HUD
+    Prefabs/            PlayerPlane, TargetDrone, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/
     Models/
     Audio/
