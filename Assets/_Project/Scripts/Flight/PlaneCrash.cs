@@ -38,6 +38,7 @@ namespace FlightSimulator.Flight
         private PlaneController plane;
         private Rigidbody body;
         private IDamageable damageable;
+        private Health health;
 
         /// <summary>Velocity before the last physics step: by OnCollisionEnter the impact has already slowed the body.</summary>
         private Vector3 velocityBeforeImpact;
@@ -55,6 +56,29 @@ namespace FlightSimulator.Flight
             plane = GetComponent<PlaneController>();
             body = GetComponent<Rigidbody>();
             damageable = GetComponent<IDamageable>();
+            health = GetComponent<Health>();
+        }
+
+        // Running out of health, from a crash or later from bullets and missiles, destroys the plane.
+        private void OnEnable()
+        {
+            if (health != null)
+            {
+                health.Died += OnDied;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (health != null)
+            {
+                health.Died -= OnDied;
+            }
+        }
+
+        private void OnDied(Health deadHealth)
+        {
+            Crash();
         }
 
         private void FixedUpdate()
