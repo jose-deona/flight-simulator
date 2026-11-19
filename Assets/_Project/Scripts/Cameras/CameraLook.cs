@@ -53,8 +53,26 @@ namespace FlightSimulator.Cameras
             look = cameraMap.FindAction("Look", throwIfNotFound: true);
         }
 
+        /// <summary>
+        /// Plane the camera follows and looks around. Set it to change plane at runtime (for
+        /// example after a respawn): the look-around pivot moves to the new plane, so the camera
+        /// keeps following through it. Setting the camera's Tracking Target directly would
+        /// bypass the pivot and turn look-around off.
+        /// </summary>
+        public Transform Target
+        {
+            get => pivot != null ? pivot.parent : cinemachineCamera.Target.TrackingTarget;
+            set => AttachPivot(value);
+        }
+
         private void Start()
         {
+            // The plane may already have been given through Target before Start.
+            if (pivot != null)
+            {
+                return;
+            }
+
             Transform plane = cinemachineCamera.Target.TrackingTarget;
             if (plane == null)
             {
@@ -63,9 +81,27 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            // The camera follows the pivot instead of the plane, so turning the pivot turns the view.
-            pivot = new GameObject("CameraLookPivot").transform;
+            AttachPivot(plane);
+        }
+
+        /// <summary>
+        /// Puts the pivot on the plane and makes it the camera's Tracking Target: the camera follows
+        /// the pivot instead of the plane, so turning the pivot turns the view.
+        /// </summary>
+        private void AttachPivot(Transform plane)
+        {
+            if (plane == null)
+            {
+                return;
+            }
+
+            if (pivot == null)
+            {
+                pivot = new GameObject("CameraLookPivot").transform;
+            }
+
             pivot.SetParent(plane, worldPositionStays: false);
+            pivot.localPosition = Vector3.zero;
             cinemachineCamera.Target.TrackingTarget = pivot;
         }
 
