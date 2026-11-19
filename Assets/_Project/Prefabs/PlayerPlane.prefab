@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 516192382}
   - component: {fileID: 516192383}
   - component: {fileID: 516192385}
+  - component: {fileID: 516192384}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -533,3 +534,18 @@ MonoBehaviour:
   lockAngle: 15
   keepAngle: 25
   lockTime: 0.8
+--- !u!114 &516192384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd916f0bda7478dbbe4bc2c8a38006d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.MissileLauncher
+  stats: {fileID: 11400000, guid: 2eee9b6c9e414215bce1b692972942c1, type: 2}
+  targetSource: {fileID: 516192385}
+  launchOffset: {x: 0, y: -1.5, z: 5}
