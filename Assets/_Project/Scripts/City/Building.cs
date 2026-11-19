@@ -1,4 +1,5 @@
 using System;
+using FlightSimulator.Combat;
 using UnityEngine;
 
 namespace FlightSimulator.City
@@ -8,15 +9,17 @@ namespace FlightSimulator.City
     /// <see cref="Build"/> with a template and a size. Owns its mesh and has a
     /// box collider so the plane can crash into it.
     /// It can <see cref="Collapse"/> into debris; it then stays in the city list
-    /// but is invisible and no longer solid.
+    /// but is invisible and no longer solid. Weapons bring it down through
+    /// <see cref="IDamageable"/>, once the damage adds up to its structural health.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
-    public class Building : MonoBehaviour
+    public class Building : MonoBehaviour, IDamageable
     {
         private BuildingTemplate template;
         private Vector3 size;
         private Mesh mesh;
         private DebrisSettings debris;
+        private float damageTaken;
 
         /// <summary>
         /// Raised once, when the building collapses. Lets other systems (scoring, missiles,
@@ -34,6 +37,31 @@ namespace FlightSimulator.City
 
         /// <summary>True once the building has fallen down.</summary>
         public bool IsCollapsed { get; private set; }
+
+        /// <summary>
+        /// Damage it can take before collapsing: taller buildings take more hits.
+        /// Zero when it has no debris settings, which makes it indestructible.
+        /// </summary>
+        public float StructuralHealth => debris != null ? debris.HealthPerMetre * size.y : 0f;
+
+        /// <summary>
+        /// Adds up damage from weapons and collapses the building once it reaches its
+        /// <see cref="StructuralHealth"/>. The debris spreads out from the building with no
+        /// extra push, since a blast or bullets do not shove it the way a crashing plane does.
+        /// </summary>
+        public void TakeDamage(float amount, Vector3 point, GameObject source)
+        {
+            if (IsCollapsed || debris == null || amount <= 0f)
+            {
+                return;
+            }
+
+            damageTaken += amount;
+            if (damageTaken >= StructuralHealth)
+            {
+                Collapse(point, Vector3.zero);
+            }
+        }
 
         /// <summary>Gives the building its shape and materials. Called once, right after creating it.</summary>
         /// <param name="wallTileSize">Metres of wall covered by one repetition of the wall texture.</param>
