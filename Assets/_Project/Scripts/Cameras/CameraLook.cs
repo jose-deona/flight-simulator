@@ -90,7 +90,10 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            Vector2 stick = look.ReadValue<Vector2>();
+            // Only look around while this camera is on screen (or blending in). When another
+            // camera is live, such as the cockpit view, the stick is ignored and the view eases
+            // back behind the plane, so switching back does not start already turned.
+            Vector2 stick = cinemachineCamera.IsLive ? look.ReadValue<Vector2>() : Vector2.zero;
             Vector2 wantedAngles = new Vector2(stick.x * maxYawAngle, stick.y * maxPitchAngle);
 
             // Frame-rate independent smoothing, so the view does not jump when the stick moves.
