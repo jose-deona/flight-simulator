@@ -465,7 +465,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09e6ca5b90f34d1bad972bf3f3e0ff01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.PlaneCrash
-  crashImpactSpeed: 12
+  minDamageImpactSpeed: 5
+  damagePerImpactSpeed: 8
   pieceSpeedKept: 0.5
   pieceSpread: 10
   pieceLifetime: 15

@@ -1,23 +1,29 @@
 using System;
 using System.Collections.Generic;
+using FlightSimulator.Combat;
 using UnityEngine;
 
 namespace FlightSimulator.Flight
 {
     /// <summary>
-    /// Crashes the plane when it hits something too hard: the flight model stops, the plane
+    /// Turns hard impacts into damage and destroys the plane: the flight model stops, the plane
     /// breaks into pieces and <see cref="Crashed"/> is raised, so the HUD, the camera or a game
     /// manager can react.
     ///
-    /// "Too hard" is measured as the speed into the surface (along the contact normal),
-    /// not the total speed: touching down on a runway or skimming the ground at 70 m/s
-    /// is fine, flying into a wall or nose-first into the ground is not.
+    /// Impacts are measured as the speed into the surface (along the contact normal), not the
+    /// total speed: touching down on a runway or skimming the ground at 70 m/s does nothing,
+    /// flying into a wall or nose-first into the ground does. The damage goes through the
+    /// plane's <see cref="IDamageable"/>, the same way bullets and missiles will.
     /// </summary>
     [RequireComponent(typeof(PlaneController), typeof(Rigidbody))]
     public class PlaneCrash : MonoBehaviour
     {
-        [Tooltip("Speed into the surface (m/s) that crashes the plane. A normal landing touches down at 2-4 m/s.")]
-        [SerializeField, Min(0f)] private float crashImpactSpeed = 12f;
+        [Header("Impacts")]
+        [Tooltip("Speed into the surface (m/s) below which an impact does no damage. A normal landing touches down at 2-4 m/s.")]
+        [SerializeField, Min(0f)] private float minDamageImpactSpeed = 5f;
+
+        [Tooltip("Damage per m/s of speed into the surface. With 100 health and 8, about 12.5 m/s destroys the plane.")]
+        [SerializeField, Min(0f)] private float damagePerImpactSpeed = 8f;
 
         [Header("Wreck")]
         [Tooltip("Fraction of the plane's velocity the pieces keep when it breaks apart.")]
@@ -31,6 +37,7 @@ namespace FlightSimulator.Flight
 
         private PlaneController plane;
         private Rigidbody body;
+        private IDamageable damageable;
 
         /// <summary>Velocity before the last physics step: by OnCollisionEnter the impact has already slowed the body.</summary>
         private Vector3 velocityBeforeImpact;
@@ -47,6 +54,7 @@ namespace FlightSimulator.Flight
         {
             plane = GetComponent<PlaneController>();
             body = GetComponent<Rigidbody>();
+            damageable = GetComponent<IDamageable>();
         }
 
         private void FixedUpdate()
@@ -54,12 +62,30 @@ namespace FlightSimulator.Flight
             velocityBeforeImpact = body.linearVelocity;
         }
 
+        /// <summary>
+        /// Deals damage scaled by how hard the plane hit. Without an IDamageable on the plane,
+        /// any impact over the minimum crashes it straight away.
+        /// </summary>
         private void OnCollisionEnter(Collision collision)
         {
-            if (!HasCrashed && ImpactSpeed(collision) >= crashImpactSpeed)
+            if (HasCrashed)
+            {
+                return;
+            }
+
+            float impactSpeed = ImpactSpeed(collision, out Vector3 impactPoint);
+            if (impactSpeed < minDamageImpactSpeed)
+            {
+                return;
+            }
+
+            if (damageable == null)
             {
                 Crash();
+                return;
             }
+
+            damageable.TakeDamage(impactSpeed * damagePerImpactSpeed, impactPoint, collision.gameObject);
         }
 
         /// <summary>
@@ -130,14 +156,20 @@ namespace FlightSimulator.Flight
             return size.x * size.y * size.z;
         }
 
-        /// <summary>Fastest speed into the surface among the contact points of a collision, in m/s.</summary>
-        private static float ImpactSpeed(Collision collision)
+        /// <summary>Fastest speed into the surface among the contact points of a collision, in m/s, and where it was.</summary>
+        private static float ImpactSpeed(Collision collision, out Vector3 point)
         {
             float fastest = 0f;
+            point = collision.contactCount > 0 ? collision.GetContact(0).point : collision.transform.position;
             for (int i = 0; i < collision.contactCount; i++)
             {
                 ContactPoint contact = collision.GetContact(i);
-                fastest = Mathf.Max(fastest, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)));
+                float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
+                if (speed > fastest)
+                {
+                    fastest = speed;
+                    point = contact.point;
+                }
             }
 
             return fastest;
