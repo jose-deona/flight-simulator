@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 516192367}
   - component: {fileID: 516192380}
   - component: {fileID: 516192381}
+  - component: {fileID: 516192382}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -481,3 +482,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.RestartOnCrash
   delay: 4
+--- !u!114 &516192382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c49e989cb3459ea5c601c108623612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.CrashExplosion
+  particleMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+  scale: 1
+  flashColor: {r: 1, g: 0.6, b: 0.25, a: 1}
+  flashIntensity: 8
+  flashDuration: 0.6
