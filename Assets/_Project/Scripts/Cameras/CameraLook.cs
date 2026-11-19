@@ -32,7 +32,6 @@ namespace FlightSimulator.Cameras
         [SerializeField, Min(0.1f)] private float sharpness = 6f;
 
         private CinemachineCamera cinemachineCamera;
-        private InputActionMap cameraMap;
         private InputAction look;
         private Transform pivot;
 
@@ -50,12 +49,30 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
+            InputActionMap cameraMap = actions.FindActionMap(CameraMapName, throwIfNotFound: true);
             look = cameraMap.FindAction("Look", throwIfNotFound: true);
+        }
+
+        /// <summary>
+        /// Plane the camera follows and looks around. Set it to change plane at runtime (for
+        /// example after a respawn): the look-around pivot moves to the new plane, so the camera
+        /// keeps following through it. Setting the camera's Tracking Target directly would
+        /// bypass the pivot and turn look-around off.
+        /// </summary>
+        public Transform Target
+        {
+            get => pivot != null ? pivot.parent : cinemachineCamera.Target.TrackingTarget;
+            set => AttachPivot(value);
         }
 
         private void Start()
         {
+            // The plane may already have been given through Target before Start.
+            if (pivot != null)
+            {
+                return;
+            }
+
             Transform plane = cinemachineCamera.Target.TrackingTarget;
             if (plane == null)
             {
@@ -64,20 +81,40 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            // The camera follows the pivot instead of the plane, so turning the pivot turns the view.
-            pivot = new GameObject("CameraLookPivot").transform;
+            AttachPivot(plane);
+        }
+
+        /// <summary>
+        /// Puts the pivot on the plane and makes it the camera's Tracking Target: the camera follows
+        /// the pivot instead of the plane, so turning the pivot turns the view.
+        /// </summary>
+        private void AttachPivot(Transform plane)
+        {
+            if (plane == null)
+            {
+                return;
+            }
+
+            if (pivot == null)
+            {
+                pivot = new GameObject("CameraLookPivot").transform;
+            }
+
             pivot.SetParent(plane, worldPositionStays: false);
+            pivot.localPosition = Vector3.zero;
             cinemachineCamera.Target.TrackingTarget = pivot;
         }
 
         private void OnEnable()
         {
-            cameraMap?.Enable();
+            // Only this component's action: the Camera map is shared with CameraViewSwitcher,
+            // and enabling or disabling the whole map here would switch its action too.
+            look?.Enable();
         }
 
         private void OnDisable()
         {
-            cameraMap?.Disable();
+            look?.Disable();
         }
 
         // Update rather than LateUpdate, so the pivot is already turned when Cinemachine
@@ -89,7 +126,10 @@ namespace FlightSimulator.Cameras
                 return;
             }
 
-            Vector2 stick = look.ReadValue<Vector2>();
+            // Only look around while this camera is on screen (or blending in). When another
+            // camera is live, such as the cockpit view, the stick is ignored and the view eases
+            // back behind the plane, so switching back does not start already turned.
+            Vector2 stick = cinemachineCamera.IsLive ? look.ReadValue<Vector2>() : Vector2.zero;
             Vector2 wantedAngles = new Vector2(stick.x * maxYawAngle, stick.y * maxPitchAngle);
 
             // Frame-rate independent smoothing, so the view does not jump when the stick moves.
