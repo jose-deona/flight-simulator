@@ -71,3 +71,24 @@
 .stall-warning--visible {
     display: flex;
 }
+
+/* Big message in the middle of the screen once the plane has crashed. Absolute, so it does not
+   push the stall warning or the panel around. */
+.crash-message {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    -unity-text-align: middle-center;
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: rgb(255, 80, 60);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(40, 0, 0, 0.8);
+}
+
+/* Added from code when the plane crashes. */
+.crash-message--visible {
+    display: flex;
+}

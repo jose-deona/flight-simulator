@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 516192364}
   - component: {fileID: 516192363}
   - component: {fileID: 516192367}
+  - component: {fileID: 516192380}
+  - component: {fileID: 516192381}
+  - component: {fileID: 516192382}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -450,3 +453,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.Health
   stats: {fileID: 11400000, guid: 29460acbd89e4097ad06a2019d3e2544, type: 2}
+--- !u!114 &516192380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e6ca5b90f34d1bad972bf3f3e0ff01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.PlaneCrash
+  minDamageImpactSpeed: 5
+  damagePerImpactSpeed: 8
+  pieceSpeedKept: 0.5
+  pieceSpread: 10
+  pieceLifetime: 15
+--- !u!114 &516192381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57dc285fb41044e395e63c4d1f264e92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.RestartOnCrash
+  delay: 4
+--- !u!114 &516192382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c49e989cb3459ea5c601c108623612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.CrashExplosion
+  particleMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+  scale: 1
+  flashColor: {r: 1, g: 0.6, b: 0.25, a: 1}
+  flashIntensity: 8
+  flashDuration: 0.6

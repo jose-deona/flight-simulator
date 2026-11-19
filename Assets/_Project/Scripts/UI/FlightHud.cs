@@ -5,7 +5,8 @@ using UnityEngine.UIElements;
 namespace FlightSimulator.UI
 {
     /// <summary>
-    /// Shows the plane's speed, altitude and throttle on screen, and a warning while it is stalled.
+    /// Shows the plane's speed, altitude and throttle on screen, a warning while it is stalled
+    /// and a CRASHED message once it has crashed.
     /// The layout and style live in FlightHud.uxml / FlightHud.uss (assigned to the
     /// UIDocument); this class only finds the elements by name and fills them in.
     /// </summary>
@@ -14,6 +15,7 @@ namespace FlightSimulator.UI
     {
         private const float MetresPerSecondToKmPerHour = 3.6f;
         private const string StallWarningVisibleClass = "stall-warning--visible";
+        private const string CrashMessageVisibleClass = "crash-message--visible";
 
         [Tooltip("Plane whose data is shown.")]
         [SerializeField] private PlaneController plane;
@@ -23,6 +25,11 @@ namespace FlightSimulator.UI
         private Label throttleValue;
         private VisualElement throttleFill;
         private VisualElement stallWarning;
+        private VisualElement crashMessage;
+
+        // PlaneCrash of the shown plane, looked up again only when the plane changes. Null if it has none.
+        private PlaneController crashOwner;
+        private PlaneCrash crash;
 
         // Last values written, so the labels are only rebuilt when the number changes.
         private int shownSpeed = int.MinValue;
@@ -51,10 +58,11 @@ namespace FlightSimulator.UI
             throttleValue = Find<Label>(root, "throttle-value");
             throttleFill = Find<VisualElement>(root, "throttle-fill");
             stallWarning = Find<VisualElement>(root, "stall-warning");
+            crashMessage = Find<VisualElement>(root, "crash-message");
 
             // Fail fast: without this, a renamed element would throw a NullReferenceException every frame.
             if (speedValue == null || altitudeValue == null || throttleValue == null
-                || throttleFill == null || stallWarning == null)
+                || throttleFill == null || stallWarning == null || crashMessage == null)
             {
                 enabled = false;
                 return;
@@ -104,8 +112,22 @@ namespace FlightSimulator.UI
                 throttleFill.style.width = Length.Percent(throttle);
             }
 
-            // The style sheet shows the warning while it has this class.
-            stallWarning.EnableInClassList(StallWarningVisibleClass, plane.IsStalled);
+            // The style sheet shows each message while it has its class.
+            bool crashed = HasCrashed();
+            crashMessage.EnableInClassList(CrashMessageVisibleClass, crashed);
+            stallWarning.EnableInClassList(StallWarningVisibleClass, plane.IsStalled && !crashed);
+        }
+
+        /// <summary>True once the shown plane has crashed. Planes without a PlaneCrash never do.</summary>
+        private bool HasCrashed()
+        {
+            if (crashOwner != plane)
+            {
+                crashOwner = plane;
+                crash = plane.GetComponent<PlaneCrash>();
+            }
+
+            return crash != null && crash.HasCrashed;
         }
     }
 }

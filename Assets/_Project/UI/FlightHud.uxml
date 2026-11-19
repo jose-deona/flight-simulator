@@ -2,6 +2,7 @@
     <Style src="FlightHud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:Label name="stall-warning" text="STALL" class="stall-warning" />
+        <ui:Label name="crash-message" text="CRASHED" class="crash-message" />
         <ui:VisualElement class="panel">
             <ui:VisualElement class="readout">
                 <ui:Label text="SPD" class="readout-label" />
