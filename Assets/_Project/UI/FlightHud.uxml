@@ -53,5 +53,15 @@
                 <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">
+            <ui:VisualElement name="minimap-frame" class="minimap-frame" picking-mode="Ignore">
+                <ui:VisualElement name="minimap-picture" class="minimap-picture" picking-mode="Ignore" />
+                <ui:VisualElement name="minimap-markers" class="minimap-markers" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="compass-n" text="N" class="minimap-compass minimap-compass--north" picking-mode="Ignore" />
+            <ui:Label name="compass-e" text="E" class="minimap-compass" picking-mode="Ignore" />
+            <ui:Label name="compass-s" text="S" class="minimap-compass" picking-mode="Ignore" />
+            <ui:Label name="compass-w" text="W" class="minimap-compass" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
