@@ -92,3 +92,57 @@
 .crash-message--visible {
     display: flex;
 }
+
+/* Health bar in the panel: same track as the throttle, red when low. */
+.health-fill {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(120, 255, 170);
+    border-radius: 3px;
+}
+
+.health-fill--low {
+    background-color: rgb(255, 80, 60);
+}
+
+/* Crosshair where the guns point. Positioned from code, so it is absolute. */
+.crosshair {
+    display: none;
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-width: 2px;
+    border-radius: 18px;
+    border-color: rgba(120, 255, 170, 0.9);
+    align-items: center;
+    justify-content: center;
+}
+
+.crosshair-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgb(120, 255, 170);
+}
+
+.crosshair--visible {
+    display: flex;
+}
+
+/* Square around the plane being locked. Its size shrinks from code while locking. */
+.target-marker {
+    display: none;
+    position: absolute;
+    border-width: 2px;
+    border-color: rgb(255, 210, 60);
+}
+
+.target-marker--visible {
+    display: flex;
+}
+
+/* Once locked the marker turns red and thicker. */
+.target-marker--locked {
+    border-width: 3px;
+    border-color: rgb(255, 60, 50);
+}

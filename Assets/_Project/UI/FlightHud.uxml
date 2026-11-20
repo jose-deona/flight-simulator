@@ -3,6 +3,10 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:Label name="stall-warning" text="STALL" class="stall-warning" />
         <ui:Label name="crash-message" text="CRASHED" class="crash-message" />
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
+            <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="target-marker" class="target-marker" picking-mode="Ignore" />
         <ui:VisualElement class="panel">
             <ui:VisualElement class="readout">
                 <ui:Label text="SPD" class="readout-label" />
@@ -20,6 +24,12 @@
                     <ui:VisualElement name="throttle-fill" class="throttle-fill" />
                 </ui:VisualElement>
                 <ui:Label name="throttle-value" text="0%" class="readout-unit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="HP" class="readout-label" />
+                <ui:VisualElement class="throttle-track">
+                    <ui:VisualElement name="health-fill" class="health-fill" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
