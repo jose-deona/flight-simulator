@@ -18,6 +18,11 @@ namespace FlightSimulator.Combat
 
         private static readonly Color FlashColour = new Color(1f, 0.65f, 0.3f);
 
+        private static readonly List<Missile> inFlight = new List<Missile>();
+
+        /// <summary>Missiles flying right now, so a plane's ThreatWarning can tell which ones are chasing it.</summary>
+        public static IReadOnlyList<Missile> InFlight => inFlight;
+
         private MissileStats stats;
         private Transform target;
         private Transform launcher;
@@ -42,6 +47,23 @@ namespace FlightSimulator.Combat
             missile.launcher = launcher;
             missile.BuildLook();
             return missile;
+        }
+
+        private void OnEnable()
+        {
+            inFlight.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            inFlight.Remove(this);
+        }
+
+        // With domain reload turned off in the editor, statics survive between Play sessions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry()
+        {
+            inFlight.Clear();
         }
 
         /// <summary>A thin cylinder along the flight direction and a fading smoke trail.</summary>
@@ -155,6 +177,7 @@ namespace FlightSimulator.Combat
         private void Explode(Vector3 point)
         {
             exploded = true;
+            inFlight.Remove(this);
             GameObject source = launcher != null ? launcher.gameObject : null;
 
             var damaged = new HashSet<IDamageable>();
