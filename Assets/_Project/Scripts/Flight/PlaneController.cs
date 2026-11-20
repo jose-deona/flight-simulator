@@ -50,6 +50,14 @@ namespace FlightSimulator.Flight
             }
         }
 
+        /// <summary>Angle of the nose above the horizon, in degrees: from -90 (straight down) to 90 (straight up).</summary>
+        public float Pitch => Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+        /// <summary>
+        /// Bank angle, in degrees from -180 to 180: positive with the right wing down, 180 upside down.
+        /// </summary>
+        public float Roll => Mathf.Atan2(-transform.right.y, transform.up.y) * Mathf.Rad2Deg;
+
         /// <summary>
         /// Angle between the nose and the direction of travel in the plane's vertical plane, in degrees:
         /// positive with the nose above where the plane is going. Lift grows with it.
