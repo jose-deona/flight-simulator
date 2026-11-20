@@ -23,6 +23,16 @@
                 <ui:Label text="m" class="readout-unit" />
             </ui:VisualElement>
             <ui:VisualElement class="readout">
+                <ui:Label text="HDG" class="readout-label" />
+                <ui:Label name="heading-value" text="000" class="readout-value" />
+                <ui:Label text="°" class="readout-unit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="AOA" class="readout-label" />
+                <ui:Label name="aoa-value" text="0" class="readout-value" />
+                <ui:Label text="°" class="readout-unit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
                 <ui:Label text="THR" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="throttle-fill" class="throttle-fill" />
