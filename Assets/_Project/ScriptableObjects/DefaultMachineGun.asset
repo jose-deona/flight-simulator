@@ -17,7 +17,7 @@ MonoBehaviour:
   damage: 8
   bulletSpeed: 900
   range: 1200
-  tracerLength: 12
-  tracerWidth: 0.25
+  tracerLength: 40
+  tracerWidth: 1
   tracerColour: {r: 1, g: 0.85, b: 0.3, a: 1}
   tracerMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}

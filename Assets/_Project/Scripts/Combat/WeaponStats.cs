@@ -28,10 +28,10 @@ namespace FlightSimulator.Combat
 
         [Header("Tracer")]
         [Tooltip("Length of the visible tracer line, in metres.")]
-        [SerializeField, Min(0.1f)] private float tracerLength = 12f;
+        [SerializeField, Min(0.1f)] private float tracerLength = 40f;
 
         [Tooltip("Width of the tracer line, in metres.")]
-        [SerializeField, Min(0.01f)] private float tracerWidth = 0.25f;
+        [SerializeField, Min(0.01f)] private float tracerWidth = 1f;
 
         [Tooltip("Colour of the tracer.")]
         [SerializeField] private Color tracerColour = new Color(1f, 0.85f, 0.3f);
