@@ -7,7 +7,8 @@ namespace FlightSimulator.UI
 {
     /// <summary>
     /// Combat part of the HUD: a crosshair where the guns point, a marker on the plane being
-    /// locked (it closes in while locking and turns red once locked) and the plane's health bar.
+    /// locked (it closes in while locking and turns red once locked), the plane's health bar
+    /// and the missiles left with the reload of the next one.
     /// It sits next to <see cref="FlightHud"/> on the same UIDocument and shows the same plane,
     /// so the plane is set in one place. Flight data stays in FlightHud; this class only does combat.
     /// </summary>
@@ -18,6 +19,7 @@ namespace FlightSimulator.UI
         private const string MarkerLockedClass = "target-marker--locked";
         private const string CrosshairVisibleClass = "crosshair--visible";
         private const string HealthLowClass = "health-fill--low";
+        private const string MissilesEmptyClass = "missile-count--empty";
 
         /// <summary>Crosshair width and height in pixels; must match .crosshair in FlightHud.uss.</summary>
         private const float CrosshairSize = 36f;
@@ -35,11 +37,14 @@ namespace FlightSimulator.UI
         private VisualElement crosshair;
         private VisualElement targetMarker;
         private VisualElement healthFill;
+        private VisualElement missileReload;
+        private Label missileCount;
 
         // Components of the shown plane, looked up again only when the plane changes.
         private PlaneController owner;
         private TargetLock targetLock;
         private Health health;
+        private MissileLauncher missiles;
 
         private void Awake()
         {
@@ -52,11 +57,13 @@ namespace FlightSimulator.UI
             crosshair = root?.Q<VisualElement>("crosshair");
             targetMarker = root?.Q<VisualElement>("target-marker");
             healthFill = root?.Q<VisualElement>("health-fill");
+            missileReload = root?.Q<VisualElement>("missile-reload");
+            missileCount = root?.Q<Label>("missile-count");
 
             // Fail fast, like FlightHud: a renamed element would otherwise throw every frame.
-            if (crosshair == null || targetMarker == null || healthFill == null)
+            if (crosshair == null || targetMarker == null || healthFill == null || missileReload == null || missileCount == null)
             {
-                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker and health-fill elements in the UXML.", this);
+                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload and missile-count elements in the UXML.", this);
                 enabled = false;
             }
         }
@@ -75,6 +82,7 @@ namespace FlightSimulator.UI
                 owner = plane;
                 targetLock = plane.GetComponent<TargetLock>();
                 health = plane.GetComponent<Health>();
+                missiles = plane.GetComponent<MissileLauncher>();
             }
 
             // Crashed planes neither aim nor lock.
@@ -82,6 +90,7 @@ namespace FlightSimulator.UI
             UpdateCrosshair(plane, view, flying);
             UpdateTargetMarker(view, flying);
             UpdateHealthBar();
+            UpdateMissiles();
         }
 
         private void UpdateCrosshair(PlaneController plane, Camera view, bool flying)
@@ -115,6 +124,22 @@ namespace FlightSimulator.UI
             float fraction = health != null ? health.Fraction : 0f;
             healthFill.style.width = Length.Percent(fraction * 100f);
             healthFill.EnableInClassList(HealthLowClass, fraction < lowHealth);
+        }
+
+        /// <summary>Missiles ready out of the full stock, and how far the next one is from reloading.</summary>
+        private void UpdateMissiles()
+        {
+            if (missiles == null || !missiles.isActiveAndEnabled)
+            {
+                missileCount.text = "-";
+                missileReload.style.width = Length.Percent(0f);
+                missileCount.EnableInClassList(MissilesEmptyClass, false);
+                return;
+            }
+
+            missileCount.text = $"{missiles.Ammo}/{missiles.MaxAmmo}";
+            missileReload.style.width = Length.Percent(missiles.ReloadProgress * 100f);
+            missileCount.EnableInClassList(MissilesEmptyClass, missiles.Ammo == 0);
         }
 
         /// <summary>

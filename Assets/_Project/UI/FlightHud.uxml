@@ -31,6 +31,13 @@
                     <ui:VisualElement name="health-fill" class="health-fill" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="MSL" class="readout-label" />
+                <ui:VisualElement class="throttle-track">
+                    <ui:VisualElement name="missile-reload" class="missile-reload" />
+                </ui:VisualElement>
+                <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
