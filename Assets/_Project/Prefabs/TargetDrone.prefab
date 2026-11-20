@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 516192382}
   - component: {fileID: 516192390}
   - component: {fileID: 516192391}
+  - component: {fileID: 516192392}
   m_Layer: 0
   m_Name: TargetDrone
   m_TagString: Untagged
@@ -508,3 +509,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.AirStart
   startSpeed: 90
   startThrottle: 0.6
+--- !u!114 &516192392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5b031338e1413b898808de8e052d30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.ThreatWarning
