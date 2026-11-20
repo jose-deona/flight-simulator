@@ -98,7 +98,11 @@ namespace FlightSimulator.Combat
 
         private static void OnDestroyBullet(Bullet bullet)
         {
-            Destroy(bullet.gameObject);
+            // When the scene unloads, Unity may destroy the bullets before this gun clears its pool.
+            if (bullet != null)
+            {
+                Destroy(bullet.gameObject);
+            }
         }
 
         private void OnDestroy()
