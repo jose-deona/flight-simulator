@@ -20,6 +20,7 @@ namespace FlightSimulator.Combat
         private Action<Bullet> release;
         private Vector3 velocity;
         private float timeLeft;
+        private float distanceFlown;
         private bool flying;
 
         /// <summary>Sets up the tracer once, when the pool creates the bullet.</summary>
@@ -47,6 +48,7 @@ namespace FlightSimulator.Combat
             shooter = shooterRoot;
             release = onFinished;
             timeLeft = stats.Lifetime;
+            distanceFlown = 0f;
             flying = true;
             DrawTracer();
         }
@@ -70,6 +72,7 @@ namespace FlightSimulator.Combat
             }
 
             transform.position += step;
+            distanceFlown += step.magnitude;
             timeLeft -= Time.deltaTime;
             if (timeLeft <= 0f)
             {
@@ -80,11 +83,16 @@ namespace FlightSimulator.Combat
             DrawTracer();
         }
 
-        /// <summary>The line goes from a little behind the bullet (transparent) to the bullet (bright).</summary>
+        /// <summary>
+        /// The line goes from a little behind the bullet (transparent) to the bullet (bright).
+        /// It is never longer than the distance flown, so a fresh round does not draw a line
+        /// back through the plane and the camera behind it.
+        /// </summary>
         private void DrawTracer()
         {
             Vector3 head = transform.position;
-            tracer.SetPosition(0, head - velocity.normalized * stats.TracerLength);
+            float length = Mathf.Min(stats.TracerLength, distanceFlown);
+            tracer.SetPosition(0, head - velocity.normalized * length);
             tracer.SetPosition(1, head);
         }
 
