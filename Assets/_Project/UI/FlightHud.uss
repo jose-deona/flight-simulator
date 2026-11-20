@@ -146,3 +146,17 @@
     border-width: 3px;
     border-color: rgb(255, 60, 50);
 }
+
+/* Missiles: the bar fills while the next missile reloads (full when the stock is full),
+   and the count turns red with none left. */
+.missile-reload {
+    width: 0%;
+    height: 100%;
+    background-color: rgb(120, 255, 170);
+    border-radius: 3px;
+}
+
+.missile-count--empty {
+    color: rgb(255, 80, 60);
+    -unity-font-style: bold;
+}

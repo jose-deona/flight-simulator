@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b70c82f7b84467aee22517ea4b0daf, type: 3}
+  m_Name: DefaultMissileStats
+  m_EditorClassIdentifier:
+  count: 4
+  reloadTime: 6
+  speed: 320
+  turnRate: 90
+  lifetime: 8
+  blastRadius: 25
+  damage: 300
+  particleMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+  explosionScale: 0.7
