@@ -160,3 +160,51 @@
     color: rgb(255, 80, 60);
     -unity-font-style: bold;
 }
+
+/* LOCK and MISSILE warnings, side by side near the top of the screen, under the stall warning. */
+.threat-warnings {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15%;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.lock-warning,
+.missile-warning {
+    display: none;
+    margin: 0 12px;
+    padding: 4px 18px;
+    font-size: 34px;
+    -unity-font-style: bold;
+    border-width: 2px;
+    border-radius: 6px;
+    background-color: rgba(30, 10, 0, 0.5);
+}
+
+/* Someone is locking on: yellow. */
+.lock-warning {
+    color: rgb(255, 210, 60);
+    border-color: rgb(255, 210, 60);
+}
+
+.lock-warning--visible {
+    display: flex;
+}
+
+/* The lock is complete: red. */
+.lock-warning--locked {
+    color: rgb(255, 60, 50);
+    border-color: rgb(255, 60, 50);
+}
+
+/* A missile is coming: red, flashed on and off from code. */
+.missile-warning {
+    color: rgb(255, 60, 50);
+    border-color: rgb(255, 60, 50);
+}
+
+.missile-warning--visible {
+    display: flex;
+}
