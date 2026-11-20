@@ -38,6 +38,32 @@ namespace FlightSimulator.Flight
         public float Altitude => transform.position.y;
 
         /// <summary>
+        /// Compass heading of the nose, in degrees from 0 to 360: 0 is north (world +Z), 90 east (+X).
+        /// </summary>
+        public float Heading
+        {
+            get
+            {
+                Vector3 nose = transform.forward;
+                float heading = Mathf.Atan2(nose.x, nose.z) * Mathf.Rad2Deg;
+                return heading < 0f ? heading + 360f : heading;
+            }
+        }
+
+        /// <summary>
+        /// Angle between the nose and the direction of travel in the plane's vertical plane, in degrees:
+        /// positive with the nose above where the plane is going. Lift grows with it.
+        /// </summary>
+        public float AngleOfAttack
+        {
+            get
+            {
+                Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
+                return Mathf.Atan2(-localVelocity.y, localVelocity.z) * Mathf.Rad2Deg;
+            }
+        }
+
+        /// <summary>
         /// True while the plane is touching something, such as sitting on the runway.
         /// Counted with collision enter/exit rather than per-frame contacts, so it stays
         /// right while the Rigidbody sleeps on the ground.
@@ -133,9 +159,7 @@ namespace FlightSimulator.Flight
         /// </summary>
         private float AngleOfAttackFactor()
         {
-            Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
-            float angleOfAttack = Mathf.Atan2(-localVelocity.y, localVelocity.z) * Mathf.Rad2Deg;
-            return Mathf.Clamp(1f + angleOfAttack / 10f, 0f, 2f);
+            return Mathf.Clamp(1f + AngleOfAttack / 10f, 0f, 2f);
         }
 
         /// <summary>Air resistance against the direction of travel, grows with speed squared.</summary>
