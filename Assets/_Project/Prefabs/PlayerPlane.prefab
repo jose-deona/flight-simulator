@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 516192381}
   - component: {fileID: 516192382}
   - component: {fileID: 516192383}
+  - component: {fileID: 516192385}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -516,3 +517,19 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: 3faf46fdca034776b8070ba0702d333e, type: 2}
   muzzleOffset: {x: 0, y: 0, z: 5}
   poolCapacity: 30
+--- !u!114 &516192385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a413d6cc65b487bad2d9207b366c186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.TargetLock
+  maxRange: 1500
+  lockAngle: 15
+  keepAngle: 25
+  lockTime: 0.8

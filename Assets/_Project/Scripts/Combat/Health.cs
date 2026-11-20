@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FlightSimulator.Combat
@@ -13,18 +14,28 @@ namespace FlightSimulator.Combat
     {
         [SerializeField] private HealthStats stats;
 
+        private static readonly List<Health> active = new List<Health>();
+
+        /// <summary>
+        /// Every enabled Health in the scene (planes), so targeting can go through them
+        /// without searching the whole scene every frame. Buildings are not in it: they
+        /// take damage through <see cref="IDamageable"/> but are not targets to lock on to.
+        /// </summary>
+        public static IReadOnlyList<Health> Active => active;
+
         /// <summary>Raised after taking damage, with the damage actually taken.</summary>
         public event Action<Health, float> Damaged;
 
         /// <summary>Raised once, when the health reaches zero.</summary>
         public event Action<Health> Died;
 
-        public float MaxHealth => stats.MaxHealth;
+        /// <summary>Maximum health, or 0 when no stats are assigned (the component then disables itself).</summary>
+        public float MaxHealth => stats != null ? stats.MaxHealth : 0f;
 
         public float CurrentHealth { get; private set; }
 
-        /// <summary>From 0 (dead) to 1 (full), handy for health bars.</summary>
-        public float Fraction => CurrentHealth / MaxHealth;
+        /// <summary>From 0 (dead) to 1 (full), handy for health bars. 0 without stats, so a bar never throws.</summary>
+        public float Fraction => MaxHealth > 0f ? CurrentHealth / MaxHealth : 0f;
 
         public bool IsDead => CurrentHealth <= 0f;
 
@@ -41,6 +52,23 @@ namespace FlightSimulator.Combat
             }
 
             CurrentHealth = stats.MaxHealth;
+        }
+
+        private void OnEnable()
+        {
+            active.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            active.Remove(this);
+        }
+
+        // With domain reload turned off in the editor, statics survive between Play sessions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry()
+        {
+            active.Clear();
         }
 
         public void TakeDamage(float amount, Vector3 point, GameObject source)
