@@ -27,7 +27,8 @@ namespace FlightSimulator.Cockpit
         /// <param name="theme">Runtime theme, which gives the labels their font.</param>
         public static InstrumentPanel Create(Transform parent, ThemeStyleSheet theme, Vector2Int resolution, IEnumerable<CockpitInstrument> screens)
         {
-            var texture = new RenderTexture(resolution.x, resolution.y, 0) { name = "Cockpit Instruments" };
+            // 24 bits of depth include the stencil UI Toolkit needs to clip to rounded corners.
+            var texture = new RenderTexture(resolution.x, resolution.y, 24) { name = "Cockpit Instruments" };
             texture.Create();
 
             var settings = ScriptableObject.CreateInstance<PanelSettings>();
