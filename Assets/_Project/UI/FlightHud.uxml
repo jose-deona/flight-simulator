@@ -13,17 +13,17 @@
         </ui:VisualElement>
         <ui:VisualElement name="target-marker" class="target-marker" picking-mode="Ignore" />
         <ui:VisualElement class="panel">
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout readout--on-instruments">
                 <ui:Label text="SPD" class="readout-label" />
                 <ui:Label name="speed-value" text="0" class="readout-value" />
                 <ui:Label text="km/h" class="readout-unit" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout readout--on-instruments">
                 <ui:Label text="ALT" class="readout-label" />
                 <ui:Label name="altitude-value" text="0" class="readout-value" />
                 <ui:Label text="m" class="readout-unit" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout readout--on-instruments">
                 <ui:Label text="HDG" class="readout-label" />
                 <ui:Label name="heading-value" text="000" class="readout-value" />
                 <ui:Label text="°" class="readout-unit" />
