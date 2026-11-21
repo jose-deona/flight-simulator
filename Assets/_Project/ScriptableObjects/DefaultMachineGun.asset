@@ -17,8 +17,8 @@ MonoBehaviour:
   damage: 8
   bulletSpeed: 900
   range: 1200
-  heatPerRound: 0.04
-  coolingPerSecond: 0.35
+  heatPerRound: 0.06
+  coolingPerSecond: 0.5
   overheatLockout: 2.5
   tracerLength: 40
   tracerWidth: 1
