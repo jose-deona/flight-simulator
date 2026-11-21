@@ -42,6 +42,13 @@
                 </ui:VisualElement>
                 <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
             </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="FLR" class="readout-label" />
+                <ui:VisualElement class="throttle-track">
+                    <ui:VisualElement name="flare-reload" class="flare-reload" />
+                </ui:VisualElement>
+                <ui:Label name="flare-count" text="-" class="readout-unit flare-count" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
