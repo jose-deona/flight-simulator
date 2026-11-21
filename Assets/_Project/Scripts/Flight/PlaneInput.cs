@@ -16,6 +16,7 @@ namespace FlightSimulator.Flight
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField] private bool fireGun;
         [SerializeField] private bool fireMissile;
+        [SerializeField] private bool dropFlares;
 
         /// <summary>Nose up (+1) or down (-1).</summary>
         public float Pitch
@@ -57,6 +58,13 @@ namespace FlightSimulator.Flight
             set => fireMissile = value;
         }
 
+        /// <summary>Drops a salvo of flares on the press, like the missile trigger.</summary>
+        public bool DropFlares
+        {
+            get => dropFlares;
+            set => dropFlares = value;
+        }
+
         /// <summary>Releases every control except the throttle, which keeps its last value.</summary>
         public void ReleaseControls()
         {
@@ -65,6 +73,7 @@ namespace FlightSimulator.Flight
             yaw = 0f;
             fireGun = false;
             fireMissile = false;
+            dropFlares = false;
         }
     }
 }
