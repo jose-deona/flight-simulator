@@ -34,10 +34,10 @@ namespace FlightSimulator.Combat
 
         [Header("Look")]
         [Tooltip("Colour of the flare's light and trail.")]
-        [SerializeField] private Color colour = new Color(1f, 0.85f, 0.55f);
+        [SerializeField] private Color colour = new Color(1f, 0.02f, 0.01f);
 
         [Tooltip("Brightness of the flare's light.")]
-        [SerializeField, Min(0f)] private float lightIntensity = 8f;
+        [SerializeField, Min(0f)] private float lightIntensity = 200f;
 
         [Tooltip("Material of the smoke trail (URP Particles Unlit works).")]
         [SerializeField] private Material trailMaterial;

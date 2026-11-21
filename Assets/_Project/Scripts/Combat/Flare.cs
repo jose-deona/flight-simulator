@@ -14,6 +14,7 @@ namespace FlightSimulator.Combat
         private Vector3 velocity;
         private float age;
         private Light glow;
+        private GameObject core;
         private TrailRenderer trail;
 
         public Transform Lure => transform;
@@ -40,20 +41,35 @@ namespace FlightSimulator.Combat
             glow.type = LightType.Point;
             glow.color = settings.Colour;
             glow.intensity = settings.LightIntensity;
-            glow.range = 40f;
+            glow.range = 400f;
 
             trail = gameObject.AddComponent<TrailRenderer>();
-            trail.time = 1f;
-            trail.startWidth = 1.2f;
-            trail.endWidth = 0.2f;
+            trail.time = 1.5f;
+            trail.startWidth = 10f;
+            trail.endWidth = 1.5f;
             trail.minVertexDistance = 1f;
             trail.sharedMaterial = settings.TrailMaterial;
 
             var fade = new Gradient();
             fade.SetKeys(
-                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(settings.Colour, 0.15f), new GradientColorKey(new Color(0.7f, 0.7f, 0.7f), 0.5f) },
+                new[] { new GradientColorKey(settings.Colour, 0f), new GradientColorKey(settings.Colour, 0.15f), new GradientColorKey(new Color(0.7f, 0.7f, 0.7f), 0.5f) },
                 new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
             trail.colorGradient = fade;
+
+            // A bright core in HDR red, far above white, so the bloom of the global volume
+            // turns it into a glowing ball that can be seen from far away. Only the red channel is
+            // boosted: scaling green and blue too would push them over 1 and tint the glow yellow.
+            core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            core.name = "Core";
+            Destroy(core.GetComponent<Collider>());
+            core.transform.SetParent(transform, false);
+            core.transform.localScale = Vector3.one * 3f;
+            var coreRenderer = core.GetComponent<MeshRenderer>();
+            coreRenderer.sharedMaterial = settings.TrailMaterial;
+            coreRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(settings.Colour.r * 5f, settings.Colour.g, settings.Colour.b, 1f));
+            coreRenderer.SetPropertyBlock(block);
         }
 
         private void Update()
@@ -82,6 +98,7 @@ namespace FlightSimulator.Combat
             Decoys.Remove(this);
             trail.emitting = false;
             glow.enabled = false;
+            core.SetActive(false);
             enabled = false;
             Destroy(gameObject, trail.time);
         }
