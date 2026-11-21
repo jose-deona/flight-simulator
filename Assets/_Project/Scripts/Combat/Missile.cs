@@ -7,6 +7,7 @@ namespace FlightSimulator.Combat
     /// A homing missile. Flies at a constant speed, turns towards its target at the turn rate
     /// in its <see cref="MissileStats"/> (or goes straight without one) and explodes when it
     /// hits something, passes close to its target or runs out of time.
+    /// A decoy such as a flare in front of it may draw it away from its target.
     /// The explosion damages everything in the blast radius through <see cref="IDamageable"/>,
     /// so the same missile hurts planes and brings buildings down.
     /// It never hits or damages the plane that fired it.
@@ -15,6 +16,9 @@ namespace FlightSimulator.Combat
     {
         /// <summary>Distance to the target, as a fraction of the blast radius, at which the proximity fuse goes off.</summary>
         private const float ProximityFuseFraction = 0.3f;
+
+        /// <summary>How far beyond its target (m) a decoy can be and still be seen, so only decoys near the fight count.</summary>
+        private const float DecoyReachBeyondTarget = 150f;
 
         private static readonly Color FlashColour = new Color(1f, 0.65f, 0.3f);
 
@@ -29,6 +33,9 @@ namespace FlightSimulator.Combat
         private TrailRenderer trail;
         private float age;
         private bool exploded;
+
+        // Decoys already rolled for, so each flare gets one chance, not one every step.
+        private readonly HashSet<IDecoy> decoysSeen = new HashSet<IDecoy>();
 
         /// <summary>What the missile is chasing, or null if it flies straight.</summary>
         public Transform Target => target;
@@ -110,6 +117,7 @@ namespace FlightSimulator.Combat
                 return;
             }
 
+            CheckDecoys();
             SteerTowardsTarget(deltaTime);
 
             // At 320 m/s the missile moves several metres per step, so look ahead with a ray instead
@@ -129,6 +137,42 @@ namespace FlightSimulator.Combat
             if (target != null && (target.position - transform.position).sqrMagnitude <= fuseDistance * fuseDistance)
             {
                 Explode(transform.position);
+            }
+        }
+
+        /// <summary>
+        /// Gives every new decoy that comes into the seeker cone, between the missile and a little
+        /// beyond its target, one chance to draw it away. Once decoyed the missile chases the
+        /// decoy and goes off next to it; when the decoy burns out it flies straight on.
+        /// A missile flying straight has nothing to be drawn away from.
+        /// </summary>
+        private void CheckDecoys()
+        {
+            if (target == null || stats.DecoyChance <= 0f)
+            {
+                return;
+            }
+
+            float reach = Vector3.Distance(transform.position, target.position) + DecoyReachBeyondTarget;
+            foreach (IDecoy decoy in Decoys.Active)
+            {
+                if (decoy == null || !decoy.IsActive || decoy.Lure == target || decoysSeen.Contains(decoy))
+                {
+                    continue;
+                }
+
+                Vector3 toDecoy = decoy.Lure.position - transform.position;
+                if (toDecoy.sqrMagnitude > reach * reach || Vector3.Angle(transform.forward, toDecoy) > stats.SeekerAngle)
+                {
+                    continue;
+                }
+
+                decoysSeen.Add(decoy);
+                if (Random.value < stats.DecoyChance)
+                {
+                    target = decoy.Lure;
+                    return;
+                }
             }
         }
 
