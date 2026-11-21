@@ -11,6 +11,10 @@ namespace FlightSimulator.Combat
     ///
     /// Bullets come from an object pool: they are created the first time they are needed and
     /// then reused, instead of instantiating and destroying 15 objects a second.
+    ///
+    /// Each round heats the barrel and it cools over time; at full heat the gun stays blocked
+    /// for a while, so it is fired in bursts. <see cref="Heat"/> and <see cref="IsOverheated"/>
+    /// are there for the HUD and the AI.
     /// </summary>
     [RequireComponent(typeof(PlaneController), typeof(Rigidbody))]
     public class MachineGun : MonoBehaviour
@@ -28,6 +32,13 @@ namespace FlightSimulator.Combat
         private ObjectPool<Bullet> pool;
         private Transform bulletParent;
         private float nextShotTime;
+        private float overheatedUntil;
+
+        /// <summary>From 0 (cold) to 1 (overheated). Rises with every round and falls over time.</summary>
+        public float Heat { get; private set; }
+
+        /// <summary>True while the gun is blocked after overheating.</summary>
+        public bool IsOverheated => Time.time < overheatedUntil;
 
         private void Awake()
         {
@@ -49,14 +60,23 @@ namespace FlightSimulator.Combat
 
         private void Update()
         {
-            // A crashed plane cannot fire (PlaneCrash turns the flight model off).
-            if (!plane.enabled || !plane.Input.FireGun || Time.time < nextShotTime)
+            // The barrel cools all the time, also while blocked.
+            Heat = Mathf.Max(0f, Heat - stats.CoolingPerSecond * Time.deltaTime);
+
+            // A crashed plane cannot fire (PlaneCrash turns the flight model off), nor an overheated gun.
+            if (!plane.enabled || !plane.Input.FireGun || IsOverheated || Time.time < nextShotTime)
             {
                 return;
             }
 
             nextShotTime = Time.time + 1f / stats.FireRate;
             Fire();
+
+            Heat = Mathf.Min(1f, Heat + stats.HeatPerRound);
+            if (Heat >= 1f)
+            {
+                overheatedUntil = Time.time + stats.OverheatLockout;
+            }
         }
 
         private void Fire()
