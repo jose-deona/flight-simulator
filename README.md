@@ -30,7 +30,7 @@ Assets/
       Flight/    flight model and player controls
       Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view)
       City/      city generator and destructible buildings
-      Combat/    health, weapons and missiles
+      Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
       UI/        HUD and menus
     Scenes/
