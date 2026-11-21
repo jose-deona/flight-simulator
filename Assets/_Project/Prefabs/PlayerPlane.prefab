@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 516192386}
   - component: {fileID: 516192387}
   - component: {fileID: 516192389}
+  - component: {fileID: 516192388}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -599,3 +600,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.FlareDispenser
   settings: {fileID: 11400000, guid: 2f09dc12555f47f898990a09d4c1d105, type: 2}
   dropOffset: {x: 0, y: -1, z: -3}
+--- !u!114 &516192388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237a8f9de9224f1e9c0486752cdf1837, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Cockpit.PlaneCockpit
+  frameMaterial: {fileID: 2100000, guid: 46eebe382018469699e3c9549671573f, type: 2}
+  screenMaterial: {fileID: 2100000, guid: 8cbdcc5413a64166a2d2e63ecd785514, type: 2}
+  instrumentTheme: {fileID: -4733365628477956816, guid: 8c529f891cce4480b5c9a58786b1ade5, type: 3}
+  panelResolution: {x: 1280, y: 320}
+  instrumentSize: 240

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FlightSimulator.Flight;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -25,6 +26,8 @@ namespace FlightSimulator.Cameras
         [Tooltip("Colour where there is nothing to draw.")]
         [SerializeField] private Color backgroundColour = new Color(0.04f, 0.07f, 0.1f);
 
+        private static readonly List<MinimapCamera> active = new List<MinimapCamera>();
+
         private Camera view;
         private float updateInterval;
         private float timeSinceRender;
@@ -46,6 +49,28 @@ namespace FlightSimulator.Cameras
 
         /// <summary>Heading (degrees) at the top of the last picture.</summary>
         public float RenderedHeading { get; private set; }
+
+        /// <summary>
+        /// The minimap camera centred on <paramref name="plane"/>, or null if there is none, so a
+        /// second screen (the cockpit's) can show the same picture without rendering it twice.
+        /// </summary>
+        public static MinimapCamera FindFor(PlaneController plane)
+        {
+            if (plane == null)
+            {
+                return null;
+            }
+
+            foreach (MinimapCamera minimap in active)
+            {
+                if (minimap.Target == plane)
+                {
+                    return minimap;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>
         /// Creates a minimap camera on a new GameObject.
@@ -85,6 +110,23 @@ namespace FlightSimulator.Cameras
 
             updateInterval = 1f / Mathf.Max(1f, updatesPerSecond);
             timeSinceRender = updateInterval;
+        }
+
+        private void OnEnable()
+        {
+            active.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            active.Remove(this);
+        }
+
+        // With domain reload turned off in the editor, statics survive between Play sessions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry()
+        {
+            active.Clear();
         }
 
         // LateUpdate, after the plane has moved this frame and before the cameras render.

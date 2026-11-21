@@ -341,3 +341,12 @@
 .overheat-warning--visible {
     display: flex;
 }
+
+/* Cockpit view: the instruments on the dashboard already show these, so the HUD hides them. */
+.hud--cockpit .readout--on-instruments {
+    display: none;
+}
+
+.hud--cockpit .minimap {
+    display: none;
+}

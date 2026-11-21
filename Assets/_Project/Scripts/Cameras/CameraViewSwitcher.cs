@@ -1,3 +1,4 @@
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -36,6 +37,12 @@ namespace FlightSimulator.Cameras
 
         /// <summary>True while the cockpit camera is the one in use.</summary>
         public bool InCockpit => inCockpit;
+
+        /// <summary>
+        /// Raised when the view changes, with true for the cockpit. The view is already set in
+        /// Awake, so whoever subscribes later should read <see cref="InCockpit"/> first.
+        /// </summary>
+        public event Action<bool> ViewChanged;
 
         private void Awake()
         {
@@ -89,6 +96,7 @@ namespace FlightSimulator.Cameras
             inCockpit = cockpit;
             chaseCamera.Priority = cockpit ? 0 : ActivePriority;
             cockpitCamera.Priority = cockpit ? ActivePriority : 0;
+            ViewChanged?.Invoke(cockpit);
         }
     }
 }
