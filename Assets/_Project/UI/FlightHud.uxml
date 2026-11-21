@@ -6,6 +6,7 @@
         <ui:VisualElement class="threat-warnings" picking-mode="Ignore">
             <ui:Label name="lock-warning" text="LOCK" class="lock-warning" />
             <ui:Label name="missile-warning" text="MISSILE" class="missile-warning" />
+            <ui:Label name="overheat-warning" text="OVERHEAT" class="overheat-warning" />
         </ui:VisualElement>
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
             <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
@@ -58,6 +59,12 @@
                     <ui:VisualElement name="flare-reload" class="flare-reload" />
                 </ui:VisualElement>
                 <ui:Label name="flare-count" text="-" class="readout-unit flare-count" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="GUN" class="readout-label" />
+                <ui:VisualElement class="throttle-track">
+                    <ui:VisualElement name="gun-heat-fill" class="gun-heat-fill" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">

@@ -311,3 +311,33 @@
     translate: -50% -50%;
     color: rgb(120, 255, 170);
 }
+
+/* Gun heat bar in the panel: fills while firing, red when close to overheating. */
+.gun-heat-fill {
+    width: 0%;
+    height: 100%;
+    background-color: rgb(255, 180, 60);
+    border-radius: 3px;
+}
+
+.gun-heat-fill--hot {
+    background-color: rgb(255, 60, 50);
+}
+
+/* OVERHEAT next to LOCK and MISSILE while the gun is blocked. */
+.overheat-warning {
+    display: none;
+    margin: 0 12px;
+    padding: 4px 18px;
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: rgb(255, 140, 40);
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: rgb(255, 140, 40);
+    background-color: rgba(30, 10, 0, 0.5);
+}
+
+.overheat-warning--visible {
+    display: flex;
+}
