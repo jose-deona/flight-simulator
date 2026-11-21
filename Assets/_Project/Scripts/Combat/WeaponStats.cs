@@ -26,6 +26,16 @@ namespace FlightSimulator.Combat
         [Tooltip("Distance a round flies before it disappears, in metres.")]
         [SerializeField, Min(1f)] private float range = 1200f;
 
+        [Header("Heat")]
+        [Tooltip("Heat each round adds, as a fraction of the maximum (1). With 15 rounds/s, 0.04 overheats in about 2 s of continuous fire.")]
+        [SerializeField, Range(0f, 1f)] private float heatPerRound = 0.04f;
+
+        [Tooltip("Heat lost per second, as a fraction of the maximum. Short bursts cool down before the next one.")]
+        [SerializeField, Min(0f)] private float coolingPerSecond = 0.35f;
+
+        [Tooltip("Seconds the gun stays blocked once it overheats. It keeps cooling meanwhile.")]
+        [SerializeField, Min(0f)] private float overheatLockout = 2.5f;
+
         [Header("Tracer")]
         [Tooltip("Length of the visible tracer line, in metres.")]
         [SerializeField, Min(0.1f)] private float tracerLength = 40f;
@@ -47,6 +57,10 @@ namespace FlightSimulator.Combat
 
         /// <summary>Seconds a round lives before it is returned to the pool.</summary>
         public float Lifetime => range / bulletSpeed;
+
+        public float HeatPerRound => heatPerRound;
+        public float CoolingPerSecond => coolingPerSecond;
+        public float OverheatLockout => overheatLockout;
 
         public float TracerLength => tracerLength;
         public float TracerWidth => tracerWidth;
