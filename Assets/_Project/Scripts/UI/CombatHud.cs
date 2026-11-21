@@ -8,7 +8,7 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Combat part of the HUD: a crosshair where the guns point, a marker on the plane being
     /// locked (it closes in while locking and turns red once locked), the plane's health bar
-    /// the missiles left with the reload of the next one, and the LOCK / MISSILE warnings.
+    /// the missiles and flares left with the reload of the next one, and the LOCK / MISSILE warnings.
     /// It sits next to <see cref="FlightHud"/> on the same UIDocument and shows the same plane,
     /// so the plane is set in one place. Flight data stays in FlightHud; this class only does combat.
     /// </summary>
@@ -19,7 +19,7 @@ namespace FlightSimulator.UI
         private const string MarkerLockedClass = "target-marker--locked";
         private const string CrosshairVisibleClass = "crosshair--visible";
         private const string HealthLowClass = "health-fill--low";
-        private const string MissilesEmptyClass = "missile-count--empty";
+        private const string StockEmptyClass = "stock-count--empty";
         private const string LockWarningVisibleClass = "lock-warning--visible";
         private const string LockWarningLockedClass = "lock-warning--locked";
         private const string MissileWarningVisibleClass = "missile-warning--visible";
@@ -45,6 +45,8 @@ namespace FlightSimulator.UI
         private VisualElement healthFill;
         private VisualElement missileReload;
         private Label missileCount;
+        private VisualElement flareReload;
+        private Label flareCount;
         private Label lockWarning;
         private VisualElement missileWarning;
 
@@ -53,6 +55,7 @@ namespace FlightSimulator.UI
         private TargetLock targetLock;
         private Health health;
         private MissileLauncher missiles;
+        private FlareDispenser flares;
         private ThreatWarning threats;
 
         private void Awake()
@@ -68,14 +71,16 @@ namespace FlightSimulator.UI
             healthFill = root?.Q<VisualElement>("health-fill");
             missileReload = root?.Q<VisualElement>("missile-reload");
             missileCount = root?.Q<Label>("missile-count");
+            flareReload = root?.Q<VisualElement>("flare-reload");
+            flareCount = root?.Q<Label>("flare-count");
             lockWarning = root?.Q<Label>("lock-warning");
             missileWarning = root?.Q<VisualElement>("missile-warning");
 
             // Fail fast, like FlightHud: a renamed element would otherwise throw every frame.
             if (crosshair == null || targetMarker == null || healthFill == null || missileReload == null || missileCount == null
-                || lockWarning == null || missileWarning == null)
+                || flareReload == null || flareCount == null || lockWarning == null || missileWarning == null)
             {
-                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload, missile-count, lock-warning and missile-warning elements in the UXML.", this);
+                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload, missile-count, flare-reload, flare-count, lock-warning and missile-warning elements in the UXML.", this);
                 enabled = false;
             }
         }
@@ -95,6 +100,7 @@ namespace FlightSimulator.UI
                 targetLock = plane.GetComponent<TargetLock>();
                 health = plane.GetComponent<Health>();
                 missiles = plane.GetComponent<MissileLauncher>();
+                flares = plane.GetComponent<FlareDispenser>();
                 threats = plane.GetComponent<ThreatWarning>();
             }
 
@@ -103,7 +109,7 @@ namespace FlightSimulator.UI
             UpdateCrosshair(plane, view, flying);
             UpdateTargetMarker(view, flying);
             UpdateHealthBar();
-            UpdateMissiles();
+            UpdateStocks();
             UpdateThreats(flying);
         }
 
@@ -140,20 +146,27 @@ namespace FlightSimulator.UI
             healthFill.EnableInClassList(HealthLowClass, fraction < lowHealth);
         }
 
-        /// <summary>Missiles ready out of the full stock, and how far the next one is from reloading.</summary>
-        private void UpdateMissiles()
+        /// <summary>Missiles and flares left out of the full stock, and how far the next one is from reloading.</summary>
+        private void UpdateStocks()
         {
-            if (missiles == null || !missiles.isActiveAndEnabled)
-            {
-                missileCount.text = "-";
-                missileReload.style.width = Length.Percent(0f);
-                missileCount.EnableInClassList(MissilesEmptyClass, false);
-                return;
-            }
+            bool hasMissiles = missiles != null && missiles.isActiveAndEnabled;
+            ShowStock(missileCount, missileReload, hasMissiles,
+                hasMissiles ? missiles.Ammo : 0, hasMissiles ? missiles.MaxAmmo : 0, hasMissiles ? missiles.ReloadProgress : 0f);
 
-            missileCount.text = $"{missiles.Ammo}/{missiles.MaxAmmo}";
-            missileReload.style.width = Length.Percent(missiles.ReloadProgress * 100f);
-            missileCount.EnableInClassList(MissilesEmptyClass, missiles.Ammo == 0);
+            bool hasFlares = flares != null && flares.isActiveAndEnabled;
+            ShowStock(flareCount, flareReload, hasFlares,
+                hasFlares ? flares.Count : 0, hasFlares ? flares.MaxCount : 0, hasFlares ? flares.ReloadProgress : 0f);
+        }
+
+        /// <summary>
+        /// One stock row: "ready/full" (red when empty) and a bar that fills while the next one
+        /// reloads. "-" and an empty bar for a plane that does not carry it.
+        /// </summary>
+        private static void ShowStock(Label count, VisualElement reload, bool carried, int ready, int full, float reloadProgress)
+        {
+            count.text = carried ? $"{ready}/{full}" : "-";
+            reload.style.width = Length.Percent(carried ? reloadProgress * 100f : 0f);
+            count.EnableInClassList(StockEmptyClass, carried && ready == 0);
         }
 
         /// <summary>

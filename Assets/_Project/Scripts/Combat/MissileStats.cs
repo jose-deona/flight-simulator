@@ -26,6 +26,13 @@ namespace FlightSimulator.Combat
         [Tooltip("Seconds before a missile that hit nothing blows up on its own.")]
         [SerializeField, Min(0.1f)] private float lifetime = 8f;
 
+        [Header("Decoys")]
+        [Tooltip("Half-angle (degrees) of the cone ahead of the missile where it can see a decoy such as a flare.")]
+        [SerializeField, Range(0f, 90f)] private float seekerAngle = 30f;
+
+        [Tooltip("Chance (0 to 1) that each decoy seen in the cone draws the missile away from its target.")]
+        [SerializeField, Range(0f, 1f)] private float decoyChance = 0.5f;
+
         [Header("Blast")]
         [Tooltip("Everything within this distance of the explosion takes damage, in metres.")]
         [SerializeField, Min(0.1f)] private float blastRadius = 25f;
@@ -45,6 +52,8 @@ namespace FlightSimulator.Combat
         public float Speed => speed;
         public float TurnRate => turnRate;
         public float Lifetime => lifetime;
+        public float SeekerAngle => seekerAngle;
+        public float DecoyChance => decoyChance;
         public float BlastRadius => blastRadius;
         public float Damage => damage;
         public Material ParticleMaterial => particleMaterial;

@@ -26,18 +26,18 @@ namespace FlightSimulator.Combat
         private PlaneController plane;
         private ITargetProvider targets;
         private bool firePressedLastFrame;
-        private float reloadTimer;
+        private ReloadingStock stock;
 
         /// <summary>Raised every time a missile is fired.</summary>
         public event Action<Missile> Fired;
 
         /// <summary>Missiles ready to fire.</summary>
-        public int Ammo { get; private set; }
+        public int Ammo => stock != null ? stock.Count : 0;
 
-        public int MaxAmmo => stats != null ? stats.Count : 0;
+        public int MaxAmmo => stock != null ? stock.Capacity : 0;
 
         /// <summary>From 0 to 1: how far the next missile is from being reloaded (1 when full).</summary>
-        public float ReloadProgress => Ammo >= MaxAmmo ? 1f : reloadTimer / stats.ReloadTime;
+        public float ReloadProgress => stock != null ? stock.ReloadProgress : 1f;
 
         private void Awake()
         {
@@ -61,12 +61,12 @@ namespace FlightSimulator.Combat
                 targets = GetComponent<ITargetProvider>();
             }
 
-            Ammo = stats.Count;
+            stock = new ReloadingStock(stats.Count, stats.ReloadTime);
         }
 
         private void Update()
         {
-            Reload(Time.deltaTime);
+            stock.Tick(Time.deltaTime);
 
             // Fire on the press, not while held, so holding Circle does not empty the stock at once.
             bool firePressed = plane.Input.FireMissile;
@@ -85,34 +85,16 @@ namespace FlightSimulator.Combat
         public bool TryFire()
         {
             // A disabled PlaneController means the plane has crashed.
-            if (!enabled || !plane.enabled || Ammo <= 0)
+            if (!enabled || !plane.enabled || !stock.TryTake())
             {
                 return false;
             }
 
-            Ammo--;
             Transform target = targets != null ? targets.CurrentTarget : null;
             Vector3 position = transform.TransformPoint(launchOffset);
             Missile missile = Missile.Launch(stats, position, transform.rotation, target, transform);
             Fired?.Invoke(missile);
             return true;
-        }
-
-        /// <summary>Gets one missile back every ReloadTime seconds while below the full count.</summary>
-        private void Reload(float deltaTime)
-        {
-            if (Ammo >= stats.Count)
-            {
-                reloadTimer = 0f;
-                return;
-            }
-
-            reloadTimer += deltaTime;
-            if (reloadTimer >= stats.ReloadTime)
-            {
-                reloadTimer -= stats.ReloadTime;
-                Ammo++;
-            }
         }
     }
 }

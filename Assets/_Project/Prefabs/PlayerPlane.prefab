@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 516192384}
   - component: {fileID: 516192386}
   - component: {fileID: 516192387}
+  - component: {fileID: 516192389}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -584,3 +585,17 @@ MonoBehaviour:
   missileNearInterval: 0.07
   missileFarDistance: 1500
   missileNearDistance: 200
+--- !u!114 &516192389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de771b9507074b7c9b540c024df8b753, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.FlareDispenser
+  settings: {fileID: 11400000, guid: 2f09dc12555f47f898990a09d4c1d105, type: 2}
+  dropOffset: {x: 0, y: -1, z: -3}

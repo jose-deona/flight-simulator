@@ -10,8 +10,8 @@ namespace FlightSimulator.Flight
     /// because both are bound to the same actions in the asset.
     ///
     /// Gamepad: left stick pitch and roll (push forward for nose down, unless Invert Pitch is on), L1 / R1 yaw,
-    /// R2 / L2 throttle up / down, Square gun, Circle missile.
-    /// Keyboard: W / S pitch, A / D roll, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile.
+    /// R2 / L2 throttle up / down, Square gun, Circle missile, Cross flares.
+    /// Keyboard: W / S pitch, A / D roll, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile, X flares.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
     public class PlayerPlaneInput : MonoBehaviour
@@ -38,6 +38,7 @@ namespace FlightSimulator.Flight
         private InputAction throttle;
         private InputAction fireGun;
         private InputAction fireMissile;
+        private InputAction dropFlares;
 
         private void Awake()
         {
@@ -57,6 +58,7 @@ namespace FlightSimulator.Flight
             throttle = flightMap.FindAction("Throttle", throwIfNotFound: true);
             fireGun = flightMap.FindAction("FireGun", throwIfNotFound: true);
             fireMissile = flightMap.FindAction("FireMissile", throwIfNotFound: true);
+            dropFlares = flightMap.FindAction("Flares", throwIfNotFound: true);
 
             plane.Input.Throttle = startThrottle;
         }
@@ -91,6 +93,7 @@ namespace FlightSimulator.Flight
 
             input.FireGun = fireGun.IsPressed();
             input.FireMissile = fireMissile.IsPressed();
+            input.DropFlares = dropFlares.IsPressed();
         }
     }
 }
