@@ -8,7 +8,8 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Combat part of the HUD: a crosshair where the guns point, a marker on the plane being
     /// locked (it closes in while locking and turns red once locked), the plane's health bar
-    /// the missiles and flares left with the reload of the next one, and the LOCK / MISSILE warnings.
+    /// the missiles and flares left with the reload of the next one, the LOCK / MISSILE warnings
+    /// and the gun heat with its OVERHEAT message.
     /// It sits next to <see cref="FlightHud"/> on the same UIDocument and shows the same plane,
     /// so the plane is set in one place. Flight data stays in FlightHud; this class only does combat.
     /// </summary>
@@ -23,6 +24,8 @@ namespace FlightSimulator.UI
         private const string LockWarningVisibleClass = "lock-warning--visible";
         private const string LockWarningLockedClass = "lock-warning--locked";
         private const string MissileWarningVisibleClass = "missile-warning--visible";
+        private const string GunHotClass = "gun-heat-fill--hot";
+        private const string OverheatVisibleClass = "overheat-warning--visible";
 
         /// <summary>Crosshair width and height in pixels; must match .crosshair in FlightHud.uss.</summary>
         private const float CrosshairSize = 36f;
@@ -35,6 +38,9 @@ namespace FlightSimulator.UI
 
         [Tooltip("Times per second the MISSILE warning flashes.")]
         [SerializeField, Min(0.1f)] private float missileWarningFlashRate = 4f;
+
+        [Tooltip("Gun heat above which the heat bar turns red, as a warning before it overheats.")]
+        [SerializeField, Range(0f, 1f)] private float hotGun = 0.75f;
 
         [Tooltip("Health fraction below which the health bar turns red.")]
         [SerializeField, Range(0f, 1f)] private float lowHealth = 0.3f;
@@ -49,6 +55,8 @@ namespace FlightSimulator.UI
         private Label flareCount;
         private Label lockWarning;
         private VisualElement missileWarning;
+        private VisualElement gunHeatFill;
+        private VisualElement overheatWarning;
 
         // Components of the shown plane, looked up again only when the plane changes.
         private PlaneController owner;
@@ -57,6 +65,7 @@ namespace FlightSimulator.UI
         private MissileLauncher missiles;
         private FlareDispenser flares;
         private ThreatWarning threats;
+        private MachineGun gun;
 
         private void Awake()
         {
@@ -75,12 +84,15 @@ namespace FlightSimulator.UI
             flareCount = root?.Q<Label>("flare-count");
             lockWarning = root?.Q<Label>("lock-warning");
             missileWarning = root?.Q<VisualElement>("missile-warning");
+            gunHeatFill = root?.Q<VisualElement>("gun-heat-fill");
+            overheatWarning = root?.Q<VisualElement>("overheat-warning");
 
             // Fail fast, like FlightHud: a renamed element would otherwise throw every frame.
             if (crosshair == null || targetMarker == null || healthFill == null || missileReload == null || missileCount == null
-                || flareReload == null || flareCount == null || lockWarning == null || missileWarning == null)
+                || flareReload == null || flareCount == null || lockWarning == null || missileWarning == null
+                || gunHeatFill == null || overheatWarning == null)
             {
-                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload, missile-count, flare-reload, flare-count, lock-warning and missile-warning elements in the UXML.", this);
+                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload, missile-count, flare-reload, flare-count, lock-warning, missile-warning, gun-heat-fill and overheat-warning elements in the UXML.", this);
                 enabled = false;
             }
         }
@@ -102,6 +114,7 @@ namespace FlightSimulator.UI
                 missiles = plane.GetComponent<MissileLauncher>();
                 flares = plane.GetComponent<FlareDispenser>();
                 threats = plane.GetComponent<ThreatWarning>();
+                gun = plane.GetComponent<MachineGun>();
             }
 
             // Crashed planes neither aim nor lock.
@@ -111,6 +124,7 @@ namespace FlightSimulator.UI
             UpdateHealthBar();
             UpdateStocks();
             UpdateThreats(flying);
+            UpdateGunHeat(flying);
         }
 
         private void UpdateCrosshair(PlaneController plane, Camera view, bool flying)
@@ -167,6 +181,15 @@ namespace FlightSimulator.UI
             count.text = carried ? $"{ready}/{full}" : "-";
             reload.style.width = Length.Percent(carried ? reloadProgress * 100f : 0f);
             count.EnableInClassList(StockEmptyClass, carried && ready == 0);
+        }
+
+        /// <summary>Gun heat bar (red when hot) and the OVERHEAT message while the gun is blocked.</summary>
+        private void UpdateGunHeat(bool flying)
+        {
+            float heat = gun != null && gun.isActiveAndEnabled ? gun.Heat : 0f;
+            gunHeatFill.style.width = Length.Percent(heat * 100f);
+            gunHeatFill.EnableInClassList(GunHotClass, heat >= hotGun);
+            overheatWarning.EnableInClassList(OverheatVisibleClass, flying && gun != null && gun.IsOverheated);
         }
 
         /// <summary>
