@@ -17,6 +17,8 @@ MonoBehaviour:
   speed: 320
   turnRate: 90
   lifetime: 8
+  seekerAngle: 30
+  decoyChance: 0.5
   blastRadius: 25
   damage: 300
   particleMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
