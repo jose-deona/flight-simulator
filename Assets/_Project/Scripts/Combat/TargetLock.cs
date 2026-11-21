@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FlightSimulator.Flight;
 using UnityEngine;
 
@@ -30,6 +31,11 @@ namespace FlightSimulator.Combat
         private PlaneController plane;
         private Health ownHealth;
 
+        private static readonly List<TargetLock> active = new List<TargetLock>();
+
+        /// <summary>Every enabled TargetLock, so a plane's ThreatWarning can see who is aiming at it.</summary>
+        public static IReadOnlyList<TargetLock> Active => active;
+
         /// <summary>Raised when a target gets locked.</summary>
         public event Action<Health> Locked;
 
@@ -51,6 +57,24 @@ namespace FlightSimulator.Combat
         {
             plane = GetComponent<PlaneController>();
             ownHealth = GetComponent<Health>();
+        }
+
+        private void OnEnable()
+        {
+            active.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            active.Remove(this);
+            Release();
+        }
+
+        // With domain reload turned off in the editor, statics survive between Play sessions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry()
+        {
+            active.Clear();
         }
 
         private void OnValidate()

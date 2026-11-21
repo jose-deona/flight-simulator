@@ -19,6 +19,8 @@ GameObject:
   - component: {fileID: 516192383}
   - component: {fileID: 516192385}
   - component: {fileID: 516192384}
+  - component: {fileID: 516192386}
+  - component: {fileID: 516192387}
   m_Layer: 0
   m_Name: PlayerPlane
   m_TagString: Untagged
@@ -549,3 +551,36 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: 2eee9b6c9e414215bce1b692972942c1, type: 2}
   targetSource: {fileID: 516192385}
   launchOffset: {x: 0, y: -1.5, z: 5}
+--- !u!114 &516192386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5b031338e1413b898808de8e052d30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.ThreatWarning
+--- !u!114 &516192387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369defc15bfc46c0b58976960473daf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.ThreatWarningSound
+  frequency: 1400
+  beepLength: 0.06
+  volume: 0.35
+  lockingInterval: 1
+  lockedInterval: 0.5
+  missileFarInterval: 0.6
+  missileNearInterval: 0.07
+  missileFarDistance: 1500
+  missileNearDistance: 200

@@ -3,6 +3,10 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:Label name="stall-warning" text="STALL" class="stall-warning" />
         <ui:Label name="crash-message" text="CRASHED" class="crash-message" />
+        <ui:VisualElement class="threat-warnings" picking-mode="Ignore">
+            <ui:Label name="lock-warning" text="LOCK" class="lock-warning" />
+            <ui:Label name="missile-warning" text="MISSILE" class="missile-warning" />
+        </ui:VisualElement>
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
             <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
         </ui:VisualElement>

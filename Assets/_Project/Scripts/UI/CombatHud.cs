@@ -8,7 +8,7 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Combat part of the HUD: a crosshair where the guns point, a marker on the plane being
     /// locked (it closes in while locking and turns red once locked), the plane's health bar
-    /// and the missiles left with the reload of the next one.
+    /// the missiles left with the reload of the next one, and the LOCK / MISSILE warnings.
     /// It sits next to <see cref="FlightHud"/> on the same UIDocument and shows the same plane,
     /// so the plane is set in one place. Flight data stays in FlightHud; this class only does combat.
     /// </summary>
@@ -20,6 +20,9 @@ namespace FlightSimulator.UI
         private const string CrosshairVisibleClass = "crosshair--visible";
         private const string HealthLowClass = "health-fill--low";
         private const string MissilesEmptyClass = "missile-count--empty";
+        private const string LockWarningVisibleClass = "lock-warning--visible";
+        private const string LockWarningLockedClass = "lock-warning--locked";
+        private const string MissileWarningVisibleClass = "missile-warning--visible";
 
         /// <summary>Crosshair width and height in pixels; must match .crosshair in FlightHud.uss.</summary>
         private const float CrosshairSize = 36f;
@@ -30,6 +33,9 @@ namespace FlightSimulator.UI
         [Tooltip("Size of the target marker in pixels when the lock starts and once it is locked.")]
         [SerializeField] private Vector2 markerSize = new Vector2(140f, 56f);
 
+        [Tooltip("Times per second the MISSILE warning flashes.")]
+        [SerializeField, Min(0.1f)] private float missileWarningFlashRate = 4f;
+
         [Tooltip("Health fraction below which the health bar turns red.")]
         [SerializeField, Range(0f, 1f)] private float lowHealth = 0.3f;
 
@@ -39,12 +45,15 @@ namespace FlightSimulator.UI
         private VisualElement healthFill;
         private VisualElement missileReload;
         private Label missileCount;
+        private Label lockWarning;
+        private VisualElement missileWarning;
 
         // Components of the shown plane, looked up again only when the plane changes.
         private PlaneController owner;
         private TargetLock targetLock;
         private Health health;
         private MissileLauncher missiles;
+        private ThreatWarning threats;
 
         private void Awake()
         {
@@ -59,11 +68,14 @@ namespace FlightSimulator.UI
             healthFill = root?.Q<VisualElement>("health-fill");
             missileReload = root?.Q<VisualElement>("missile-reload");
             missileCount = root?.Q<Label>("missile-count");
+            lockWarning = root?.Q<Label>("lock-warning");
+            missileWarning = root?.Q<VisualElement>("missile-warning");
 
             // Fail fast, like FlightHud: a renamed element would otherwise throw every frame.
-            if (crosshair == null || targetMarker == null || healthFill == null || missileReload == null || missileCount == null)
+            if (crosshair == null || targetMarker == null || healthFill == null || missileReload == null || missileCount == null
+                || lockWarning == null || missileWarning == null)
             {
-                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload and missile-count elements in the UXML.", this);
+                Debug.LogError($"{name}: CombatHud needs the crosshair, target-marker, health-fill, missile-reload, missile-count, lock-warning and missile-warning elements in the UXML.", this);
                 enabled = false;
             }
         }
@@ -83,6 +95,7 @@ namespace FlightSimulator.UI
                 targetLock = plane.GetComponent<TargetLock>();
                 health = plane.GetComponent<Health>();
                 missiles = plane.GetComponent<MissileLauncher>();
+                threats = plane.GetComponent<ThreatWarning>();
             }
 
             // Crashed planes neither aim nor lock.
@@ -91,6 +104,7 @@ namespace FlightSimulator.UI
             UpdateTargetMarker(view, flying);
             UpdateHealthBar();
             UpdateMissiles();
+            UpdateThreats(flying);
         }
 
         private void UpdateCrosshair(PlaneController plane, Camera view, bool flying)
@@ -140,6 +154,21 @@ namespace FlightSimulator.UI
             missileCount.text = $"{missiles.Ammo}/{missiles.MaxAmmo}";
             missileReload.style.width = Length.Percent(missiles.ReloadProgress * 100f);
             missileCount.EnableInClassList(MissilesEmptyClass, missiles.Ammo == 0);
+        }
+
+        /// <summary>
+        /// LOCK while someone is locking on (yellow) or has locked on (red), and a flashing MISSILE
+        /// while a missile is chasing the plane. Both read the plane's ThreatWarning.
+        /// </summary>
+        private void UpdateThreats(bool flying)
+        {
+            bool beingLocked = flying && threats != null && threats.IsBeingLocked;
+            lockWarning.EnableInClassList(LockWarningVisibleClass, beingLocked);
+            lockWarning.EnableInClassList(LockWarningLockedClass, beingLocked && threats.IsLocked);
+
+            bool missileIncoming = flying && threats != null && threats.IncomingMissiles > 0;
+            bool flashOn = Mathf.Repeat(Time.time * missileWarningFlashRate, 1f) < 0.5f;
+            missileWarning.EnableInClassList(MissileWarningVisibleClass, missileIncoming && flashOn);
         }
 
         /// <summary>
