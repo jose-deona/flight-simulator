@@ -28,11 +28,11 @@ Assets/
   _Project/
     Scripts/
       Flight/    flight model and player controls
-      Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view)
+      Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view) and the minimap camera
       City/      city generator and destructible buildings
       Combat/    health, weapons and missiles
       AI/        scripted pilots (target drones) and ML-Agents agents
-      UI/        HUD and menus
+      UI/        HUD (flight data, combat, minimap) and menus
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/

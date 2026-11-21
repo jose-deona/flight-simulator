@@ -23,6 +23,16 @@
                 <ui:Label text="m" class="readout-unit" />
             </ui:VisualElement>
             <ui:VisualElement class="readout">
+                <ui:Label text="HDG" class="readout-label" />
+                <ui:Label name="heading-value" text="000" class="readout-value" />
+                <ui:Label text="°" class="readout-unit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="AOA" class="readout-label" />
+                <ui:Label name="aoa-value" text="0" class="readout-value" />
+                <ui:Label text="°" class="readout-unit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout">
                 <ui:Label text="THR" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="throttle-fill" class="throttle-fill" />
@@ -42,6 +52,16 @@
                 </ui:VisualElement>
                 <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">
+            <ui:VisualElement name="minimap-frame" class="minimap-frame" picking-mode="Ignore">
+                <ui:VisualElement name="minimap-picture" class="minimap-picture" picking-mode="Ignore" />
+                <ui:VisualElement name="minimap-markers" class="minimap-markers" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="compass-n" text="N" class="minimap-compass minimap-compass--north" picking-mode="Ignore" />
+            <ui:Label name="compass-e" text="E" class="minimap-compass" picking-mode="Ignore" />
+            <ui:Label name="compass-s" text="S" class="minimap-compass" picking-mode="Ignore" />
+            <ui:Label name="compass-w" text="W" class="minimap-compass" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
