@@ -6,7 +6,7 @@ Final project for Programming Paradigms and Techniques (ICAI). An aerial combat 
 
 - Unity 6 (`6000.6.7f1`)
 - Git and Git LFS (run `git lfs install` once per machine)
-- To train the AI, Python 3.10 with `mlagents` in a `.venv` at the repository root
+- To train the AI, Python 3.10 with `mlagents` in a `.venv` at the repository root (see [Training the AI](#training-the-ai))
 
 ## Packages
 
@@ -49,6 +49,49 @@ Docs/           UML diagrams and documentation
 ```
 
 All of our own code and assets live inside `Assets/_Project`, kept apart from packages and downloaded content.
+
+## Training the AI
+
+The enemy planes are ML-Agents agents. Training runs in Python and talks to the Unity editor while it plays the training scene.
+
+### Set up the environment (once per machine)
+
+`com.unity.ml-agents` 4.2.0 works with the `mlagents` 1.1.0 Python package, which needs **Python 3.10** (3.10.1 to 3.10.12) and **PyTorch 2.1.1 to 2.8.0**. The environment lives in `.venv` at the repository root, which Git ignores.
+
+With Conda (Anaconda or Miniconda), from the repository root:
+
+```bash
+conda create -p ./.venv python=3.10.12 -y
+```
+
+```bash
+./.venv/python.exe -m pip install "torch>=2.1.1,<=2.8.0" --index-url https://download.pytorch.org/whl/cpu
+```
+
+```bash
+./.venv/python.exe -m pip install -r requirements.txt
+```
+
+PyTorch is installed first, from the CPU index, so pip does not pick a newer version that breaks the model export. With an NVIDIA GPU, use `https://download.pytorch.org/whl/cu121` instead to train faster. Without Conda, a Python 3.10 `venv` works the same way (`py -3.10 -m venv .venv`, then the same two `pip install` lines with `.venv/Scripts/python.exe`).
+
+### Run a training
+
+1. From the repository root, start the trainer with a trainer configuration from `Training/` and a name for the run:
+
+   ```bash
+   ./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=first-try
+   ```
+
+2. When it prints that it is waiting for the editor, press **Play** in the training scene.
+3. Stop with `Ctrl + C` in the terminal; the trained model is saved as `results/<run-id>/PlaneAgent.onnx`. Add `--resume` to continue a run or `--force` to overwrite it.
+
+### Follow the training
+
+```bash
+./.venv/Scripts/tensorboard.exe --logdir results
+```
+
+Then open http://localhost:6006 to see the reward and loss curves of every run. `results/` is ignored by Git; models that are kept are copied into the project.
 
 ## Branching workflow
 
