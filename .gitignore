@@ -43,6 +43,9 @@ crashlytics-build.properties
 *.app
 
 # ML-Agents / Python
+# Profiling timers ML-Agents writes on every run
+/Assets/ML-Agents/
+/Assets/ML-Agents.meta
 .venv/
 __pycache__/
 results/

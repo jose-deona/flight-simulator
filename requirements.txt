@@ -1,0 +1,15 @@
+# Python packages to train the ML-Agents agents of this project.
+# Needs Python 3.10 (3.10.1 to 3.10.12): mlagents 1.1.0 does not install on newer versions.
+# See "Training the AI" in the README for the set-up.
+#
+# Versions from the compatibility table of com.unity.ml-agents 4.2.0:
+#   mlagents 1.1.0, PyTorch 2.1.1 to 2.8.0 (2.9 and later break the ONNX export).
+# PyTorch is installed first from the CPU index (see the README) so pip does not pull
+# an unsupported version; the line below then only checks it.
+
+torch>=2.1.1,<=2.8.0
+mlagents==1.1.0
+tensorboard
+
+# mlagents 1.1.0 imports pkg_resources, which setuptools 81 and later no longer ship.
+setuptools<81
