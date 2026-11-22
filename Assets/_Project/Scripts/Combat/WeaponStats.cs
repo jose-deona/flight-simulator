@@ -27,11 +27,11 @@ namespace FlightSimulator.Combat
         [SerializeField, Min(1f)] private float range = 1200f;
 
         [Header("Heat")]
-        [Tooltip("Heat each round adds, as a fraction of the maximum (1). With 15 rounds/s, 0.04 overheats in about 2 s of continuous fire.")]
-        [SerializeField, Range(0f, 1f)] private float heatPerRound = 0.04f;
+        [Tooltip("Heat each round adds, as a fraction of the maximum (1). It cools at the same time, so continuous fire heats by rounds/s x this - cooling: with 15 rounds/s, 0.06 and a cooling of 0.5 that is 0.4 a second, about 2.5 s to overheat.")]
+        [SerializeField, Range(0f, 1f)] private float heatPerRound = 0.06f;
 
         [Tooltip("Heat lost per second, as a fraction of the maximum. Short bursts cool down before the next one.")]
-        [SerializeField, Min(0f)] private float coolingPerSecond = 0.35f;
+        [SerializeField, Min(0f)] private float coolingPerSecond = 0.5f;
 
         [Tooltip("Seconds the gun stays blocked once it overheats. It keeps cooling meanwhile.")]
         [SerializeField, Min(0f)] private float overheatLockout = 2.5f;
