@@ -75,6 +75,16 @@ namespace FlightSimulator.AI
         /// <summary>Waypoint the pilot is flying to.</summary>
         public Vector3 Target => circuit.GetPoint(targetIndex);
 
+        /// <summary>
+        /// Route to fly. For planes spawned from code (the training arena), set it before the
+        /// pilot wakes up: spawn the plane under an inactive parent, set this, then activate it.
+        /// </summary>
+        public WaypointCircuit Circuit
+        {
+            get => circuit;
+            set => circuit = value;
+        }
+
         private void Awake()
         {
             plane = GetComponent<PlaneController>();
