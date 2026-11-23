@@ -1,7 +1,6 @@
 # Trainer configuration for the plane agent (PPO).
-# A first set of values to check that training connects and runs; the rewards and the
-# curriculum (#57) will tune them. The behavior name must match the agent's
-# Behavior Parameters in Unity.
+# The rewards are in AgentRewards (on the TrainingArena prefab) and the curriculum is at the
+# end of this file. The behavior name must match the agent's Behavior Parameters in Unity.
 #
 # Run from the repository root, with the .venv active:
 #   mlagents-learn Training/PlaneAgent.yaml --run-id=<name>
@@ -32,3 +31,69 @@ behaviors:
     max_steps: 5.0e6
     time_horizon: 128
     summary_freq: 10000
+
+# Curriculum (#57): the arenas read these parameters at the start of every episode
+# (see ArenaLesson). Both parameters use the same completion criteria, so they move to the
+# next lesson together. A lesson is done when the mean reward over the last episodes reaches
+# its threshold; the values are a starting point to tune with TensorBoard.
+#   Lesson 1 Flying     no opponents
+#   Lesson 2 Chasing    1 target drone
+#   Lesson 3 Shooting   2 target drones
+#   Lesson 4 Fighting   2 armed enemy drones
+environment_parameters:
+  opponent_type:
+    curriculum:
+      - name: Flying
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 1.0
+        value: 0
+      - name: Chasing
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 2.0
+        value: 1
+      - name: Shooting
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 3.0
+        value: 1
+      - name: Fighting
+        value: 2
+  opponent_count:
+    curriculum:
+      - name: Flying
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 1.0
+        value: 0
+      - name: Chasing
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 2.0
+        value: 1
+      - name: Shooting
+        completion_criteria:
+          measure: reward
+          behavior: PlaneAgent
+          signal_smoothing: true
+          min_lesson_length: 200
+          threshold: 3.0
+        value: 2
+      - name: Fighting
+        value: 2
