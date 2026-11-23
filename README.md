@@ -35,7 +35,7 @@ Assets/
       AI/        scripted pilots (target drones) and ML-Agents agents
       UI/        HUD (flight data, combat, minimap) and menus
     Scenes/
-    Prefabs/            PlayerPlane, TargetDrone, PlayerCamera (main camera + Cinemachine chase camera) and HUD
+    Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/
     Models/
     Audio/
@@ -82,8 +82,24 @@ PyTorch is installed first, from the CPU index, so pip does not pick a newer ver
    ./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=first-try
    ```
 
-2. When it prints that it is waiting for the editor, press **Play** in the training scene.
+2. When it prints that it is waiting for the editor, open `Assets/_Project/Scenes/TrainingScene` and press **Play**.
 3. Stop with `Ctrl + C` in the terminal; the trained model is saved as `results/<run-id>/PlaneAgent.onnx`. Add `--resume` to continue a run or `--force` to overwrite it.
+
+### The training scene
+
+`TrainingScene` holds only a sun, an overview camera and a `TrainingGrid`, which copies the `TrainingArena` prefab into four arenas 8 km apart when the scene plays, so four agents train at once. Each arena builds its own ground, a few blocks to avoid and a circuit for the drones.
+
+Every episode the arena spawns a fresh `AgentPlane` and the lesson's opponents at random places and headings, and points the agent at the closest living opponent. The episode ends when the agent crashes or is shot down, leaves the arena (too far or above the ceiling), brings every opponent down, or after 2 minutes (sent to ML-Agents as interrupted, not as a failure). Then the planes, missiles and flares of that arena are removed and the next episode starts.
+
+The lesson is read from the trainer's environment parameters at the start of every episode, so a curriculum can change it while training runs:
+
+| Parameter | Values | Default without a trainer |
+|---|---|---|
+| `opponent_type` | 0 nobody, 1 target drones, 2 armed enemy drones | 1 |
+| `opponent_count` | how many opponents | 1 |
+| `arena_size` | scale of the bounds and the circuit (1 = 3 km square, up to 1.5) | 1 |
+
+`TrainingArena` raises `EpisodeStarted` and `EpisodeEnding` (with why it ended), which the rewards hook into.
 
 ### Follow the training
 
