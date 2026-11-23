@@ -265,8 +265,9 @@ namespace FlightSimulator.AI
             agentCrash = null;
 
             // Leftovers would hit the next episode's planes. The registries are global, so only
-            // what is inside this arena goes.
-            foreach (Missile missile in Missile.InFlight)
+            // what is inside this arena goes. Both are walked through a copy: they change while a
+            // missile or a flare leaves the scene, which would break a foreach over the registry.
+            foreach (Missile missile in new List<Missile>(Missile.InFlight))
             {
                 if (missile != null && IsInsideArenaSpace(missile.transform.position))
                 {
@@ -274,7 +275,7 @@ namespace FlightSimulator.AI
                 }
             }
 
-            foreach (IDecoy decoy in Decoys.Active)
+            foreach (IDecoy decoy in new List<IDecoy>(Decoys.Active))
             {
                 if (decoy?.Lure != null && IsInsideArenaSpace(decoy.Lure.position))
                 {
