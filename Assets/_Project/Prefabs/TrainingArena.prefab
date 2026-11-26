@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5600000000000000002}
   - component: {fileID: 5600000000000000003}
+  - component: {fileID: 5600000000000000009}
   m_Layer: 0
   m_Name: TrainingArena
   m_TagString: Untagged
@@ -64,3 +65,28 @@ MonoBehaviour:
   defaultOpponents: 1
   defaultOpponentCount: 1
   defaultSizeScale: 1
+--- !u!114 &5600000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5600000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c0eabb336e44a3b8f47b159f0363e01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.AgentRewards
+  aliveReward: 0.01
+  lowAltitude: 50
+  lowAltitudePenalty: -0.02
+  stallPenalty: -0.02
+  aimReward: 0.02
+  closeDistance: 800
+  lockReward: 0.05
+  damageDealtReward: 0.5
+  killReward: 1
+  allDownReward: 1
+  damageTakenPenalty: -0.5
+  wastedMissilePenalty: -0.05
+  crashPenalty: -1
