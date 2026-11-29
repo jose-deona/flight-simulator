@@ -114,7 +114,7 @@ Then open http://localhost:6006 to see the reward and loss curves of every run. 
 
 ### The trained enemy
 
-`Assets/_Project/ML/PlaneAgent.onnx` is the model from run `prueba-1`: 5 million steps of the curriculum in `Training/PlaneAgent.yaml`, with four arenas training at once in the editor. The `AgentPlane` prefab uses it whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene`, `EnemyAgent` is an `AgentPlane` set to *Inference Only* that targets the player.
+`Assets/_Project/ML/PlaneAgent.onnx` is the model from run `prueba-1`: 5 million steps of the curriculum in `Training/PlaneAgent.yaml`, with four arenas training at once in the editor. The `AgentPlane` prefab uses it whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as armed opponents in the training arena.
 
 | Lesson | Steps | Mean reward | What the agent learned |
 |---|---|---|---|
