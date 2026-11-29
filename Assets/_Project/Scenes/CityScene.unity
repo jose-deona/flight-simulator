@@ -1307,6 +1307,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cf153f8eda1940aebddd240d1b41912e, type: 3}
+--- !u!1001 &1700000000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 516192362, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_Name
+      value: EnemyAgent
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1500
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192366, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192398, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: m_BehaviorType
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 516192400, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 1300000103}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1325,3 +1382,4 @@ SceneRoots:
   - {fileID: 1500000110}
   - {fileID: 1600000000}
   - {fileID: 1600000010}
+  - {fileID: 1700000000}
