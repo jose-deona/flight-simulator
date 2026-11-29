@@ -40,6 +40,7 @@ Assets/
     Models/
     Audio/
     Input/              Input System actions
+    ML/                 trained ML-Agents models (ONNX, stored with Git LFS)
     UI/                 HUD layout (UXML), style (USS) and panel settings
     ScriptableObjects/  building templates and plane stats
     Settings/           URP pipeline asset, renderer and global volume profile
@@ -85,6 +86,8 @@ PyTorch is installed first, from the CPU index, so pip does not pick a newer ver
 2. When it prints that it is waiting for the editor, open `Assets/_Project/Scenes/TrainingScene` and press **Play**.
 3. Stop with `Ctrl + C` in the terminal; the trained model is saved as `results/<run-id>/PlaneAgent.onnx`. Add `--resume` to continue a run or `--force` to overwrite it.
 
+The project has **Run In Background** on (Player settings), so training keeps its speed while another window has the focus. If the editor stops answering for longer than the trainer waits, the trainer saves the model and stops; start it again with `--resume`. Use `--timeout-wait 600` to give the editor more time when pressing Play.
+
 ### The training scene
 
 `TrainingScene` holds only a sun, an overview camera and a `TrainingGrid`, which copies the `TrainingArena` prefab into four arenas 8 km apart when the scene plays, so four agents train at once. Each arena builds its own ground, a few blocks to avoid and a circuit for the drones.
@@ -108,6 +111,19 @@ The lesson is read from the trainer's environment parameters at the start of eve
 ```
 
 Then open http://localhost:6006 to see the reward and loss curves of every run. `results/` is ignored by Git; models that are kept are copied into the project.
+
+### The trained enemy
+
+`Assets/_Project/ML/PlaneAgent.onnx` is the model from run `prueba-1`: 5 million steps of the curriculum in `Training/PlaneAgent.yaml`, with four arenas training at once in the editor. The `AgentPlane` prefab uses it whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene`, `EnemyAgent` is an `AgentPlane` set to *Inference Only* that targets the player.
+
+| Lesson | Steps | Mean reward | What the agent learned |
+|---|---|---|---|
+| Flying (nobody) | 0 - 0.72 M | -1.2 to 1.2 | Stay in the air for the full 2 minutes (1.2 is the most a lesson without opponents gives) |
+| Chasing (1 target drone) | 0.72 - 2.22 M | -1.6 to 2.0 | First survive with a drone around, then aim at it (stuck at about 1.4 for a while) and finally shoot it down |
+| Shooting (2 target drones) | 2.22 - 2.39 M | 2.6 to 4.5 | Shoot down both drones |
+| Fighting (2 armed enemy drones) | 2.39 - 5 M | about 3.3 | Beat two drones that lock on and fire back; episodes end after about 25 s instead of 40 s because it wins faster |
+
+Each lesson starts with a drop in reward, since the agent meets something new, and then recovers. The aim reward can be earned without ever shooting (it held the agent at about 1.4 in Chasing for some 400,000 steps), so a lower aim reward or a higher Chasing threshold could make the next training shorter.
 
 ## Branching workflow
 
