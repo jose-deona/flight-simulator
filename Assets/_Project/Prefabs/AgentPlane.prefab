@@ -577,6 +577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BehaviorName: PlaneAgent
+  m_Model: {fileID: 5022602860645237092, guid: 691b42359e9f470b8520c8619da3a628, type: 3}
 --- !u!114 &516192399
 MonoBehaviour:
   m_ObjectHideFlags: 0
