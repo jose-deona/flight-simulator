@@ -16,7 +16,7 @@ namespace FlightSimulator.Flight
     /// plane's <see cref="IDamageable"/>, the same way bullets and missiles will.
     /// </summary>
     [RequireComponent(typeof(PlaneController), typeof(Rigidbody))]
-    public class PlaneCrash : MonoBehaviour
+    public class PlaneCrash : MonoBehaviour, IRespawnable
     {
         [Header("Impacts")]
         [Tooltip("Speed into the surface (m/s) below which an impact does no damage. A normal landing touches down at 2-4 m/s.")]
@@ -39,6 +39,9 @@ namespace FlightSimulator.Flight
         private Rigidbody body;
         private IDamageable damageable;
         private Health health;
+
+        /// <summary>Airframe parts hidden by the crash; a respawn shows them again.</summary>
+        private readonly List<GameObject> hiddenPieces = new List<GameObject>();
 
         /// <summary>Velocity before the last physics step: by OnCollisionEnter the impact has already slowed the body.</summary>
         private Vector3 velocityBeforeImpact;
@@ -134,9 +137,34 @@ namespace FlightSimulator.Flight
         }
 
         /// <summary>
-        /// Every child with a collider (fuselage, wings, tail) comes loose as its own physics piece,
-        /// keeping part of the plane's momentum plus a random spread. The plane object itself stays
-        /// where it crashed and stops, so the cameras following it keep looking at the wreck.
+        /// Puts the plane back together after a crash: the airframe parts show again and the flight
+        /// model runs again. Where the plane goes and how fast is up to <see cref="PlaneRespawn"/>.
+        /// </summary>
+        public void OnRespawn()
+        {
+            foreach (GameObject piece in hiddenPieces)
+            {
+                if (piece != null)
+                {
+                    piece.SetActive(true);
+                }
+            }
+
+            hiddenPieces.Clear();
+            body.isKinematic = false;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            velocityBeforeImpact = Vector3.zero;
+            CrashVelocity = Vector3.zero;
+            HasCrashed = false;
+            plane.enabled = true;
+        }
+
+        /// <summary>
+        /// Every child with a collider (fuselage, wings, tail) leaves a copy of itself as its own
+        /// physics piece, keeping part of the plane's momentum plus a random spread, and is hidden,
+        /// so a respawn can show the same parts again. The plane object itself stays where it
+        /// crashed and stops, so the cameras following it keep looking at the wreck.
         /// </summary>
         private void BreakApart()
         {
@@ -145,7 +173,7 @@ namespace FlightSimulator.Flight
             foreach (Transform child in transform)
             {
                 Collider pieceCollider = child.GetComponent<Collider>();
-                if (pieceCollider != null)
+                if (pieceCollider != null && child.gameObject.activeSelf)
                 {
                     pieces.Add(child);
                     totalVolume += Volume(pieceCollider);
@@ -155,16 +183,21 @@ namespace FlightSimulator.Flight
             foreach (Transform piece in pieces)
             {
                 float share = totalVolume > 0f ? Volume(piece.GetComponent<Collider>()) / totalVolume : 1f / pieces.Count;
-                piece.SetParent(null, worldPositionStays: true);
 
-                var pieceBody = piece.gameObject.AddComponent<Rigidbody>();
+                GameObject wreck = Instantiate(piece.gameObject, piece.position, piece.rotation);
+                wreck.name = $"{name} {piece.name} (wreck)";
+                wreck.transform.localScale = piece.lossyScale;
+                piece.gameObject.SetActive(false);
+                hiddenPieces.Add(piece.gameObject);
+
+                var pieceBody = wreck.AddComponent<Rigidbody>();
                 pieceBody.mass = Mathf.Max(1f, body.mass * share);
                 pieceBody.linearVelocity = CrashVelocity * pieceSpeedKept + UnityEngine.Random.insideUnitSphere * pieceSpread;
                 pieceBody.angularVelocity = UnityEngine.Random.insideUnitSphere * 4f;
 
                 if (pieceLifetime > 0f)
                 {
-                    Destroy(piece.gameObject, pieceLifetime);
+                    Destroy(wreck, pieceLifetime);
                 }
             }
 
