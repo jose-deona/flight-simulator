@@ -12,7 +12,7 @@ namespace FlightSimulator.Combat
     /// the same way.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
-    public class MissileLauncher : MonoBehaviour
+    public class MissileLauncher : MonoBehaviour, IRespawnable
     {
         [SerializeField] private MissileStats stats;
 
@@ -76,6 +76,13 @@ namespace FlightSimulator.Combat
             }
 
             firePressedLastFrame = firePressed;
+        }
+
+        /// <summary>A respawned plane comes back with every missile.</summary>
+        public void OnRespawn()
+        {
+            stock?.Refill();
+            firePressedLastFrame = false;
         }
 
         /// <summary>

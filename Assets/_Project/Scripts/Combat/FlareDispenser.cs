@@ -11,7 +11,7 @@ namespace FlightSimulator.Combat
     /// player and the AI drop them the same way.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
-    public class FlareDispenser : MonoBehaviour
+    public class FlareDispenser : MonoBehaviour, IRespawnable
     {
         [SerializeField] private FlareSettings settings;
 
@@ -65,6 +65,14 @@ namespace FlightSimulator.Combat
 
             pressedLastFrame = pressed;
             DropSalvoFlares();
+        }
+
+        /// <summary>A respawned plane comes back with every flare and no salvo half dropped.</summary>
+        public void OnRespawn()
+        {
+            stock?.Refill();
+            flaresLeftInSalvo = 0;
+            pressedLastFrame = false;
         }
 
         /// <summary>
