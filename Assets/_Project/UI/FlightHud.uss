@@ -93,6 +93,11 @@
     display: flex;
 }
 
+/* Lives left, red on the last one. */
+.lives-value--low {
+    color: rgb(255, 80, 60);
+}
+
 /* Health bar in the panel: same track as the throttle, red when low. */
 .health-fill {
     width: 100%;

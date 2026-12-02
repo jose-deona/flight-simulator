@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4200000000000000005}
   - component: {fileID: 4200000000000000006}
   - component: {fileID: 4200000000000000007}
+  - component: {fileID: 4200000000000000008}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -110,3 +111,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 322c922a025145b19cccabe9f289ba44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.CockpitHudLayout
+--- !u!114 &4200000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4200000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a48df040f7174d048791bb94979caf37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.LivesHud

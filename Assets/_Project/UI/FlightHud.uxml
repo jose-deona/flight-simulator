@@ -66,6 +66,10 @@
                     <ui:VisualElement name="gun-heat-fill" class="gun-heat-fill" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="LIV" class="readout-label" />
+                <ui:Label name="lives-value" text="-" class="readout-value lives-value" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">
             <ui:VisualElement name="minimap-frame" class="minimap-frame" picking-mode="Ignore">
