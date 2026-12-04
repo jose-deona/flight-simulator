@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using FlightSimulator.Flight;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace FlightSimulator.Game
+{
+    /// <summary>
+    /// Rules of a match: the player wins by shooting down every <see cref="Enemy"/> in the scene
+    /// and loses when <see cref="PlayerLives"/> runs out. A few seconds after the result is decided
+    /// (so the last explosion can be watched) the match stops: time freezes, the sound pauses, the
+    /// player's controls are switched off and <see cref="Ended"/> is raised for the end screen.
+    ///
+    /// It also owns leaving the match (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every
+    /// screen that offers those buttons puts time back to normal before the scene changes.
+    /// </summary>
+    public class MatchManager : MonoBehaviour
+    {
+        private const string CameraMapName = "Camera";
+
+        [Tooltip("The player's lives. Found in the scene when left empty.")]
+        [SerializeField] private PlayerLives player;
+
+        [Tooltip("Seconds between the result being decided and the end screen, to watch the last explosion.")]
+        [SerializeField, Min(0f)] private float endScreenDelay = 2.5f;
+
+        [Tooltip("Player controls (PlaneControls). Their Camera map is switched off when the match stops, so the view cannot change under the end screen. Optional.")]
+        [SerializeField] private InputActionAsset controls;
+
+        [Tooltip("Scene loaded by Main menu. The button is disabled while the scene is not in the Build Settings.")]
+        [SerializeField] private string mainMenuScene = "MainMenu";
+
+        private readonly List<Enemy> enemies = new List<Enemy>();
+
+        /// <summary>Time when the end screen is shown, or a negative number when it is not due.</summary>
+        private float endTime = -1f;
+
+        /// <summary>Raised when an enemy goes down, before <see cref="Ended"/> if it was the last one.</summary>
+        public event Action<MatchManager, Enemy> EnemyShotDown;
+
+        /// <summary>Raised once, when the match stops and the end screen should show.</summary>
+        public event Action<MatchManager> Ended;
+
+        /// <summary>The result, or <see cref="MatchResult.None"/> while the match goes on.</summary>
+        public MatchResult Result { get; private set; }
+
+        /// <summary>True once the result is decided, even during the short wait before the end screen.</summary>
+        public bool IsDecided => Result != MatchResult.None;
+
+        /// <summary>True once the match has stopped: time is frozen and the end screen is up.</summary>
+        public bool HasEnded { get; private set; }
+
+        public int EnemyCount => enemies.Count;
+
+        public int EnemiesLeft { get; private set; }
+
+        public bool CanGoToMainMenu => !string.IsNullOrEmpty(mainMenuScene) && Application.CanStreamedLevelBeLoaded(mainMenuScene);
+
+        private void Awake()
+        {
+            // A match that was left frozen (by a crash in the editor, say) must not start frozen.
+            ResumeTime();
+
+            if (player == null)
+            {
+                player = FindAnyObjectByType<PlayerLives>();
+            }
+
+            if (player == null)
+            {
+                Debug.LogError($"{name}: MatchManager found no PlayerLives in the scene.", this);
+            }
+
+            enemies.AddRange(FindObjectsByType<Enemy>());
+            EnemiesLeft = enemies.Count;
+            if (enemies.Count == 0)
+            {
+                Debug.LogWarning($"{name}: no Enemy in the scene, so the match cannot be won.", this);
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (player != null)
+            {
+                player.OutOfLives += OnOutOfLives;
+            }
+
+            foreach (Enemy enemy in enemies)
+            {
+                enemy.ShotDown += OnEnemyShotDown;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (player != null)
+            {
+                player.OutOfLives -= OnOutOfLives;
+            }
+
+            foreach (Enemy enemy in enemies)
+            {
+                if (enemy != null)
+                {
+                    enemy.ShotDown -= OnEnemyShotDown;
+                }
+            }
+        }
+
+        // Time.timeScale and AudioListener.pause outlive the scene: never leave them set.
+        private void OnDestroy()
+        {
+            if (HasEnded)
+            {
+                ResumeTime();
+            }
+        }
+
+        private void Update()
+        {
+            if (endTime >= 0f && Time.time >= endTime)
+            {
+                endTime = -1f;
+                StopMatch();
+            }
+        }
+
+        /// <summary>Plays the same scene again from the start.</summary>
+        public void Retry()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex < 0)
+            {
+                Debug.LogWarning($"{name}: cannot reload {scene.name}, it is not in the Build Settings.", this);
+                return;
+            }
+
+            ResumeTime();
+            SceneManager.LoadScene(scene.buildIndex);
+        }
+
+        /// <summary>Goes back to the main menu. Does nothing while that scene is not in the build.</summary>
+        public void GoToMainMenu()
+        {
+            if (!CanGoToMainMenu)
+            {
+                Debug.LogWarning($"{name}: scene \"{mainMenuScene}\" is not in the Build Settings.", this);
+                return;
+            }
+
+            ResumeTime();
+            SceneManager.LoadScene(mainMenuScene);
+        }
+
+        private void OnEnemyShotDown(Enemy enemy)
+        {
+            EnemiesLeft = Mathf.Max(0, EnemiesLeft - 1);
+            EnemyShotDown?.Invoke(this, enemy);
+
+            if (EnemiesLeft == 0)
+            {
+                Decide(MatchResult.Victory);
+            }
+        }
+
+        private void OnOutOfLives(PlayerLives lives)
+        {
+            Decide(MatchResult.GameOver);
+        }
+
+        /// <summary>The first result wins: shooting down the last enemy while going down counts as a victory, and the other way round.</summary>
+        private void Decide(MatchResult result)
+        {
+            if (IsDecided)
+            {
+                return;
+            }
+
+            Result = result;
+            endTime = Time.time + endScreenDelay;
+        }
+
+        private void StopMatch()
+        {
+            HasEnded = true;
+            Time.timeScale = 0f;
+            AudioListener.pause = true;
+
+            // The buttons used on the end screen must not fly the plane underneath it.
+            if (player != null && player.TryGetComponent(out PlayerPlaneInput input))
+            {
+                input.enabled = false;
+            }
+
+            // The cameras read their own map; it is enabled again by them when the scene loads.
+            if (controls != null)
+            {
+                controls.FindActionMap(CameraMapName)?.Disable();
+            }
+
+            Ended?.Invoke(this);
+        }
+
+        private static void ResumeTime()
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+    }
+}

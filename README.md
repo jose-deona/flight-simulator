@@ -33,7 +33,7 @@ Assets/
       City/      city generator and destructible buildings
       Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
-      Game/      match rules: the player's lives
+      Game/      match rules: the player's lives, the enemies and the end of the match
       UI/        HUD (flight data, combat, minimap) and menus
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD
@@ -51,6 +51,10 @@ Docs/           UML diagrams and documentation
 ```
 
 All of our own code and assets live inside `Assets/_Project`, kept apart from packages and downloaded content.
+
+## Playing a match
+
+Open `CityScene` and press Play. The player has 3 lives: after each crash the plane comes back at its starting point a few seconds later, with 3 seconds in which it cannot be hurt. The match is won by shooting down every plane marked with the `Enemy` component (the two trained agents and the five target drones) and lost when the lives run out. The HUD panel shows the lives left (`LIV`) and the enemies still flying (`ENY`, for example `5/7`). A moment after either one, time stops and the end screen offers **Retry** (plays `CityScene` again) and **Main menu**, chosen with the stick, the d-pad or the arrows and pressed with Cross or Enter. *Main menu* stays greyed out until a `MainMenu` scene is in the Build Settings.
 
 ## Training the AI
 

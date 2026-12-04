@@ -784,7 +784,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000001}
   m_SourcePrefab: {fileID: 100100000, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
 --- !u!1001 &1400000110
 PrefabInstance:
@@ -837,7 +840,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000011}
   m_SourcePrefab: {fileID: 100100000, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
 --- !u!1001 &1400000120
 PrefabInstance:
@@ -890,7 +896,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000021}
   m_SourcePrefab: {fileID: 100100000, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
 --- !u!1 &1500000000
 GameObject:
@@ -1180,7 +1189,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000031}
   m_SourcePrefab: {fileID: 100100000, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
 --- !u!1001 &1500000110
 PrefabInstance:
@@ -1233,7 +1245,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000041}
   m_SourcePrefab: {fileID: 100100000, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
 --- !u!1001 &1600000000
 PrefabInstance:
@@ -1290,7 +1305,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000051}
   m_SourcePrefab: {fileID: 100100000, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
 --- !u!1001 &1700000000
 PrefabInstance:
@@ -1347,8 +1365,241 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 516192362, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1800000061}
   m_SourcePrefab: {fileID: 100100000, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+--- !u!1 &1800000000 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+  m_PrefabInstance: {fileID: 1400000100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000010 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+  m_PrefabInstance: {fileID: 1400000110}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000020 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+  m_PrefabInstance: {fileID: 1400000120}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000030 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+  m_PrefabInstance: {fileID: 1500000100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000040 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: 06895ddcc86b46d286bf8acd35c4ccf8, type: 3}
+  m_PrefabInstance: {fileID: 1500000110}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000050 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+  m_PrefabInstance: {fileID: 1600000000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000060 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 516192362, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+  m_PrefabInstance: {fileID: 1700000000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1800000061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ab3461c4790407e91917e6ad1ed39df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.Enemy
+--- !u!1 &1800000100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1800000101}
+  - component: {fileID: 1800000102}
+  m_Layer: 0
+  m_Name: Match
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1800000101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1800000102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b3b6c144dfa4b448251019655eb3990, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.MatchManager
+  player: {fileID: 1300000203}
+  endScreenDelay: 2.5
+  controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
+  mainMenuScene: MainMenu
+--- !u!1 &1800000110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1800000111}
+  - component: {fileID: 1800000112}
+  - component: {fileID: 1800000113}
+  m_Layer: 5
+  m_Name: EndScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1800000111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1800000112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_PanelSettings: {fileID: 11400000, guid: 7290cf9367504d2fa5f0415a7f0fb1e4, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 5fa19018648e41fe98fd9b378d4b6891, type: 3}
+  m_SortingOrder: 1
+--- !u!114 &1800000113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 147232355bff478b8179e224af207d99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.EndScreen
+  match: {fileID: 1800000102}
+  inputDelay: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1367,3 +1618,5 @@ SceneRoots:
   - {fileID: 1500000110}
   - {fileID: 1600000000}
   - {fileID: 1700000000}
+  - {fileID: 1800000101}
+  - {fileID: 1800000111}
