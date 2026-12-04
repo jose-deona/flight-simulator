@@ -33,6 +33,7 @@ Assets/
       City/      city generator and destructible buildings
       Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
+      Game/      match rules: the player's lives
       UI/        HUD (flight data, combat, minimap) and menus
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD

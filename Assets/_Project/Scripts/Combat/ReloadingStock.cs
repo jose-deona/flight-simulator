@@ -29,6 +29,13 @@ namespace FlightSimulator.Combat
         /// <summary>From 0 to 1: how far the next unit is from being reloaded (1 when full).</summary>
         public float ReloadProgress => Count >= Capacity ? 1f : reloadTimer / reloadTime;
 
+        /// <summary>Back to a full stock with no reload under way, as when it was created.</summary>
+        public void Refill()
+        {
+            Count = Capacity;
+            reloadTimer = 0f;
+        }
+
         /// <summary>Takes one unit if there is any left.</summary>
         public bool TryTake()
         {

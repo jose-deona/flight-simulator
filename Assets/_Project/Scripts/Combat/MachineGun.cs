@@ -17,7 +17,7 @@ namespace FlightSimulator.Combat
     /// are there for the HUD and the AI.
     /// </summary>
     [RequireComponent(typeof(PlaneController), typeof(Rigidbody))]
-    public class MachineGun : MonoBehaviour
+    public class MachineGun : MonoBehaviour, IRespawnable
     {
         [SerializeField] private WeaponStats stats;
 
@@ -39,6 +39,14 @@ namespace FlightSimulator.Combat
 
         /// <summary>True while the gun is blocked after overheating.</summary>
         public bool IsOverheated => Time.time < overheatedUntil;
+
+        /// <summary>A respawned plane comes back with a cold gun.</summary>
+        public void OnRespawn()
+        {
+            Heat = 0f;
+            overheatedUntil = 0f;
+            nextShotTime = 0f;
+        }
 
         private void Awake()
         {

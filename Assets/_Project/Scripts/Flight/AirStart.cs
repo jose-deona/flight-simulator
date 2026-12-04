@@ -6,6 +6,7 @@ namespace FlightSimulator.Flight
     /// Starts the plane already flying: gives it forward speed and sets the throttle
     /// when the scene starts, so it does not have to take off first.
     /// Place the plane in the air, pointing where it should fly.
+    /// <see cref="PlaneRespawn"/> uses it again to send a respawned plane off.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
     public class AirStart : MonoBehaviour
@@ -19,7 +20,15 @@ namespace FlightSimulator.Flight
         // Start runs after every Awake, so this wins over the throttle set by the input scripts.
         private void Start()
         {
-            GetComponent<Rigidbody>().linearVelocity = transform.forward * startSpeed;
+            Launch();
+        }
+
+        /// <summary>Sets the plane flying straight ahead at the start speed and throttle, without any spin.</summary>
+        public void Launch()
+        {
+            Rigidbody body = GetComponent<Rigidbody>();
+            body.linearVelocity = transform.forward * startSpeed;
+            body.angularVelocity = Vector3.zero;
             GetComponent<PlaneController>().Input.Throttle = startThrottle;
         }
     }

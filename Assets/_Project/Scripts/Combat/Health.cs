@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FlightSimulator.Flight;
 using UnityEngine;
 
 namespace FlightSimulator.Combat
@@ -10,7 +11,7 @@ namespace FlightSimulator.Combat
     /// (HUD, sound, explosion, score) is up to whoever listens to <see cref="Damaged"/>
     /// and <see cref="Died"/>, so this class never needs to know about them.
     /// </summary>
-    public class Health : MonoBehaviour, IDamageable
+    public class Health : MonoBehaviour, IDamageable, IRespawnable
     {
         [SerializeField] private HealthStats stats;
 
@@ -38,6 +39,9 @@ namespace FlightSimulator.Combat
         public float Fraction => MaxHealth > 0f ? CurrentHealth / MaxHealth : 0f;
 
         public bool IsDead => CurrentHealth <= 0f;
+
+        /// <summary>While true every hit is ignored, for example for a moment after respawning.</summary>
+        public bool IsInvulnerable { get; set; }
 
         /// <summary>What dealt the last damage, or null. Lets listeners of <see cref="Died"/> know who caused it.</summary>
         public GameObject LastDamageSource { get; private set; }
@@ -71,9 +75,16 @@ namespace FlightSimulator.Combat
             active.Clear();
         }
 
+        /// <summary>A respawned plane comes back with full health and nobody to blame for the last hit.</summary>
+        public void OnRespawn()
+        {
+            CurrentHealth = MaxHealth;
+            LastDamageSource = null;
+        }
+
         public void TakeDamage(float amount, Vector3 point, GameObject source)
         {
-            if (!enabled || IsDead || amount <= 0f)
+            if (!enabled || IsDead || IsInvulnerable || amount <= 0f)
             {
                 return;
             }
