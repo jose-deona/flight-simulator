@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FlightSimulator.Flight;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace FlightSimulator.Game
@@ -17,11 +18,16 @@ namespace FlightSimulator.Game
     /// </summary>
     public class MatchManager : MonoBehaviour
     {
+        private const string CameraMapName = "Camera";
+
         [Tooltip("The player's lives. Found in the scene when left empty.")]
         [SerializeField] private PlayerLives player;
 
         [Tooltip("Seconds between the result being decided and the end screen, to watch the last explosion.")]
         [SerializeField, Min(0f)] private float endScreenDelay = 2.5f;
+
+        [Tooltip("Player controls (PlaneControls). Their Camera map is switched off when the match stops, so the view cannot change under the end screen. Optional.")]
+        [SerializeField] private InputActionAsset controls;
 
         [Tooltip("Scene loaded by Main menu. The button is disabled while the scene is not in the Build Settings.")]
         [SerializeField] private string mainMenuScene = "MainMenu";
@@ -187,6 +193,12 @@ namespace FlightSimulator.Game
             if (player != null && player.TryGetComponent(out PlayerPlaneInput input))
             {
                 input.enabled = false;
+            }
+
+            // The cameras read their own map; it is enabled again by them when the scene loads.
+            if (controls != null)
+            {
+                controls.FindActionMap(CameraMapName)?.Disable();
             }
 
             Ended?.Invoke(this);

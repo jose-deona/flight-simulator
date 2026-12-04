@@ -1535,6 +1535,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.MatchManager
   player: {fileID: 1300000203}
   endScreenDelay: 2.5
+  controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   mainMenuScene: MainMenu
 --- !u!1 &1800000110
 GameObject:
