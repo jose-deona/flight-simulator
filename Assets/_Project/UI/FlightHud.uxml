@@ -74,6 +74,10 @@
                 <ui:Label text="ENY" class="readout-label" />
                 <ui:Label name="enemies-value" text="-" class="readout-value" />
             </ui:VisualElement>
+            <ui:VisualElement class="readout">
+                <ui:Label text="SCR" class="readout-label" />
+                <ui:Label name="score-value" text="-" class="readout-value" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">
             <ui:VisualElement name="minimap-frame" class="minimap-frame" picking-mode="Ignore">
