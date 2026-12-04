@@ -145,9 +145,10 @@ namespace FlightSimulator.UI
             buttons.Add(button);
             actions.Add(action);
 
-            // UI Toolkit's own focus would be a second selection next to ours.
+            // UI Toolkit's own focus would be a second selection next to ours. Clicks go through
+            // Press too, so the mouse also waits for inputDelay.
             button.focusable = false;
-            button.clicked += action;
+            button.clicked += () => Press(index);
             button.RegisterCallback<PointerEnterEvent>(_ => Select(index));
         }
 
@@ -202,7 +203,7 @@ namespace FlightSimulator.UI
 
         private void Press(int index)
         {
-            if (buttons[index].enabledSelf)
+            if (Time.unscaledTime >= acceptInputAt && buttons[index].enabledSelf)
             {
                 actions[index]();
             }
