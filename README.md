@@ -47,10 +47,35 @@ Assets/
     Settings/           URP pipeline asset, renderer and global volume profile
   ThirdParty/   external assets
 Training/       ML-Agents YAML configs
-Docs/           UML diagrams and documentation
+Docs/           architecture design document (PDF + Word) and UML class diagram (draw.io + PNG)
 ```
 
 All of our own code and assets live inside `Assets/_Project`, kept apart from packages and downloaded content.
+
+## Architecture
+
+The design is described in the **[architecture design document (PDF)](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.pdf)**, in Spanish, the first deliverable of the project, with its editable [Word version](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.docx). It covers the game description, user stories split into tasks, requirements and constraints, architecture and design patterns. The class diagram is in [`Docs/UML/uml-clases.drawio`](Docs/UML/uml-clases.drawio), editable with [draw.io](https://app.diagrams.net/), with a PNG export next to it.
+
+![UML class diagram](Docs/UML/uml-clases.png)
+
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `PlayerLives.OutOfLives`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+
+The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces, so both fly with exactly the same physics.
+
+Design patterns in use:
+
+| Pattern | Where |
+|---|---|
+| Observer | C# events between modules (crashes, shot-down enemies, lives, end of the match) |
+| Strategy | `MissileLauncher` gets its target from an `ITargetProvider` (`TargetLock` in the game); the plane takes its orders from either the player or the agent |
+| Object Pool | `MachineGun` reuses its `Bullet`s through `ObjectPool<Bullet>` |
+| Factory Method | `Missile.Launch` builds a ready missile; `CityGenerator` creates each `Building` from a `BuildingTemplate` |
+| Flyweight | ScriptableObjects (`PlaneStats`, `WeaponStats`, `MissileStats`, `HealthStats`, `BuildingTemplate`) share the data common to many instances |
+| State | `MatchManager` moves between playing, victory and game over (`MatchResult`) |
+
+Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches.
+
+A seventh module, `XR`, may be added to play with VR headsets. It would use OpenXR and the XR Interaction Toolkit, put the headset rig in the existing cockpit and add a `VRPlaneInput` that writes into the same `PlaneInput`, with the HUD and menus drawn in world space. Thanks to the layering it would sit on top of `Flight` without changing the flight model, combat or match rules.
 
 ## Playing a match
 
@@ -163,4 +188,5 @@ GitHub does not enforce branch protection on this private repository, so these r
 2. Procedural destructible city
 3. Combat (machine gun and missiles)
 4. Enemy AI with ML-Agents trained through a curriculum
-5. Full game loop
+5. Full game loop (main menu, lives and respawn, end screens, pause and score)
+6. Optional: local multiplayer (split screen) and VR headset support
