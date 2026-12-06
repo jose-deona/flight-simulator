@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace FlightSimulator.UI
 {
     /// <summary>
-    /// Score part of the HUD, from the <see cref="ScoreKeeper"/> in the scene. Scenes without a score
+    /// Score part of the HUD, from the <see cref="ScoreManager"/> in the scene. Scenes without a score
     /// (the test scenes) show "-". Like <see cref="EnemiesHud"/> it only rebuilds the label when the
     /// number changes.
     /// </summary>
@@ -13,7 +13,7 @@ namespace FlightSimulator.UI
     public class ScoreHud : MonoBehaviour
     {
         private Label scoreValue;
-        private ScoreKeeper score;
+        private ScoreManager score;
 
         // Shown value, so the label is only rebuilt when it changes.
         private int shownScore = int.MinValue;
@@ -32,7 +32,7 @@ namespace FlightSimulator.UI
             }
 
             // The HUD is a prefab and cannot point at the scene's score, so it looks for it.
-            score = FindAnyObjectByType<ScoreKeeper>();
+            score = FindAnyObjectByType<ScoreManager>();
             shownScore = int.MinValue;
         }
 

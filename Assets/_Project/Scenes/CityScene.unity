@@ -1549,9 +1549,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 72e7e3beb2f84d1782a40b1924333a65, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.ScoreKeeper
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.ScoreManager
   enemyPoints: 100
   buildingPoints: 25
+  pointsPerLifeLeft: 200
+  parTime: 300
+  pointsPerSecondUnderPar: 2
   city: {fileID: 1300000212}
 --- !u!1 &1800000110
 GameObject:
