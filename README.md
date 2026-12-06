@@ -58,7 +58,7 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 
 ![UML class diagram](Docs/UML/uml-clases.png)
 
-The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `PlayerLives.OutOfLives`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces, so both fly with exactly the same physics.
 
