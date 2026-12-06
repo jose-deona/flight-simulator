@@ -177,13 +177,19 @@ namespace FlightSimulator.UI
             submit.Enable();
         }
 
-        /// <summary>Final score (when the match keeps one) and the time played, as m:ss.</summary>
+        /// <summary>Final score and best score (when the match keeps them) and the time played, as m:ss.</summary>
         private static string ScoreLine(MatchManager endedMatch)
         {
             int seconds = Mathf.FloorToInt(endedMatch.MatchTime);
             string time = $"TIME {seconds / 60}:{seconds % 60:00}";
-            ScoreKeeper score = endedMatch.GetComponent<ScoreKeeper>();
-            return score != null ? $"SCORE {score.Score}      {time}" : time;
+            ScoreManager score = endedMatch.GetComponent<ScoreManager>();
+            if (score == null)
+            {
+                return time;
+            }
+
+            string best = score.IsNewHighScore ? "NEW BEST" : $"BEST {score.HighScore}";
+            return $"SCORE {score.Score}      {best}      {time}";
         }
 
         private void MoveSelection(int step)
