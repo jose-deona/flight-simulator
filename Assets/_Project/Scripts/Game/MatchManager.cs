@@ -37,8 +37,17 @@ namespace FlightSimulator.Game
         /// <summary>Time when the end screen is shown, or a negative number when it is not due.</summary>
         private float endTime = -1f;
 
+        private float startTime;
+        private float decidedTime;
+
         /// <summary>Raised when an enemy goes down, before <see cref="Ended"/> if it was the last one.</summary>
         public event Action<MatchManager, Enemy> EnemyShotDown;
+
+        /// <summary>
+        /// Raised once, when the result is decided, a few seconds before <see cref="Ended"/>: the moment
+        /// to settle the score, so the end screen already shows the final one.
+        /// </summary>
+        public event Action<MatchManager> Decided;
 
         /// <summary>Raised once, when the match stops and the end screen should show.</summary>
         public event Action<MatchManager> Ended;
@@ -56,12 +65,19 @@ namespace FlightSimulator.Game
 
         public int EnemiesLeft { get; private set; }
 
+        /// <summary>The player's lives, or null when the scene has none.</summary>
+        public PlayerLives Player => player;
+
+        /// <summary>Seconds played, stopping when the result is decided.</summary>
+        public float MatchTime => (IsDecided ? decidedTime : Time.time) - startTime;
+
         public bool CanGoToMainMenu => !string.IsNullOrEmpty(mainMenuScene) && Application.CanStreamedLevelBeLoaded(mainMenuScene);
 
         private void Awake()
         {
             // A match that was left frozen (by a crash in the editor, say) must not start frozen.
             ResumeTime();
+            startTime = Time.time;
 
             if (player == null)
             {
@@ -180,7 +196,9 @@ namespace FlightSimulator.Game
             }
 
             Result = result;
+            decidedTime = Time.time;
             endTime = Time.time + endScreenDelay;
+            Decided?.Invoke(this);
         }
 
         private void StopMatch()

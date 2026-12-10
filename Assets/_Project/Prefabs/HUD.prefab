@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4200000000000000007}
   - component: {fileID: 4200000000000000008}
   - component: {fileID: 4200000000000000009}
+  - component: {fileID: 4200000000000000010}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -136,3 +137,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0286afd5472a413a8212b9a5871a1447, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.EnemiesHud
+--- !u!114 &4200000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4200000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a224923a3e54fc885236547e295fd04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.UI.ScoreHud

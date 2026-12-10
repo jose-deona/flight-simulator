@@ -35,6 +35,7 @@ namespace FlightSimulator.UI
         private VisualElement screen;
         private Label title;
         private Label detail;
+        private Label scoreLine;
         private Button menuButton;
         private readonly List<Button> buttons = new List<Button>();
         private readonly List<Action> actions = new List<Action>();
@@ -79,11 +80,12 @@ namespace FlightSimulator.UI
             screen = root?.Q<VisualElement>("end-screen");
             title = root?.Q<Label>("end-title");
             detail = root?.Q<Label>("end-detail");
+            scoreLine = root?.Q<Label>("end-score");
             Button retry = root?.Q<Button>("retry-button");
             Button menu = root?.Q<Button>("menu-button");
 
             // Fail fast, like the HUD: a renamed element would otherwise throw when the match ends.
-            if (match == null || screen == null || title == null || detail == null || retry == null || menu == null)
+            if (match == null || screen == null || title == null || detail == null || scoreLine == null || retry == null || menu == null)
             {
                 Debug.LogError($"{name}: EndScreen needs a MatchManager and the end-screen elements in the UXML.", this);
                 enabled = false;
@@ -162,6 +164,7 @@ namespace FlightSimulator.UI
                 ? $"All {endedMatch.EnemyCount} enemies shot down"
                 : $"No lives left - {downed} of {endedMatch.EnemyCount} enemies shot down";
             screen.EnableInClassList(GameOverClass, !won);
+            scoreLine.text = ScoreLine(endedMatch);
 
             // Main menu stays visible but greyed out until there is a menu scene to go to.
             menuButton.SetEnabled(endedMatch.CanGoToMainMenu);
@@ -172,6 +175,21 @@ namespace FlightSimulator.UI
             acceptInputAt = Time.unscaledTime + inputDelay;
             navigate.Enable();
             submit.Enable();
+        }
+
+        /// <summary>Final score and best score (when the match keeps them) and the time played, as m:ss.</summary>
+        private static string ScoreLine(MatchManager endedMatch)
+        {
+            int seconds = Mathf.FloorToInt(endedMatch.MatchTime);
+            string time = $"TIME {seconds / 60}:{seconds % 60:00}";
+            ScoreManager score = endedMatch.GetComponent<ScoreManager>();
+            if (score == null)
+            {
+                return time;
+            }
+
+            string best = score.IsNewHighScore ? "NEW BEST" : $"BEST {score.HighScore}";
+            return $"SCORE {score.Score}      {best}      {time}";
         }
 
         private void MoveSelection(int step)

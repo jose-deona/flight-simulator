@@ -40,10 +40,17 @@
 }
 
 .end-detail {
-    margin-bottom: 28px;
     -unity-text-align: middle-center;
     font-size: 22px;
     color: rgba(120, 255, 170, 0.7);
+}
+
+.end-score {
+    margin: 12px 0 28px 0;
+    -unity-text-align: middle-center;
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
 }
 
 .end-button {
