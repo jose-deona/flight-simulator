@@ -13,8 +13,9 @@ namespace FlightSimulator.Game
     /// (so the last explosion can be watched) the match stops: time freezes, the sound pauses, the
     /// player's controls are switched off and <see cref="Ended"/> is raised for the end screen.
     ///
-    /// It also owns leaving the match (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every
-    /// screen that offers those buttons puts time back to normal before the scene changes.
+    /// It also owns pausing (<see cref="Pause"/>, <see cref="Resume"/>) and leaving the match
+    /// (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every screen that offers those buttons
+    /// puts time back to normal before the scene changes.
     /// </summary>
     public class MatchManager : MonoBehaviour
     {
@@ -26,7 +27,7 @@ namespace FlightSimulator.Game
         [Tooltip("Seconds between the result being decided and the end screen, to watch the last explosion.")]
         [SerializeField, Min(0f)] private float endScreenDelay = 2.5f;
 
-        [Tooltip("Player controls (PlaneControls). Their Camera map is switched off when the match stops, so the view cannot change under the end screen. Optional.")]
+        [Tooltip("Player controls (PlaneControls). Their Camera map is switched off while the match is paused or stopped, so the view cannot change under the menus. Optional.")]
         [SerializeField] private InputActionAsset controls;
 
         [Tooltip("Scene loaded by Main menu. The button is disabled while the scene is not in the Build Settings.")]
@@ -40,6 +41,9 @@ namespace FlightSimulator.Game
         private float startTime;
         private float decidedTime;
 
+        /// <summary>Whether the player's flight input was on before the pause, so Resume does not switch it on by mistake.</summary>
+        private bool inputWasEnabled;
+
         /// <summary>Raised when an enemy goes down, before <see cref="Ended"/> if it was the last one.</summary>
         public event Action<MatchManager, Enemy> EnemyShotDown;
 
@@ -52,6 +56,12 @@ namespace FlightSimulator.Game
         /// <summary>Raised once, when the match stops and the end screen should show.</summary>
         public event Action<MatchManager> Ended;
 
+        /// <summary>Raised when the match is paused, for the pause menu to show.</summary>
+        public event Action<MatchManager> Paused;
+
+        /// <summary>Raised when a paused match goes on again.</summary>
+        public event Action<MatchManager> Resumed;
+
         /// <summary>The result, or <see cref="MatchResult.None"/> while the match goes on.</summary>
         public MatchResult Result { get; private set; }
 
@@ -60,6 +70,12 @@ namespace FlightSimulator.Game
 
         /// <summary>True once the match has stopped: time is frozen and the end screen is up.</summary>
         public bool HasEnded { get; private set; }
+
+        /// <summary>True between <see cref="Pause"/> and <see cref="Resume"/>.</summary>
+        public bool IsPaused { get; private set; }
+
+        /// <summary>The match can be paused at any moment until the end screen is up.</summary>
+        public bool CanPause => !HasEnded && !IsPaused;
 
         public int EnemyCount => enemies.Count;
 
@@ -129,7 +145,7 @@ namespace FlightSimulator.Game
         // Time.timeScale and AudioListener.pause outlive the scene: never leave them set.
         private void OnDestroy()
         {
-            if (HasEnded)
+            if (HasEnded || IsPaused)
             {
                 ResumeTime();
             }
@@ -142,6 +158,34 @@ namespace FlightSimulator.Game
                 endTime = -1f;
                 StopMatch();
             }
+        }
+
+        /// <summary>Freezes the match: time, sound and the player's controls. Does nothing once it has ended.</summary>
+        public void Pause()
+        {
+            if (!CanPause)
+            {
+                return;
+            }
+
+            IsPaused = true;
+            inputWasEnabled = SetPlayerControls(false);
+            Freeze();
+            Paused?.Invoke(this);
+        }
+
+        /// <summary>Lets a paused match go on, with the controls as they were before the pause.</summary>
+        public void Resume()
+        {
+            if (!IsPaused)
+            {
+                return;
+            }
+
+            IsPaused = false;
+            ResumeTime();
+            SetPlayerControls(inputWasEnabled);
+            Resumed?.Invoke(this);
         }
 
         /// <summary>Plays the same scene again from the start.</summary>
@@ -204,22 +248,43 @@ namespace FlightSimulator.Game
         private void StopMatch()
         {
             HasEnded = true;
+            Freeze();
+            SetPlayerControls(false);
+            Ended?.Invoke(this);
+        }
+
+        private static void Freeze()
+        {
             Time.timeScale = 0f;
             AudioListener.pause = true;
+        }
 
-            // The buttons used on the end screen must not fly the plane underneath it.
+        /// <summary>
+        /// Switches the player's flight input and the camera controls on or off, so the buttons used
+        /// on a menu do not fly the plane or turn the view underneath it.
+        /// </summary>
+        /// <returns>Whether the flight input was on before the change.</returns>
+        private bool SetPlayerControls(bool on)
+        {
+            bool wasOn = false;
             if (player != null && player.TryGetComponent(out PlayerPlaneInput input))
             {
-                input.enabled = false;
+                wasOn = input.enabled;
+                input.enabled = on;
             }
 
-            // The cameras read their own map; it is enabled again by them when the scene loads.
-            if (controls != null)
+            // The cameras read their own map; when the scene loads they enable it again themselves.
+            InputActionMap cameraMap = controls != null ? controls.FindActionMap(CameraMapName) : null;
+            if (on)
             {
-                controls.FindActionMap(CameraMapName)?.Disable();
+                cameraMap?.Enable();
+            }
+            else
+            {
+                cameraMap?.Disable();
             }
 
-            Ended?.Invoke(this);
+            return wasOn;
         }
 
         private static void ResumeTime()

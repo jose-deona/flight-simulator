@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PauseMenu.uss" />
+    <ui:VisualElement name="pause-screen" class="pause-screen">
+        <ui:VisualElement class="pause-box">
+            <ui:Label text="PAUSED" class="pause-title" />
+            <ui:Button name="resume-button" text="RESUME" class="pause-button" />
+            <ui:Button name="restart-button" text="RESTART" class="pause-button" />
+            <ui:Button name="pause-menu-button" text="MAIN MENU" class="pause-button" />
+            <ui:Label text="STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      OPTIONS / ESC: RESUME" class="pause-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
