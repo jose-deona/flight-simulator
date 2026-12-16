@@ -27,6 +27,7 @@ namespace FlightSimulator.Combat
             if (particleMaterial != null)
             {
                 CreateFire(explosion.transform, particleMaterial, scale);
+                CreateSparks(explosion.transform, particleMaterial, scale);
                 CreateSmoke(explosion.transform, particleMaterial, scale);
             }
 
@@ -34,7 +35,7 @@ namespace FlightSimulator.Combat
             flash.transform.SetParent(explosion.transform, false);
             flash.Play(flashColor, flashIntensity, flashDuration, 60f * scale);
 
-            Object.Destroy(explosion, 8f);
+            Object.Destroy(explosion, 10f);
             Spawned?.Invoke(position, scale);
             return explosion;
         }
@@ -69,6 +70,51 @@ namespace FlightSimulator.Combat
             fire.Play();
         }
 
+        /// <summary>
+        /// Burning fragments thrown out in every direction, drawn stretched along their motion so
+        /// they read as streaks, that arc down under gravity and cool from white to red.
+        /// </summary>
+        private static void CreateSparks(Transform parent, Material material, float scale)
+        {
+            ParticleSystem sparks = CreateSystem(parent, "Sparks", material);
+            var main = sparks.main;
+            main.duration = 0.2f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 2.2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(25f * scale, 70f * scale);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.4f * scale, 0.9f * scale);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.95f, 0.8f), new Color(1f, 0.7f, 0.3f));
+            main.gravityModifier = 1f;
+
+            var emission = sparks.emission;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 45) });
+
+            var shape = sparks.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 1f * scale;
+
+            // Air slows them, so they fan out and then fall instead of flying off in straight lines.
+            var drag = sparks.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.limit = 0f;
+            drag.drag = 0.8f;
+            drag.dampen = 0f;
+
+            var colour = sparks.colorOverLifetime;
+            colour.enabled = true;
+            var cool = new Gradient();
+            cool.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.45f, 0.15f), 0.5f), new GradientColorKey(new Color(0.4f, 0.1f, 0.05f), 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            colour.color = new ParticleSystem.MinMaxGradient(cool);
+
+            var renderer = sparks.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.velocityScale = 0.06f;
+            renderer.lengthScale = 2f;
+
+            sparks.Play();
+        }
+
         /// <summary>Slower, longer-lived dark particles that rise from the explosion.</summary>
         private static void CreateSmoke(Transform parent, Material material, float scale)
         {
@@ -76,7 +122,7 @@ namespace FlightSimulator.Combat
             var main = smoke.main;
             main.duration = 1.5f;
             main.startDelay = 0.15f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 5f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(2f * scale, 8f * scale);
             main.startSize = new ParticleSystem.MinMaxCurve(6f * scale, 14f * scale);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.2f, 0.2f, 0.2f, 0.8f), new Color(0.35f, 0.33f, 0.3f, 0.6f));
@@ -92,6 +138,11 @@ namespace FlightSimulator.Combat
             var colour = smoke.colorOverLifetime;
             colour.enabled = true;
             colour.color = new ParticleSystem.MinMaxGradient(FadeTo(new Color(0.3f, 0.3f, 0.3f)));
+
+            // The smoke keeps spreading as it rises.
+            var size = smoke.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.7f, 1f, 2f));
 
             smoke.Play();
         }
