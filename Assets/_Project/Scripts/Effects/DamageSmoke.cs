@@ -48,11 +48,12 @@ namespace FlightSimulator.Effects
             float burning = plane.enabled && !health.IsDead ? DamageLevel(health.Fraction, fireBelow) : 0f;
 
             var smokeEmission = smoke.emission;
-            smokeEmission.rateOverDistance = puffsPerMetre * damage;
+            // A first hit already shows as a light plume, which thickens with the damage.
+            smokeEmission.rateOverDistance = damage > 0f ? puffsPerMetre * (0.35f + 0.65f * damage) : 0f;
 
             // Grey while it is only smoking, black as the fire takes hold.
             var smokeMain = smoke.main;
-            Color grey = new Color(0.55f, 0.55f, 0.55f, 0.5f);
+            Color grey = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             Color black = new Color(0.08f, 0.08f, 0.08f, 0.85f);
             smokeMain.startColor = Color.Lerp(grey, black, burning);
 
