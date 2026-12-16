@@ -30,6 +30,12 @@ namespace FlightSimulator.Audio
         }
 
         /// <summary>
+        /// True when the scene has someone to hear the sounds. The training scene has no listener,
+        /// so the planes there skip their sounds instead of mixing dozens of sources nobody hears.
+        /// </summary>
+        public static bool HasListener => Listener != null;
+
+        /// <summary>
         /// Adds a 3D source to <paramref name="host"/> that follows it and gets its Doppler shift.
         /// </summary>
         /// <param name="minDistance">Distance (m) within which the sound plays at full volume.</param>
