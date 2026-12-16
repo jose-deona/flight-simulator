@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="MainMenu.uss" />
+    <ui:VisualElement name="main-menu" class="main-menu">
+        <ui:VisualElement class="menu-box">
+            <ui:Label text="FLIGHT SIMULATOR" class="menu-title" />
+            <ui:Label text="Shoot down every enemy over the city before you run out of lives" class="menu-subtitle" />
+            <ui:Button name="play-button" text="PLAY" class="menu-button" />
+            <ui:Button name="quit-button" text="QUIT" class="menu-button" />
+            <ui:Label text="STICK / ARROWS: MOVE      CROSS / ENTER: SELECT" class="menu-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
