@@ -1,0 +1,89 @@
+/* Controls screen, shared by the main menu and the pause menu: a table of every action for the
+   controller and the keyboard, over the menu that opened it, in the same green as the HUD. */
+
+.controls-panel {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Added from code while the screen is open. */
+.controls-panel--visible {
+    display: flex;
+}
+
+.controls-box {
+    align-items: stretch;
+    min-width: 760px;
+    padding: 32px 48px;
+    background-color: rgba(8, 16, 24, 0.95);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.35);
+    border-radius: 8px;
+}
+
+.controls-title {
+    margin-bottom: 20px;
+    -unity-text-align: middle-center;
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+.controls-row {
+    flex-direction: row;
+    padding: 4px 0;
+    border-bottom-width: 1px;
+    border-color: rgba(120, 255, 170, 0.12);
+}
+
+.controls-row--header .controls-key {
+    font-size: 14px;
+    color: rgba(120, 255, 170, 0.5);
+}
+
+.controls-action {
+    width: 200px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+.controls-key {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 18px;
+    color: rgba(120, 255, 170, 0.75);
+}
+
+.controls-button {
+    height: 52px;
+    margin-top: 24px;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.7);
+    background-color: rgba(120, 255, 170, 0.08);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.25);
+    border-radius: 6px;
+}
+
+/* The button the controller or the keyboard would press. */
+.controls-button--selected {
+    color: rgb(8, 16, 24);
+    background-color: rgb(120, 255, 170);
+    border-color: rgb(120, 255, 170);
+}
+
+.controls-hint {
+    margin-top: 16px;
+    -unity-text-align: middle-center;
+    font-size: 14px;
+    color: rgba(120, 255, 170, 0.5);
+}

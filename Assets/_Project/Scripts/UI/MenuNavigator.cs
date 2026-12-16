@@ -107,14 +107,15 @@ namespace FlightSimulator.UI
         }
 
         /// <summary>
-        /// Selects the first enabled button and starts reading the controls. Presses are ignored for
+        /// Selects a button (the first one unless <paramref name="startAt"/> says otherwise, skipping
+        /// disabled ones) and starts reading the controls. Presses are ignored for
         /// <paramref name="inputDelay"/> seconds, so a button still held from before does not pick
         /// something straight away.
         /// </summary>
-        public void Open(float inputDelay)
+        public void Open(float inputDelay, int startAt = 0)
         {
-            selected = 0;
-            if (buttons.Count > 0 && !buttons[0].enabledSelf)
+            selected = buttons.Count > 0 ? Mathf.Clamp(startAt, 0, buttons.Count - 1) : 0;
+            if (buttons.Count > 0 && !buttons[selected].enabledSelf)
             {
                 MoveSelection(1);
             }

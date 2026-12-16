@@ -1,0 +1,66 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Shared by MainMenu.uxml and PauseMenu.uxml. Keep it in step with PlaneControls when a binding changes. -->
+    <Style src="ControlsPanel.uss" />
+    <ui:VisualElement name="controls-panel" class="controls-panel">
+        <ui:VisualElement class="controls-box">
+            <ui:Label text="CONTROLS" class="controls-title" />
+            <ui:VisualElement class="controls-row controls-row--header">
+                <ui:Label text="" class="controls-action" />
+                <ui:Label text="CONTROLLER" class="controls-key" />
+                <ui:Label text="KEYBOARD" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="PITCH" class="controls-action" />
+                <ui:Label text="LEFT STICK UP / DOWN" class="controls-key" />
+                <ui:Label text="W / S" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="ROLL" class="controls-action" />
+                <ui:Label text="LEFT STICK LEFT / RIGHT" class="controls-key" />
+                <ui:Label text="A / D" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="YAW" class="controls-action" />
+                <ui:Label text="L1 / R1" class="controls-key" />
+                <ui:Label text="Q / E" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="THROTTLE" class="controls-action" />
+                <ui:Label text="R2 UP / L2 DOWN" class="controls-key" />
+                <ui:Label text="SHIFT / CTRL" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="MACHINE GUN" class="controls-action" />
+                <ui:Label text="SQUARE" class="controls-key" />
+                <ui:Label text="SPACE" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="MISSILE" class="controls-action" />
+                <ui:Label text="CIRCLE" class="controls-key" />
+                <ui:Label text="F" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="FLARES" class="controls-action" />
+                <ui:Label text="CROSS" class="controls-key" />
+                <ui:Label text="X" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="CAMERA VIEW" class="controls-action" />
+                <ui:Label text="TRIANGLE" class="controls-key" />
+                <ui:Label text="V" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="LOOK AROUND" class="controls-action" />
+                <ui:Label text="RIGHT STICK" class="controls-key" />
+                <ui:Label text="ARROWS" class="controls-key" />
+            </ui:VisualElement>
+            <ui:VisualElement class="controls-row">
+                <ui:Label text="PAUSE" class="controls-action" />
+                <ui:Label text="OPTIONS" class="controls-key" />
+                <ui:Label text="ESC" class="controls-key" />
+            </ui:VisualElement>
+            <ui:Button name="controls-back-button" text="BACK" class="controls-button" />
+            <ui:Label text="CROSS / ENTER, CIRCLE / ESC: BACK" class="controls-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
