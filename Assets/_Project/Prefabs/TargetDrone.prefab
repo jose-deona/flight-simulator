@@ -21,6 +21,9 @@ GameObject:
   - component: {fileID: 8100000000}
   - component: {fileID: 8100000001}
   - component: {fileID: 8100000002}
+  - component: {fileID: 8100000003}
+  - component: {fileID: 8100000004}
+  - component: {fileID: 8100000005}
   m_Layer: 0
   m_Name: TargetDrone
   m_TagString: Untagged
@@ -1213,3 +1216,43 @@ MonoBehaviour:
   metal: {fileID: 2100000, guid: b4de8ccc3d274c8190447497bbb71395, type: 2}
   dark: {fileID: 2100000, guid: d4f1be9ba49d48268354dd01cd7b5322, type: 2}
   missile: {fileID: 2100000, guid: d63384e61e8f40faabdaab240d315f94, type: 2}
+--- !u!114 &8100000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3842ae0edc845da84486688e4fb6de9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Effects.Afterburner
+  glowMaterial: {fileID: 2100000, guid: 79dabdc3b87742c3b1430e4b180b60ae, type: 2}
+  castLight: 0
+--- !u!114 &8100000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e95c8551640c4fe7b5b6ab2676381d87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Effects.WingVapor
+  vaporMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+--- !u!114 &8100000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64a91f0d09cf4547a4657524a461e5fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Effects.DamageSmoke
+  smokeMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
