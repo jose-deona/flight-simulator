@@ -8,13 +8,19 @@ namespace FlightSimulator.City
     /// streets, each block split into lots, and a building from a random template
     /// on each lot. Tall templates are more likely towards the centre (see
     /// <see cref="BuildingTemplate.WeightAt"/>). Some blocks are left as parks.
-    /// The same seed always gives the same city.
+    /// The same seed always gives the same city. By default every build picks a new seed, so
+    /// every match (and every Retry) flies over a different city; the seed used is written to
+    /// the console and kept in <see cref="Seed"/> so a city can be built again.
+    /// The streets are the same in every city: only the lots, the buildings and the parks change.
     /// The city is centred on this GameObject's position.
     /// </summary>
     public class CityGenerator : MonoBehaviour
     {
         [Header("Layout")]
-        [Tooltip("Changing it gives a different city. The same seed always gives the same city.")]
+        [Tooltip("Pick a new seed every time the city is built, so every match has a different city. Turn it off to always build the city of the seed below, for example to test a city again.")]
+        [SerializeField] private bool randomSeed = true;
+
+        [Tooltip("Seed used when Random Seed is off. The same seed always gives the same city.")]
         [SerializeField] private int seed = 12345;
 
         [Tooltip("Number of blocks along each side of the square city.")]
@@ -71,6 +77,9 @@ namespace FlightSimulator.City
         /// <summary>Every building of the current city.</summary>
         public IReadOnlyList<Building> Buildings => buildings;
 
+        /// <summary>Seed the current city was built from. Set it in the Inspector, with Random Seed off, to build that city again.</summary>
+        public int Seed { get; private set; }
+
         /// <summary>Side of the square covered by blocks and streets, in metres.</summary>
         public float CitySize => blocksPerSide * blockSize + (blocksPerSide - 1) * streetWidth;
 
@@ -84,7 +93,10 @@ namespace FlightSimulator.City
             DestroyGeneratedAssets();
         }
 
-        /// <summary>Removes the current city, if any, and builds a new one from the seed.</summary>
+        /// <summary>
+        /// Removes the current city, if any, and builds a new one, from a new random seed or from
+        /// the seed set in the Inspector (see <see cref="randomSeed"/>).
+        /// </summary>
         public void Generate()
         {
             if (!HasEverythingAssigned())
@@ -94,7 +106,12 @@ namespace FlightSimulator.City
 
             Clear();
 
-            var random = new System.Random(seed);
+            // UnityEngine.Random is seeded differently every time the game starts, so it gives a new
+            // seed for each city; the city itself keeps using its own System.Random from that seed.
+            Seed = randomSeed ? Random.Range(1, int.MaxValue) : seed;
+            Debug.Log($"{name}: building the city from seed {Seed}.", this);
+
+            var random = new System.Random(Seed);
             facadeTexture = new FacadeTexture(random, litWindowFraction);
             CreateWallMaterials();
             CreateGround();
