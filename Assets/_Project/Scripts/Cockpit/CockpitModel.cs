@@ -35,10 +35,14 @@ namespace FlightSimulator.Cockpit
             Box(parent, "Right Wall", new Vector3(0.4f, 0.26f, 1.95f), new Vector3(0.03f, 0.44f, 1.9f), frameMaterial);
             Box(parent, "Seat", new Vector3(0f, 0.62f, 1.72f), new Vector3(0.5f, 0.9f, 0.12f), frameMaterial);
 
-            // Dashboard in front, low enough to leave the view over the nose open, with the screen on its face.
-            Box(parent, "Dashboard", new Vector3(0f, 0.52f, 2.85f), new Vector3(0.62f, 0.32f, 0.1f), frameMaterial);
-            Box(parent, "Glare Shield", new Vector3(0f, 0.69f, 2.75f), new Vector3(0.62f, 0.035f, 0.26f), frameMaterial);
-            InstrumentScreen(parent, new Vector3(0f, 0.54f, 2.795f), new Vector2(0.54f, 0.22f), screenMaterial);
+            // Dashboard 0.85 m ahead of the eye, with the screen on its face between 11 and 23 degrees
+            // below the line of sight, inside the camera's view. The screen keeps the 4:1 shape of the
+            // instruments' texture. The glare shield sits above it, its edge 8 degrees down, so it
+            // does not hide the top of the screen. Only the cockpit view draws the cockpit, so the
+            // dashboard can be wider than the fuselage around it.
+            Box(parent, "Dashboard", new Vector3(0f, 0.64f, 3.1f), new Vector3(0.9f, 0.36f, 0.1f), frameMaterial);
+            Box(parent, "Glare Shield", new Vector3(0f, 0.835f, 3.02f), new Vector3(0.9f, 0.03f, 0.18f), frameMaterial);
+            InstrumentScreen(parent, new Vector3(0f, 0.66f, 3.045f), new Vector2(0.8f, 0.2f), screenMaterial);
 
             // Side consoles along the seat, and the side stick on the right one.
             Box(parent, "Left Console", new Vector3(-0.3f, 0.56f, 2.25f), new Vector3(0.14f, 0.12f, 1.1f), frameMaterial);

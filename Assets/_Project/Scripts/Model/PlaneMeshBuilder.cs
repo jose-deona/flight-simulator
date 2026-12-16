@@ -248,7 +248,7 @@ namespace FlightSimulator.Model
             Loft(part, rings, false);
 
             // The windscreen bow: a thin frame across the glass in front of the pilot.
-            int bow = Mathf.RoundToInt(steps * 0.8f);
+            int bow = Mathf.RoundToInt(steps * 0.9f);
             var frameRings = new List<Vector3[]>();
             foreach (float grow in new[] { 1.0f, 1.035f, 1.035f, 1.0f })
             {
