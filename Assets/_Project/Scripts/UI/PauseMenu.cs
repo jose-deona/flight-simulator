@@ -1,3 +1,4 @@
+using FlightSimulator.City;
 using FlightSimulator.Game;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,8 +9,9 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Pause menu. The Pause action (Options / Start on the controller, Esc on the keyboard) asks the
     /// <see cref="MatchManager"/> to pause, and this screen shows Resume, Restart and Main menu while
-    /// the match is paused. Pressing Pause again resumes. Freezing the game and leaving the match are
-    /// up to the MatchManager; this class only reads the button and shows the screen.
+    /// the match is paused, under a short mission status (time, enemies, lives, score and city seed).
+    /// Pressing Pause again resumes. Freezing the game and leaving the match are up to the
+    /// MatchManager; this class only reads the button and shows the screen.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class PauseMenu : MonoBehaviour
@@ -29,6 +31,9 @@ namespace FlightSimulator.UI
         [SerializeField, Min(0f)] private float inputDelay = 0.2f;
 
         private VisualElement screen;
+        private Label status;
+        private ScoreManager score;
+        private CityGenerator city;
         private InputAction pause;
         private MenuNavigator menu;
 
@@ -42,6 +47,10 @@ namespace FlightSimulator.UI
                 match = FindAnyObjectByType<MatchManager>();
             }
 
+            // Both optional: the status just leaves out the score or the seed when there is none.
+            score = match != null ? match.GetComponent<ScoreManager>() : null;
+            city = FindAnyObjectByType<CityGenerator>();
+
             pause = controls != null ? controls.FindActionMap(GameMapName)?.FindAction(PauseActionName) : null;
             menu = new MenuNavigator(SelectedClass);
         }
@@ -50,12 +59,13 @@ namespace FlightSimulator.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             screen = root?.Q<VisualElement>("pause-screen");
+            status = root?.Q<Label>("pause-status");
             Button resume = root?.Q<Button>("resume-button");
             Button restart = root?.Q<Button>("restart-button");
             Button mainMenu = root?.Q<Button>("pause-menu-button");
 
             // Fail fast, like the end screen: a renamed element or action would otherwise throw mid-match.
-            if (match == null || pause == null || screen == null || resume == null || restart == null || mainMenu == null)
+            if (match == null || pause == null || screen == null || status == null || resume == null || restart == null || mainMenu == null)
             {
                 Debug.LogError($"{name}: PauseMenu needs a MatchManager, the Game/Pause action and the pause-screen elements in the UXML.", this);
                 enabled = false;
@@ -127,6 +137,7 @@ namespace FlightSimulator.UI
 
         private void OnPaused(MatchManager pausedMatch)
         {
+            status.text = StatusText(pausedMatch);
             screen.AddToClassList(VisibleClass);
             resumePending = false;
             menu.Open(inputDelay);
@@ -135,6 +146,30 @@ namespace FlightSimulator.UI
         private void OnResumed(MatchManager resumedMatch)
         {
             Hide();
+        }
+
+        /// <summary>Two lines: time, enemies and lives, then score and city seed when the scene has them.</summary>
+        private string StatusText(MatchManager pausedMatch)
+        {
+            int seconds = Mathf.FloorToInt(pausedMatch.MatchTime);
+            string line = $"TIME {seconds / 60}:{seconds % 60:00}      ENEMIES {pausedMatch.EnemiesLeft}/{pausedMatch.EnemyCount}";
+            if (pausedMatch.Player != null)
+            {
+                line += $"      LIVES {pausedMatch.Player.Lives}/{pausedMatch.Player.StartingLives}";
+            }
+
+            string second = "";
+            if (score != null)
+            {
+                second = $"SCORE {score.Score}";
+            }
+
+            if (city != null)
+            {
+                second += (second.Length > 0 ? "      " : "") + $"CITY {city.Seed}";
+            }
+
+            return second.Length > 0 ? line + "\n" + second : line;
         }
 
         private void Hide()

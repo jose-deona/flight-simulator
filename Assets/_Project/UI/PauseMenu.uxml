@@ -3,6 +3,7 @@
     <ui:VisualElement name="pause-screen" class="pause-screen">
         <ui:VisualElement class="pause-box">
             <ui:Label text="PAUSED" class="pause-title" />
+            <ui:Label name="pause-status" text="" class="pause-status" />
             <ui:Button name="resume-button" text="RESUME" class="pause-button" />
             <ui:Button name="restart-button" text="RESTART" class="pause-button" />
             <ui:Button name="pause-menu-button" text="MAIN MENU" class="pause-button" />
