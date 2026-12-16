@@ -39,6 +39,13 @@ namespace FlightSimulator.City
         public bool IsCollapsed { get; private set; }
 
         /// <summary>
+        /// What dealt the last weapon damage, or null. Lets listeners of <see cref="Collapsed"/> (the
+        /// score) know who brought it down. A building knocked down by a crashing plane has none,
+        /// so flying into it is never credited as a kill.
+        /// </summary>
+        public GameObject LastDamageSource { get; private set; }
+
+        /// <summary>
         /// Damage it can take before collapsing: taller buildings take more hits.
         /// Zero when it has no debris settings, which makes it indestructible.
         /// </summary>
@@ -57,6 +64,7 @@ namespace FlightSimulator.City
             }
 
             damageTaken += amount;
+            LastDamageSource = source;
             if (damageTaken >= StructuralHealth)
             {
                 Collapse(point, Vector3.zero);
@@ -139,6 +147,7 @@ namespace FlightSimulator.City
             Vector3 centre = transform.position + Vector3.up * size.y / 2f;
             Vector3 impactVelocity = (centre - impactPoint).normalized * impactSpeed;
 
+            LastDamageSource = null;
             Collapse(impactPoint, impactVelocity);
         }
 

@@ -4,6 +4,7 @@
         <ui:VisualElement class="end-box">
             <ui:Label name="end-title" text="VICTORY" class="end-title" />
             <ui:Label name="end-detail" text="" class="end-detail" />
+            <ui:Label name="end-score" text="" class="end-score" />
             <ui:Button name="retry-button" text="RETRY" class="end-button" />
             <ui:Button name="menu-button" text="MAIN MENU" class="end-button" />
             <ui:Label text="STICK / ARROWS: MOVE      CROSS / ENTER: SELECT" class="end-hint" />

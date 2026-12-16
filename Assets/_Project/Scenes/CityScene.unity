@@ -1499,6 +1499,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1800000101}
   - component: {fileID: 1800000102}
+  - component: {fileID: 1800000103}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -1537,6 +1538,24 @@ MonoBehaviour:
   endScreenDelay: 2.5
   controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   mainMenuScene: MainMenu
+--- !u!114 &1800000103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72e7e3beb2f84d1782a40b1924333a65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Game.ScoreManager
+  enemyPoints: 100
+  buildingPoints: 25
+  pointsPerLifeLeft: 200
+  parTime: 300
+  pointsPerSecondUnderPar: 2
+  city: {fileID: 1300000212}
 --- !u!1 &1800000110
 GameObject:
   m_ObjectHideFlags: 0

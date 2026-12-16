@@ -58,7 +58,7 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 
 ![UML class diagram](Docs/UML/uml-clases.png)
 
-The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `PlayerLives.OutOfLives`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces, so both fly with exactly the same physics.
 
@@ -79,7 +79,7 @@ A seventh module, `XR`, may be added to play with VR headsets. It would use Open
 
 ## Playing a match
 
-Open `CityScene` and press Play. The player has 3 lives: after each crash the plane comes back at its starting point a few seconds later, with 3 seconds in which it cannot be hurt. The match is won by shooting down every plane marked with the `Enemy` component (the two trained agents and the five target drones) and lost when the lives run out. The HUD panel shows the lives left (`LIV`) and the enemies still flying (`ENY`, for example `5/7`). A moment after either one, time stops and the end screen offers **Retry** (plays `CityScene` again) and **Main menu**, chosen with the stick, the d-pad or the arrows and pressed with Cross or Enter. *Main menu* stays greyed out until a `MainMenu` scene is in the Build Settings.
+Open `CityScene` and press Play. The player has 3 lives: after each crash the plane comes back at its starting point a few seconds later, with 3 seconds in which it cannot be hurt. The match is won by shooting down every plane marked with the `Enemy` component (the two trained agents and the five target drones) and lost when the lives run out. The HUD panel shows the lives left (`LIV`), the enemies still flying (`ENY`, for example `5/7`) and the score (`SCR`). Every enemy the player shoots down is worth 100 points and every building brought down with the guns or missiles 25. Kills are credited through the damage source, so enemies that crash on their own and buildings hit by a crashing plane give nothing. A victory adds 200 points for each life left and 2 for each second under 5 minutes. All of these are set on `ScoreManager`, on the `Match` object, which also keeps the best score with `PlayerPrefs`. A moment after the match is won or lost, time stops and the end screen shows the final score, the best score (or NEW BEST) and the time played, and offers **Retry** (plays `CityScene` again) and **Main menu**, chosen with the stick, the d-pad or the arrows and pressed with Cross or Enter. *Main menu* stays greyed out until a `MainMenu` scene is in the Build Settings.
 
 ## Training the AI
 
