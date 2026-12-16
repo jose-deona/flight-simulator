@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace FlightSimulator.UI
+{
+    /// <summary>
+    /// Vertical list of buttons driven by the controller, the keyboard and the mouse, shared by the
+    /// menus (the main menu and the end screen). It is not a component: each menu creates one, adds
+    /// its buttons and calls <see cref="Tick"/> from its own Update.
+    ///
+    /// The selection is kept here instead of in UI Toolkit's focus, so the stick, the d-pad, the
+    /// arrows and the mouse all move the same highlight and one press never fires a button twice.
+    /// It runs on unscaled time, so it also works while the game is frozen.
+    /// </summary>
+    public sealed class MenuNavigator : IDisposable
+    {
+        /// <summary>How far the stick has to be pushed to move the selection one step.</summary>
+        private const float StickThreshold = 0.5f;
+
+        private readonly string selectedClass;
+        private readonly List<Button> buttons = new List<Button>();
+        private readonly List<Action> actions = new List<Action>();
+        private readonly InputAction navigate;
+        private readonly InputAction submit;
+
+        private int selected;
+        private int lastStep;
+        private float acceptInputAt;
+
+        /// <param name="selectedClass">USS class added to the selected button.</param>
+        public MenuNavigator(string selectedClass)
+        {
+            this.selectedClass = selectedClass;
+
+            navigate = new InputAction("Navigate", InputActionType.Value, expectedControlType: "Vector2");
+            navigate.AddBinding("<Gamepad>/dpad");
+            navigate.AddBinding("<Gamepad>/leftStick");
+            navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+            navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+
+            submit = new InputAction("Submit", InputActionType.Button);
+            submit.AddBinding("<Gamepad>/buttonSouth");
+            submit.AddBinding("<Keyboard>/enter");
+            submit.AddBinding("<Keyboard>/numpadEnter");
+            submit.AddBinding("<Keyboard>/space");
+        }
+
+        /// <summary>True between <see cref="Open"/> and <see cref="Close"/>.</summary>
+        public bool IsOpen => submit.enabled;
+
+        /// <summary>Adds a button at the bottom of the list, run by <paramref name="action"/> when pressed.</summary>
+        public void Add(Button button, Action action)
+        {
+            int index = buttons.Count;
+            buttons.Add(button);
+            actions.Add(action);
+
+            // UI Toolkit's own focus would be a second selection next to ours. Clicks go through
+            // Press too, so the mouse also waits for the input delay.
+            button.focusable = false;
+            button.clicked += () => Press(index);
+            button.RegisterCallback<PointerEnterEvent>(_ => Select(index));
+        }
+
+        /// <summary>Forgets every button, so a menu that is enabled again does not add them twice.</summary>
+        public void Clear()
+        {
+            buttons.Clear();
+            actions.Clear();
+            selected = 0;
+        }
+
+        /// <summary>
+        /// Selects the first enabled button and starts reading the controls. Presses are ignored for
+        /// <paramref name="inputDelay"/> seconds, so a button still held from before does not pick
+        /// something straight away.
+        /// </summary>
+        public void Open(float inputDelay)
+        {
+            selected = 0;
+            if (buttons.Count > 0 && !buttons[0].enabledSelf)
+            {
+                MoveSelection(1);
+            }
+
+            Highlight();
+            lastStep = 0;
+            acceptInputAt = Time.unscaledTime + inputDelay;
+            navigate.Enable();
+            submit.Enable();
+        }
+
+        /// <summary>Stops reading the controls.</summary>
+        public void Close()
+        {
+            navigate.Disable();
+            submit.Disable();
+        }
+
+        /// <summary>Reads the controls. Call it every frame from the menu's Update.</summary>
+        public void Tick()
+        {
+            if (!IsOpen || buttons.Count == 0 || Time.unscaledTime < acceptInputAt)
+            {
+                return;
+            }
+
+            // One step per push: the stick has to come back to the middle before it moves again.
+            float vertical = navigate.ReadValue<Vector2>().y;
+            int step = vertical > StickThreshold ? -1 : vertical < -StickThreshold ? 1 : 0;
+            if (step != 0 && step != lastStep)
+            {
+                MoveSelection(step);
+            }
+
+            lastStep = step;
+
+            if (submit.WasPressedThisFrame())
+            {
+                Press(selected);
+            }
+        }
+
+        public void Dispose()
+        {
+            navigate.Dispose();
+            submit.Dispose();
+        }
+
+        private void MoveSelection(int step)
+        {
+            for (int i = 1; i <= buttons.Count; i++)
+            {
+                int next = (selected + step * i + buttons.Count * i) % buttons.Count;
+                if (buttons[next].enabledSelf)
+                {
+                    Select(next);
+                    return;
+                }
+            }
+        }
+
+        private void Select(int index)
+        {
+            if (!buttons[index].enabledSelf)
+            {
+                return;
+            }
+
+            selected = index;
+            Highlight();
+        }
+
+        private void Highlight()
+        {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                buttons[i].EnableInClassList(selectedClass, i == selected);
+            }
+        }
+
+        private void Press(int index)
+        {
+            if (IsOpen && Time.unscaledTime >= acceptInputAt && buttons[index].enabledSelf)
+            {
+                actions[index]();
+            }
+        }
+    }
+}
