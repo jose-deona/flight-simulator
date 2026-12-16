@@ -450,6 +450,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1300000211}
   - component: {fileID: 1300000212}
+  - component: {fileID: 8100000000}
   m_Layer: 0
   m_Name: City
   m_TagString: Untagged
@@ -1705,3 +1706,15 @@ SceneRoots:
   - {fileID: 1800000101}
   - {fileID: 1800000111}
   - {fileID: 1800000121}
+--- !u!114 &8100000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c68faa97c1a4a9e8c6d94dc0bca696b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Audio.WorldSounds
