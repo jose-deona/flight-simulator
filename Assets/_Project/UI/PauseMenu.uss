@@ -1,0 +1,67 @@
+/* Pause menu: dims the whole view and shows three buttons in the middle, in the same green as the
+   flight HUD and the end screen. Hidden until the match is paused. */
+
+.pause-screen {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Added from code while the match is paused. */
+.pause-screen--visible {
+    display: flex;
+}
+
+.pause-box {
+    align-items: stretch;
+    min-width: 520px;
+    padding: 36px 48px;
+    background-color: rgba(8, 16, 24, 0.85);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.35);
+    border-radius: 8px;
+}
+
+.pause-title {
+    margin-bottom: 28px;
+    -unity-text-align: middle-center;
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+.pause-button {
+    height: 56px;
+    margin: 6px 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.7);
+    background-color: rgba(120, 255, 170, 0.08);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.25);
+    border-radius: 6px;
+}
+
+/* The button the controller or the keyboard would press. */
+.pause-button--selected {
+    color: rgb(8, 16, 24);
+    background-color: rgb(120, 255, 170);
+    border-color: rgb(120, 255, 170);
+}
+
+.pause-button:disabled {
+    opacity: 0.35;
+}
+
+.pause-hint {
+    margin-top: 20px;
+    -unity-text-align: middle-center;
+    font-size: 14px;
+    color: rgba(120, 255, 170, 0.5);
+}
