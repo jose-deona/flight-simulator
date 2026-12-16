@@ -27,7 +27,7 @@ Active Input Handling is set to the new Input System in Project Settings → Pla
 Assets/
   _Project/
     Scripts/
-      Flight/    flight model and player controls
+      Flight/    flight model, player controls and control surface animation
       Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view) and the minimap camera
       Cockpit/   3D cockpit and its instruments
       City/      city generator and destructible buildings
@@ -61,6 +61,8 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces, so both fly with exactly the same physics.
+
+The same `PlaneInput` moves each plane's control surfaces: `ControlSurfaces` turns the ailerons with the roll, the elevator with the pitch and the rudder with the yaw, at up to 90 degrees per second like a real actuator, so the stick shows on the wings and the tail and an enemy's next turn can be seen coming. Each surface is a `ControlSurface` (a hinge object, the command it follows, its hinge axis and its largest deflection), so a new surface is set up in the inspector without new code. The surfaces and the horizontal stabilizer live under a `ControlSurfaces` child with no colliders, so they change neither the flight model nor the mass and inertia the agent was trained with; they are hidden when the plane crashes and come back on respawn.
 
 Design patterns in use:
 
