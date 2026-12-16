@@ -35,6 +35,7 @@ Assets/
       AI/        scripted pilots (target drones) and ML-Agents agents
       Game/      match rules: the player's lives, the enemies and the end of the match
       UI/        HUD (flight data, combat, minimap) and menus
+      Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/
@@ -58,11 +59,13 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 
 ![UML class diagram](Docs/UML/uml-clases.png)
 
-The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces, so both fly with exactly the same physics.
 
 The same `PlaneInput` moves each plane's control surfaces: `ControlSurfaces` turns the ailerons with the roll, the elevator with the pitch and the rudder with the yaw, at up to 90 degrees per second like a real actuator, so the stick shows on the wings and the tail and an enemy's next turn can be seen coming. Each surface is a `ControlSurface` (a hinge object, the command it follows, its hinge axis and its largest deflection), so a new surface is set up in the inspector without new code. The surfaces and the horizontal stabilizer live under a `ControlSurfaces` child with no colliders, so they change neither the flight model nor the mass and inertia the agent was trained with; they are hidden when the plane crashes and come back on respawn.
+
+Every sound in the game is synthesized in code by `SoundSynth`, out of noise, sine waves, filters and envelopes, so the project ships no audio files. Each plane has an `EngineSound` (a turbine whine that spools up and down with the throttle, the roar of the exhaust and wind that grows with the airspeed, muffled by the canopy in the cockpit view) and `CombatSounds` (every cannon round, missile launches, the rocket motor riding on each missile, flares and hits). Everything is 3D with the Doppler effect, so an enemy or a missile passing by drops in pitch. `WorldSounds`, on the `City` object, plays explosions and collapsing buildings through `SoundPlayer.PlayAt`, which delays them by their distance at the speed of sound and muffles them the farther away they are: a blast 1 km away flashes 3 seconds before it is heard. The player's plane also has `CockpitTones`: the missile seeker's growl while locking, a steady tone once locked and a stall horn. The pause and the end screen stop every sound through `AudioListener.pause`.
 
 Design patterns in use:
 
@@ -77,7 +80,7 @@ Design patterns in use:
 
 Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches.
 
-A seventh module, `XR`, may be added to play with VR headsets. It would use OpenXR and the XR Interaction Toolkit, put the headset rig in the existing cockpit and add a `VRPlaneInput` that writes into the same `PlaneInput`, with the HUD and menus drawn in world space. Thanks to the layering it would sit on top of `Flight` without changing the flight model, combat or match rules.
+Another module, `XR`, may be added to play with VR headsets. It would use OpenXR and the XR Interaction Toolkit, put the headset rig in the existing cockpit and add a `VRPlaneInput` that writes into the same `PlaneInput`, with the HUD and menus drawn in world space. Thanks to the layering it would sit on top of `Flight` without changing the flight model, combat or match rules.
 
 ## Playing a match
 
