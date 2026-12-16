@@ -23,6 +23,10 @@ namespace FlightSimulator.UI
         private readonly string selectedClass;
         private readonly List<Button> buttons = new List<Button>();
         private readonly List<Action> actions = new List<Action>();
+
+        // The callbacks registered on each button, kept so Clear can take them off again.
+        private readonly List<Action> clickHandlers = new List<Action>();
+        private readonly List<EventCallback<PointerEnterEvent>> hoverHandlers = new List<EventCallback<PointerEnterEvent>>();
         private readonly InputAction navigate;
         private readonly InputAction submit;
 
@@ -75,15 +79,30 @@ namespace FlightSimulator.UI
             // UI Toolkit's own focus would be a second selection next to ours. Clicks go through
             // Press too, so the mouse also waits for the input delay.
             button.focusable = false;
-            button.clicked += () => Press(index);
-            button.RegisterCallback<PointerEnterEvent>(_ => Select(index));
+            Action onClick = () => Press(index);
+            EventCallback<PointerEnterEvent> onHover = _ => Select(index);
+            button.clicked += onClick;
+            button.RegisterCallback(onHover);
+            clickHandlers.Add(onClick);
+            hoverHandlers.Add(onHover);
         }
 
-        /// <summary>Forgets every button, so a menu that is enabled again does not add them twice.</summary>
+        /// <summary>
+        /// Forgets every button and takes its callbacks off, so a menu that is enabled again with the
+        /// same elements can add them again without each click running its action twice.
+        /// </summary>
         public void Clear()
         {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                buttons[i].clicked -= clickHandlers[i];
+                buttons[i].UnregisterCallback(hoverHandlers[i]);
+            }
+
             buttons.Clear();
             actions.Clear();
+            clickHandlers.Clear();
+            hoverHandlers.Clear();
             selected = 0;
         }
 
