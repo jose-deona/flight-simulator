@@ -160,6 +160,9 @@ namespace FlightSimulator.UI
 
         public void Dispose()
         {
+            // Takes the callbacks off the buttons too, so a menu rebuilt on the same elements leaves
+            // nothing of this navigator behind.
+            Clear();
             navigate.Dispose();
             submit.Dispose();
         }

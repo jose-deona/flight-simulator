@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -21,8 +22,11 @@ namespace FlightSimulator.UI
         [Tooltip("Seconds after the menu shows during which presses are ignored, so the button pressed on the end screen to come back does not press Play too.")]
         [SerializeField, Min(0f)] private float inputDelay = 0.3f;
 
+        [Tooltip("Player controls (PlaneControls), read by the Controls screen to show the keys. Without it the screen shows the text written in its template.")]
+        [SerializeField] private InputActionAsset controls;
+
         private MenuNavigator menu;
-        private ControlsPanel controls;
+        private ControlsPanel controlsPanel;
 
         private void Awake()
         {
@@ -39,11 +43,11 @@ namespace FlightSimulator.UI
             Button play = root?.Q<Button>("play-button");
             Button controlsButton = root?.Q<Button>("controls-button");
             Button quit = root?.Q<Button>("quit-button");
-            controls?.Dispose();
-            controls = ControlsPanel.Find(root, OnControlsClosed);
+            controlsPanel?.Dispose();
+            controlsPanel = ControlsPanel.Find(root, controls, OnControlsClosed);
 
             // Fail fast, like the HUD: a renamed element would otherwise leave a menu that does nothing.
-            if (play == null || controlsButton == null || quit == null || controls == null)
+            if (play == null || controlsButton == null || quit == null || controlsPanel == null)
             {
                 Debug.LogError($"{name}: MainMenu needs the play-button, controls-button and quit-button elements and the ControlsPanel template in the UXML.", this);
                 enabled = false;
@@ -60,21 +64,21 @@ namespace FlightSimulator.UI
         private void OnDisable()
         {
             menu.Close();
-            controls?.Hide();
+            controlsPanel?.Hide();
         }
 
         private void OnDestroy()
         {
             menu.Dispose();
-            controls?.Dispose();
+            controlsPanel?.Dispose();
         }
 
         private void Update()
         {
             // While the controls are up they read the buttons, so one press is not read twice.
-            if (controls.IsOpen)
+            if (controlsPanel.IsOpen)
             {
-                controls.Tick();
+                controlsPanel.Tick();
             }
             else
             {
@@ -86,7 +90,7 @@ namespace FlightSimulator.UI
         public void ShowControls()
         {
             menu.Close();
-            controls.Open(inputDelay);
+            controlsPanel.Open(inputDelay);
         }
 
         /// <summary>Starts a match. Does nothing while the game scene is not in the build.</summary>

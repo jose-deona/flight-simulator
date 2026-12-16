@@ -60,6 +60,13 @@ namespace FlightSimulator.Audio
 
         private void Awake()
         {
+            if (!SoundPlayer.HasListener)
+            {
+                // Nobody to hear it (the training scene): build no sources at all.
+                enabled = false;
+                return;
+            }
+
             plane = GetComponent<PlaneController>();
             gustSeed = Random.value * 100f;
 
@@ -83,6 +90,11 @@ namespace FlightSimulator.Audio
 
         private void OnDisable()
         {
+            if (turbine == null)
+            {
+                return;
+            }
+
             turbine.Stop();
             roar.Stop();
             wind.Stop();

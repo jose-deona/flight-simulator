@@ -68,7 +68,7 @@ namespace FlightSimulator.UI
             Button restart = root?.Q<Button>("restart-button");
             Button mainMenu = root?.Q<Button>("pause-menu-button");
             controlsPanel?.Dispose();
-            controlsPanel = ControlsPanel.Find(root, OnControlsClosed);
+            controlsPanel = ControlsPanel.Find(root, controls, OnControlsClosed);
 
             // Fail fast, like the end screen: a renamed element or action would otherwise throw mid-match.
             if (match == null || pause == null || screen == null || status == null || resume == null || controlsButton == null || restart == null || mainMenu == null || controlsPanel == null)
