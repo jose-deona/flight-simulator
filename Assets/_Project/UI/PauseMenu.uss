@@ -29,11 +29,19 @@
 }
 
 .pause-title {
-    margin-bottom: 28px;
+    margin-bottom: 8px;
     -unity-text-align: middle-center;
     font-size: 72px;
     -unity-font-style: bold;
     color: rgb(120, 255, 170);
+}
+
+/* Mission status under the title, filled in from code when the match is paused. */
+.pause-status {
+    margin-bottom: 24px;
+    -unity-text-align: middle-center;
+    font-size: 20px;
+    color: rgba(120, 255, 170, 0.8);
 }
 
 .pause-button {

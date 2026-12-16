@@ -33,6 +33,9 @@ namespace FlightSimulator.Game
         [Tooltip("Scene loaded by Main menu. The button is disabled while the scene is not in the Build Settings.")]
         [SerializeField] private string mainMenuScene = "MainMenu";
 
+        [Tooltip("Pause the match when the game window loses focus (an Alt+Tab, say), so the plane is not left flying alone.")]
+        [SerializeField] private bool pauseOnFocusLoss = true;
+
         private readonly List<Enemy> enemies = new List<Enemy>();
 
         /// <summary>Time when the end screen is shown, or a negative number when it is not due.</summary>
@@ -157,6 +160,15 @@ namespace FlightSimulator.Game
             {
                 endTime = -1f;
                 StopMatch();
+            }
+        }
+
+        // A batch-mode run (a test or a build server) never has the focus, so it would start paused.
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && pauseOnFocusLoss && !Application.isBatchMode)
+            {
+                Pause();
             }
         }
 
