@@ -24,6 +24,8 @@ GameObject:
   - component: {fileID: 516192399}
   - component: {fileID: 516192400}
   - component: {fileID: 7700000031}
+  - component: {fileID: 8100000000}
+  - component: {fileID: 8100000001}
   m_Layer: 0
   m_Name: AgentPlane
   m_TagString: Untagged
@@ -1254,3 +1256,27 @@ MonoBehaviour:
     command: 2
     hingeAxis: {x: 0, y: 1, z: 0}
     maxDeflection: -25
+--- !u!114 &8100000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948f62786e1249c9b73fb0b9c7af1d3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Audio.EngineSound
+--- !u!114 &8100000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 516192362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b291d8f0f304dcdaa2c34b31427b665, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Audio.CombatSounds
