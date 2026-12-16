@@ -40,6 +40,9 @@ namespace FlightSimulator.Combat
         /// <summary>True while the gun is blocked after overheating.</summary>
         public bool IsOverheated => Time.time < overheatedUntil;
 
+        /// <summary>Raised for every round fired, for the sound or a muzzle flash.</summary>
+        public event System.Action<MachineGun> Fired;
+
         /// <summary>A respawned plane comes back with a cold gun.</summary>
         public void OnRespawn()
         {
@@ -98,6 +101,7 @@ namespace FlightSimulator.Combat
 
             Bullet bullet = pool.Get();
             bullet.Launch(transform.TransformPoint(muzzleOffset), velocity, transform, ReturnBullet);
+            Fired?.Invoke(this);
         }
 
         private void ReturnBullet(Bullet bullet)

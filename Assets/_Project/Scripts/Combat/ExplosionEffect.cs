@@ -9,6 +9,12 @@ namespace FlightSimulator.Combat
     /// </summary>
     public static class ExplosionEffect
     {
+        /// <summary>
+        /// Raised for every explosion with its position and scale, so other modules (the sound) can
+        /// react without this one knowing them. Listeners must unsubscribe when they are disabled.
+        /// </summary>
+        public static event System.Action<Vector3, float> Spawned;
+
         /// <summary>Spawns an explosion at <paramref name="position"/>; it removes itself when done.</summary>
         /// <param name="particleMaterial">Material for the fire and smoke (URP Particles Unlit works). Null plays only the flash.</param>
         /// <param name="scale">Overall size. 1 suits a crashing plane.</param>
@@ -29,6 +35,7 @@ namespace FlightSimulator.Combat
             flash.Play(flashColor, flashIntensity, flashDuration, 60f * scale);
 
             Object.Destroy(explosion, 8f);
+            Spawned?.Invoke(position, scale);
             return explosion;
         }
 
