@@ -8,7 +8,7 @@ namespace FlightSimulator.UI
 {
     /// <summary>
     /// Vertical list of buttons driven by the controller, the keyboard and the mouse, shared by the
-    /// menus (the main menu and the end screen). It is not a component: each menu creates one, adds
+    /// menus (the main menu, the pause menu and the end screen). It is not a component: each menu creates one, adds
     /// its buttons and calls <see cref="Tick"/> from its own Update.
     ///
     /// The selection is kept here instead of in UI Toolkit's focus, so the stick, the d-pad, the
@@ -58,6 +58,12 @@ namespace FlightSimulator.UI
 
         /// <summary>True between <see cref="Open"/> and <see cref="Close"/>.</summary>
         public bool IsOpen => submit.enabled;
+
+        /// <summary>
+        /// True while the select button is held down. A menu that gives the controls back to the game
+        /// waits for it to be released, because the same button may also fire or drop flares.
+        /// </summary>
+        public bool IsSubmitHeld => IsOpen && submit.IsPressed();
 
         /// <summary>Adds a button at the bottom of the list, run by <paramref name="action"/> when pressed.</summary>
         public void Add(Button button, Action action)
