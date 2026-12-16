@@ -2,14 +2,23 @@
     <Style src="PauseMenu.uss" />
     <ui:Template name="ControlsPanel" src="ControlsPanel.uxml" />
     <ui:VisualElement name="pause-screen" class="pause-screen">
-        <ui:VisualElement class="pause-box">
+        <ui:VisualElement name="pause-box" class="pause-box">
             <ui:Label text="PAUSED" class="pause-title" />
             <ui:Label name="pause-status" text="" class="pause-status" />
-            <ui:Button name="resume-button" text="RESUME" class="pause-button" />
-            <ui:Button name="pause-controls-button" text="CONTROLS" class="pause-button" />
-            <ui:Button name="restart-button" text="RESTART" class="pause-button" />
-            <ui:Button name="pause-menu-button" text="MAIN MENU" class="pause-button" />
-            <ui:Label text="STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      OPTIONS / ESC: RESUME" class="pause-hint" />
+            <ui:VisualElement name="pause-actions" class="pause-actions">
+                <ui:Button name="resume-button" text="RESUME" class="pause-button" />
+                <ui:Button name="pause-controls-button" text="CONTROLS" class="pause-button" />
+                <ui:Button name="restart-button" text="RESTART" class="pause-button" />
+                <ui:Button name="pause-menu-button" text="MAIN MENU" class="pause-button" />
+            </ui:VisualElement>
+            <!-- Shown in place of the buttons above when Restart or Main menu asks first. -->
+            <ui:VisualElement name="pause-confirm" class="pause-confirm">
+                <ui:Label name="pause-confirm-question" text="" class="pause-confirm-question" />
+                <ui:Label text="PROGRESS IN THIS MISSION WILL BE LOST" class="pause-confirm-warning" />
+                <ui:Button name="confirm-no-button" text="NO" class="pause-button" />
+                <ui:Button name="confirm-yes-button" text="YES" class="pause-button" />
+            </ui:VisualElement>
+            <ui:Label name="pause-hint" text="" class="pause-hint" />
         </ui:VisualElement>
         <ui:Instance template="ControlsPanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
     </ui:VisualElement>
