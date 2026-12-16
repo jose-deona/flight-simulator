@@ -1,5 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Shared by MainMenu.uxml and PauseMenu.uxml. Keep it in step with PlaneControls when a binding changes. -->
+    <!-- Shared by MainMenu.uxml and PauseMenu.uxml. Each row is named after its action in PlaneControls
+         (action-<Name>), and ControlsPanel fills in its keys from the bindings; the texts here are only
+         the fallback for a menu with no actions asset. -->
     <Style src="ControlsPanel.uss" />
     <ui:VisualElement name="controls-panel" class="controls-panel">
         <ui:VisualElement class="controls-box">
@@ -9,55 +11,55 @@
                 <ui:Label text="CONTROLLER" class="controls-key" />
                 <ui:Label text="KEYBOARD" class="controls-key" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Pitch" class="controls-row">
                 <ui:Label text="PITCH" class="controls-action" />
-                <ui:Label text="LEFT STICK UP / DOWN" class="controls-key" />
-                <ui:Label text="W / S" class="controls-key" />
+                <ui:Label text="LEFT STICK UP / DOWN" class="controls-key controls-key--gamepad" />
+                <ui:Label text="W / S" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Roll" class="controls-row">
                 <ui:Label text="ROLL" class="controls-action" />
-                <ui:Label text="LEFT STICK LEFT / RIGHT" class="controls-key" />
-                <ui:Label text="A / D" class="controls-key" />
+                <ui:Label text="LEFT STICK LEFT / RIGHT" class="controls-key controls-key--gamepad" />
+                <ui:Label text="A / D" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Yaw" class="controls-row">
                 <ui:Label text="YAW" class="controls-action" />
-                <ui:Label text="L1 / R1" class="controls-key" />
-                <ui:Label text="Q / E" class="controls-key" />
+                <ui:Label text="L1 / R1" class="controls-key controls-key--gamepad" />
+                <ui:Label text="Q / E" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
-                <ui:Label text="THROTTLE" class="controls-action" />
-                <ui:Label text="R2 UP / L2 DOWN" class="controls-key" />
-                <ui:Label text="SHIFT / CTRL" class="controls-key" />
+            <ui:VisualElement name="action-Throttle" class="controls-row">
+                <ui:Label text="THROTTLE DOWN / UP" class="controls-action" />
+                <ui:Label text="L2 / R2" class="controls-key controls-key--gamepad" />
+                <ui:Label text="CTRL / SHIFT" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-FireGun" class="controls-row">
                 <ui:Label text="MACHINE GUN" class="controls-action" />
-                <ui:Label text="SQUARE" class="controls-key" />
-                <ui:Label text="SPACE" class="controls-key" />
+                <ui:Label text="SQUARE" class="controls-key controls-key--gamepad" />
+                <ui:Label text="SPACE" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-FireMissile" class="controls-row">
                 <ui:Label text="MISSILE" class="controls-action" />
-                <ui:Label text="CIRCLE" class="controls-key" />
-                <ui:Label text="F" class="controls-key" />
+                <ui:Label text="CIRCLE" class="controls-key controls-key--gamepad" />
+                <ui:Label text="F" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Flares" class="controls-row">
                 <ui:Label text="FLARES" class="controls-action" />
-                <ui:Label text="CROSS" class="controls-key" />
-                <ui:Label text="X" class="controls-key" />
+                <ui:Label text="CROSS" class="controls-key controls-key--gamepad" />
+                <ui:Label text="X" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-SwitchView" class="controls-row">
                 <ui:Label text="CAMERA VIEW" class="controls-action" />
-                <ui:Label text="TRIANGLE" class="controls-key" />
-                <ui:Label text="V" class="controls-key" />
+                <ui:Label text="TRIANGLE" class="controls-key controls-key--gamepad" />
+                <ui:Label text="V" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Look" class="controls-row">
                 <ui:Label text="LOOK AROUND" class="controls-action" />
-                <ui:Label text="RIGHT STICK" class="controls-key" />
-                <ui:Label text="ARROWS" class="controls-key" />
+                <ui:Label text="RIGHT STICK" class="controls-key controls-key--gamepad" />
+                <ui:Label text="ARROWS" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement class="controls-row">
+            <ui:VisualElement name="action-Pause" class="controls-row">
                 <ui:Label text="PAUSE" class="controls-action" />
-                <ui:Label text="OPTIONS" class="controls-key" />
-                <ui:Label text="ESC" class="controls-key" />
+                <ui:Label text="OPTIONS" class="controls-key controls-key--gamepad" />
+                <ui:Label text="ESC" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
             <ui:Button name="controls-back-button" text="BACK" class="controls-button" />
             <ui:Label text="CROSS / ENTER, CIRCLE / ESC: BACK" class="controls-hint" />

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -8,6 +10,8 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Controls screen shared by the main menu and the pause menu. Its layout lives in one template
     /// (ControlsPanel.uxml), placed in both menus with an Instance, so the two cannot drift apart.
+    /// The keys in each row are read from the bindings of PlaneControls, so the table follows any
+    /// change of the controls; the template only names the rows and keeps a fallback text.
     ///
     /// Like <see cref="MenuNavigator"/>, it is not a component: the menu that owns it creates it with
     /// <see cref="Find"/>, opens it from a button and calls <see cref="Tick"/> instead of its own
@@ -19,6 +23,19 @@ namespace FlightSimulator.UI
         private const string BackButtonName = "controls-back-button";
         private const string VisibleClass = "controls-panel--visible";
         private const string SelectedClass = "controls-button--selected";
+        private const string RowPrefix = "action-";
+        private const string GamepadKeyClass = "controls-key--gamepad";
+        private const string KeyboardKeyClass = "controls-key--keyboard";
+        private const string GamepadGroup = "Gamepad";
+        private const string KeyboardGroup = "Keyboard";
+
+        /// <summary>Shorter names for keys whose display name is long, as they are printed on the keyboard.</summary>
+        private static readonly Dictionary<string, string> ShortKeyNames = new Dictionary<string, string>
+        {
+            { "LEFT CONTROL", "CTRL" },
+            { "LEFT SHIFT", "SHIFT" },
+            { "ESCAPE", "ESC" },
+        };
 
         private readonly VisualElement panel;
         private readonly MenuNavigator menu;
@@ -45,13 +62,109 @@ namespace FlightSimulator.UI
 
         /// <summary>
         /// Finds the controls template under <paramref name="root"/>, or returns null when the menu's
-        /// UXML has none. <paramref name="closed"/> runs when the player goes back.
+        /// UXML has none, and fills in its keys from <paramref name="actions"/> (PlaneControls). Without
+        /// an actions asset the rows keep the text written in the template. <paramref name="closed"/>
+        /// runs when the player goes back.
         /// </summary>
-        public static ControlsPanel Find(VisualElement root, Action closed)
+        public static ControlsPanel Find(VisualElement root, InputActionAsset actions, Action closed)
         {
             VisualElement panel = root?.Q<VisualElement>(PanelName);
             Button back = panel?.Q<Button>(BackButtonName);
-            return panel != null && back != null ? new ControlsPanel(panel, back, closed) : null;
+            if (panel == null || back == null)
+            {
+                return null;
+            }
+
+            if (actions != null)
+            {
+                FillKeys(panel, actions);
+            }
+
+            return new ControlsPanel(panel, back, closed);
+        }
+
+        /// <summary>Writes the controller and keyboard keys of every row named after an action.</summary>
+        private static void FillKeys(VisualElement panel, InputActionAsset actions)
+        {
+            foreach (VisualElement row in panel.Query<VisualElement>(className: "controls-row").ToList())
+            {
+                if (row.name == null || !row.name.StartsWith(RowPrefix, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                InputAction action = actions.FindAction(row.name.Substring(RowPrefix.Length));
+                if (action == null)
+                {
+                    Debug.LogWarning($"ControlsPanel: no action \"{row.name.Substring(RowPrefix.Length)}\" in {actions.name}; the row keeps its text.");
+                    continue;
+                }
+
+                SetKeys(row.Q<Label>(className: GamepadKeyClass), action, GamepadGroup);
+                SetKeys(row.Q<Label>(className: KeyboardKeyClass), action, KeyboardGroup);
+            }
+        }
+
+        private static void SetKeys(Label label, InputAction action, string group)
+        {
+            string keys = Keys(action, group);
+            if (label != null && keys.Length > 0)
+            {
+                label.text = keys;
+            }
+        }
+
+        /// <summary>
+        /// The keys bound to <paramref name="action"/> in one control scheme, in the order of the
+        /// bindings (for an axis, the negative side first), such as "L1 / R1" or "W / S".
+        /// </summary>
+        public static string Keys(InputAction action, string group)
+        {
+            var parts = new List<string>();
+            foreach (InputBinding binding in action.bindings)
+            {
+                if (!binding.isComposite && binding.groups != null && binding.groups.Split(';').Contains(group))
+                {
+                    parts.Add(KeyName(binding.effectivePath, group == GamepadGroup));
+                }
+            }
+
+            // Four arrow keys read better as one word.
+            if (parts.Count > 1 && parts.All(part => part.EndsWith(" ARROW", StringComparison.Ordinal)))
+            {
+                return "ARROWS";
+            }
+
+            return string.Join(" / ", parts);
+        }
+
+        /// <summary>
+        /// Readable name of one control, in capitals. Controller buttons are named as on a PlayStation
+        /// pad (Square, L1, Options), which is the controller the game is made for, and a stick axis
+        /// says which way to push it.
+        /// </summary>
+        private static string KeyName(string path, bool gamepad)
+        {
+            if (gamepad)
+            {
+                path = path.Replace("<Gamepad>", "<DualShockGamepad>");
+            }
+
+            string axis = "";
+            // Only a stick has axes: on the keyboard "/x" is just the X key.
+            if (gamepad && path.EndsWith("/x", StringComparison.OrdinalIgnoreCase))
+            {
+                axis = " LEFT / RIGHT";
+                path = path.Substring(0, path.Length - 2);
+            }
+            else if (gamepad && path.EndsWith("/y", StringComparison.OrdinalIgnoreCase))
+            {
+                axis = " UP / DOWN";
+                path = path.Substring(0, path.Length - 2);
+            }
+
+            string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
+            return (ShortKeyNames.TryGetValue(name, out string shortName) ? shortName : name) + axis;
         }
 
         /// <summary>Shows the screen. Presses are ignored for <paramref name="inputDelay"/> seconds.</summary>
