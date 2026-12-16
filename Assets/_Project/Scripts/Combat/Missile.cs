@@ -73,7 +73,11 @@ namespace FlightSimulator.Combat
             inFlight.Clear();
         }
 
-        /// <summary>A thin cylinder along the flight direction and a fading smoke trail.</summary>
+        /// <summary>
+        /// A thin cylinder along the flight direction and a smoke trail that starts as the rocket's
+        /// bright exhaust, turns white and spreads as it fades, so a missile's path hangs in the air
+        /// for a few seconds and the player can read where it came from.
+        /// </summary>
         private void BuildLook()
         {
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -88,16 +92,22 @@ namespace FlightSimulator.Combat
             var trailObject = new GameObject("Trail");
             trailObject.transform.SetParent(transform, false);
             trail = trailObject.AddComponent<TrailRenderer>();
-            trail.time = 1.2f;
-            trail.startWidth = 0.9f;
-            trail.endWidth = 0f;
+            trail.time = 3f;
+            trail.startWidth = 0.5f;
+            trail.endWidth = 4f;
             trail.minVertexDistance = 2f;
             trail.sharedMaterial = stats.ParticleMaterial;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             var fade = new Gradient();
             fade.SetKeys(
-                new[] { new GradientColorKey(new Color(1f, 0.9f, 0.7f), 0f), new GradientColorKey(new Color(0.6f, 0.6f, 0.6f), 0.3f) },
-                new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+                new[]
+                {
+                    new GradientColorKey(new Color(1f, 0.85f, 0.55f), 0f),
+                    new GradientColorKey(new Color(0.95f, 0.95f, 0.95f), 0.06f),
+                    new GradientColorKey(new Color(0.7f, 0.7f, 0.72f), 1f),
+                },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.7f, 0.1f), new GradientAlphaKey(0f, 1f) });
             trail.colorGradient = fade;
         }
 
