@@ -24,6 +24,12 @@ namespace FlightSimulator.Flight
         public bool Grounded;
 
         /// <summary>
+        /// Where the plane touches the runway furthest back, from its centre of mass, in the plane's axes, in metres.
+        /// Lifting the nose for take-off turns the plane about this point, as a real plane turns about its main wheels.
+        /// </summary>
+        public Vector3 GroundPivot;
+
+        /// <summary>
         /// True when the plane was already flying the step before: the held angles and the rotation rates below
         /// carry on from it. False on the first step in the air, which takes them from the plane as it is.
         /// </summary>
@@ -50,6 +56,13 @@ namespace FlightSimulator.Flight
 
         /// <summary>Angular velocity the plane should have after this step, in the plane's axes, in rad/s.</summary>
         public Vector3 LocalAngularVelocity;
+
+        /// <summary>
+        /// Velocity to add to the centre of mass this step, in the plane's axes, in m/s, so that the rotation on the
+        /// runway turns the plane about <see cref="AirframeState.GroundPivot"/> instead of digging the tail into it.
+        /// Zero in the air.
+        /// </summary>
+        public Vector3 PivotVelocity;
 
         /// <summary>Engine power after this step, from 0 to 1.</summary>
         public float EnginePower;
@@ -246,14 +259,53 @@ namespace FlightSimulator.Flight
 
             response.LocalForce = force;
             response.AngleOfAttack = alpha;
-            response.LocalAngularVelocity = state.Grounded
-                ? GroundRotation(airframe, state, input, speed, deltaTime)
-                : FlyByWire(airframe, mass, state, input, force, pressureArea, alpha, sideslip, deltaTime, ref response);
+            if (state.Grounded)
+            {
+                response.LocalAngularVelocity = GroundRotation(airframe, state, input, speed, deltaTime);
+                response.PivotVelocity = PivotVelocity(response.LocalAngularVelocity, state.GroundPivot, velocity, state.LocalGravity);
+            }
+            else
+            {
+                response.LocalAngularVelocity = FlyByWire(airframe, mass, state, input, force, pressureArea, alpha, sideslip, deltaTime, ref response);
+            }
 
             return response;
         }
 
-        /// <summary>On the runway the stick moves the plane directly, gently: the nose lifts for take-off and the rudder steers.</summary>
+        /// <summary>
+        /// The upward velocity to add to the centre of mass so that <paramref name="pivot"/> (from the centre of mass, in
+        /// the plane's axes) does not sink while the plane turns at <paramref name="angularVelocity"/> and moves at
+        /// <paramref name="velocity"/>. Turning about the centre of mass, lifting the nose would push the tail down into the
+        /// runway, and the physics engine would cancel the rotation at every step; turning about the pivot raises the
+        /// centre of mass a little instead, as a real plane does on its main wheels.
+        ///
+        /// It only makes up what is missing, so it does not build up from step to step, and never more than the sinking
+        /// the rotation itself causes: a plane coming down onto the runway still lands.
+        /// </summary>
+        public static Vector3 PivotVelocity(Vector3 angularVelocity, Vector3 pivot, Vector3 velocity, Vector3 gravity)
+        {
+            float gravityMagnitude = gravity.magnitude;
+            if (gravityMagnitude <= 0f)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 up = -gravity / gravityMagnitude;
+            float rotationSinking = -Vector3.Dot(Vector3.Cross(angularVelocity, pivot), up);
+            if (rotationSinking <= 0f)
+            {
+                return Vector3.zero;
+            }
+
+            float pivotSinking = rotationSinking - Vector3.Dot(velocity, up);
+            return Mathf.Clamp(pivotSinking, 0f, rotationSinking) * up;
+        }
+
+        /// <summary>
+        /// On the runway the stick moves the plane directly, gently: the nose lifts for take-off and the rudder steers.
+        /// The pitch rate is set straight away, not smoothed: the runway pushes back on the tail at every step, and a rate
+        /// that had to build up from what was left after that push would barely lift the nose.
+        /// </summary>
         private static Vector3 GroundRotation(Airframe airframe, in AirframeState state, PlaneInput input, float speed, float deltaTime)
         {
             float authority = Mathf.Clamp01(speed / airframe.ControlSpeed);
@@ -263,7 +315,9 @@ namespace FlightSimulator.Flight
                 input.Yaw * airframe.GroundYawRate * authority,
                 -input.Roll * airframe.MaxRollRate * rollAuthority) * Mathf.Deg2Rad;
 
-            return Respond(airframe, state.LocalAngularVelocity, wanted, deltaTime);
+            Vector3 rotation = Respond(airframe, state.LocalAngularVelocity, wanted, deltaTime);
+            rotation.x = wanted.x;
+            return rotation;
         }
 
         /// <summary>

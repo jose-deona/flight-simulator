@@ -12,6 +12,9 @@ namespace FlightSimulator.Flight
         private readonly Rigidbody body;
         private readonly PlaneStats stats;
 
+        // The rearmost of the lowest points of the plane's colliders, in the plane's axes: what touches the runway when the nose lifts.
+        private readonly Vector3 tailContact;
+
         private float enginePower;
         private bool engineRunning;
 
@@ -27,6 +30,7 @@ namespace FlightSimulator.Flight
             this.plane = plane;
             this.body = body;
             this.stats = stats;
+            tailContact = FindTailContact(plane.transform);
         }
 
         public float StallSpeed => Aerodynamics.StallSpeed(stats.Airframe, stats.Mass, Physics.gravity.magnitude);
@@ -56,6 +60,7 @@ namespace FlightSimulator.Flight
                 Altitude = frame.position.y,
                 EnginePower = enginePower,
                 Grounded = plane.IsGrounded,
+                GroundPivot = tailContact - body.centerOfMass,
                 Flying = flying,
                 HeldClimb = heldClimb,
                 HeldBank = heldBank,
@@ -76,12 +81,50 @@ namespace FlightSimulator.Flight
 
             body.AddForce(frame.TransformDirection(response.LocalForce), ForceMode.Force);
             body.angularVelocity = frame.TransformDirection(response.LocalAngularVelocity);
+            if (response.PivotVelocity != Vector3.zero)
+            {
+                body.linearVelocity += frame.TransformDirection(response.PivotVelocity);
+            }
         }
 
         public void Reset()
         {
             engineRunning = false;
             flying = false;
+        }
+
+        /// <summary>
+        /// The point the plane would sit on with its nose up: among the corners of its box colliders, the lowest ones,
+        /// and of those the one furthest back, on the centre line. The planes are built from boxes; with none, the origin.
+        /// </summary>
+        private static Vector3 FindTailContact(Transform frame)
+        {
+            const float sameHeight = 0.05f;
+            bool found = false;
+            Vector3 contact = Vector3.zero;
+            foreach (BoxCollider box in frame.GetComponentsInChildren<BoxCollider>())
+            {
+                if (box.isTrigger)
+                {
+                    continue;
+                }
+
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    Vector3 sign = new Vector3((corner & 1) == 0 ? -0.5f : 0.5f, (corner & 2) == 0 ? -0.5f : 0.5f, (corner & 4) == 0 ? -0.5f : 0.5f);
+                    Vector3 point = frame.InverseTransformPoint(box.transform.TransformPoint(box.center + Vector3.Scale(box.size, sign)));
+                    bool lower = point.y < contact.y - sameHeight;
+                    bool asLowFurtherBack = point.y < contact.y + sameHeight && point.z < contact.z;
+                    if (!found || lower || asLowFurtherBack)
+                    {
+                        contact = point;
+                        found = true;
+                    }
+                }
+            }
+
+            contact.x = 0f;
+            return contact;
         }
     }
 }
