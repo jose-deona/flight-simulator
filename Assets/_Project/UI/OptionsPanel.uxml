@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Shared by MainMenu.uxml and PauseMenu.uxml. Each row is a button holding the name of a
+         setting and its value, which OptionsPanel writes from GameSettings. -->
+    <Style src="OptionsPanel.uss" />
+    <ui:VisualElement name="options-panel" class="options-panel">
+        <ui:VisualElement class="options-box">
+            <ui:Label text="OPTIONS" class="options-title" />
+            <ui:Button name="option-volume" class="options-row">
+                <ui:Label text="VOLUME" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-volume-value" text="100 %" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
+            <ui:Button name="option-vibration" class="options-row">
+                <ui:Label text="CONTROLLER VIBRATION" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-vibration-value" text="ON" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
+            <ui:Button name="option-invert-pitch" class="options-row">
+                <ui:Label text="INVERT PITCH" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-invert-pitch-value" text="OFF" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
+            <ui:Button name="option-pause-on-focus-loss" class="options-row">
+                <ui:Label text="PAUSE WHEN THE WINDOW LOSES FOCUS" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-pause-on-focus-loss-value" text="ON" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
+            <ui:Button name="options-back-button" text="BACK" class="options-button" />
+            <ui:Label text="STICK / ARROWS: MOVE AND CHANGE      CROSS / ENTER: CHANGE      CIRCLE / ESC: BACK" class="options-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

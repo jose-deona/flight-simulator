@@ -1,6 +1,7 @@
 using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using FlightSimulator.Game;
+using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 #if UNITY_EDITOR || UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_WSA
@@ -220,9 +221,11 @@ namespace FlightSimulator.Haptics
             bool down = !plane.enabled || (crash != null && crash.HasCrashed);
             float now = Time.time;
 
+            // Vibration off in the Options: no rumble and no trigger effects, but the lightbar and LEDs stay.
+            bool vibration = GameSettings.Vibration;
             float low = 0f;
             float high = 0f;
-            if (!frozen)
+            if (!frozen && vibration)
             {
                 UpdateFlight(now, down);
                 UpdateHeartbeat(now, down);
@@ -234,7 +237,7 @@ namespace FlightSimulator.Haptics
             Color color = lightBar ? LightbarColor(now, frozen, down) : idleColor;
             TriggerEffect right = TriggerEffect.Off;
             TriggerEffect left = TriggerEffect.Off;
-            if (adaptiveTriggers && !frozen && !down)
+            if (adaptiveTriggers && vibration && !frozen && !down)
             {
                 Triggers(out right, out left);
             }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FlightSimulator.Flight;
+using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -33,7 +34,7 @@ namespace FlightSimulator.Game
         [Tooltip("Scene loaded by Main menu. The button is disabled while the scene is not in the Build Settings.")]
         [SerializeField] private string mainMenuScene = "MainMenu";
 
-        [Tooltip("Pause the match when the game window loses focus (an Alt+Tab, say), so the plane is not left flying alone.")]
+        [Tooltip("Pause the match when the game window loses focus (an Alt+Tab, say), so the plane is not left flying alone. The player can also turn it off in the Options; both have to be on.")]
         [SerializeField] private bool pauseOnFocusLoss = true;
 
         private readonly List<Enemy> enemies = new List<Enemy>();
@@ -166,7 +167,7 @@ namespace FlightSimulator.Game
         // A batch-mode run (a test or a build server) never has the focus, so it would start paused.
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && pauseOnFocusLoss && !Application.isBatchMode)
+            if (!hasFocus && pauseOnFocusLoss && GameSettings.PauseOnFocusLoss && !Application.isBatchMode)
             {
                 Pause();
             }
