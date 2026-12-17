@@ -254,7 +254,7 @@ namespace FlightSimulator.Haptics
             }
 
             float speed = plane.ForwardSpeed;
-            float stallSpeed = plane.Stats.StallSpeed;
+            float stallSpeed = plane.StallSpeed;
             float low = engineHum * plane.Input.Throttle;
             float high = 0f;
 

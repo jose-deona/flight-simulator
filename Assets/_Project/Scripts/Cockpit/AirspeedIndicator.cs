@@ -21,7 +21,7 @@ namespace FlightSimulator.Cockpit
 
         protected override float ReadValue(PlaneController plane)
         {
-            stallSpeed = plane.Stats != null ? plane.Stats.StallSpeed * MetresPerSecondToKmPerHour : 0f;
+            stallSpeed = plane.StallSpeed * MetresPerSecondToKmPerHour;
             return Mathf.Max(0f, plane.ForwardSpeed * MetresPerSecondToKmPerHour);
         }
 
