@@ -412,7 +412,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.AirStart
   startSpeed: 100
-  startThrottle: 0.6
+  startThrottle: 0.3
 --- !u!114 &1300000202
 MonoBehaviour:
   m_ObjectHideFlags: 0

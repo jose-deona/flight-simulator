@@ -433,7 +433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 478fd1d751f6cdb42b2d20edfe1b4436, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Flight.PlaneController
-  stats: {fileID: 11400000, guid: 5957a2c48ab3ed446a8da34b641e3565, type: 2}
+  stats: {fileID: 11400000, guid: fc5c9e276111492e98188a9374ee118d, type: 2}
   input:
     pitch: 0
     roll: 0

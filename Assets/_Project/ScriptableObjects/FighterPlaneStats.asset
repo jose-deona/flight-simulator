@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26673ada6510c614f84161aa3635e558, type: 3}
+  m_Name: FighterPlaneStats
+  m_EditorClassIdentifier:
+  mass: 9000
+  maxThrust: 100000
+  model: 1
+  airframe:
+    wingArea: 50
+    liftSlope: 4
+    stallAngle: 25
+    zeroLiftDrag: 0.03
+    inducedDrag: 0.17
+    dragRiseMach: 0.85
+    waveDrag: 0.04
+    sideForceSlope: 0.5
+    spoolTime: 1
+    maxLoadFactor: 9
+    minLoadFactor: -3
+    alphaLimit: 22
+    alphaResponse: 6
+    maxPitchRate: 60
+    maxRollRate: 240
+    fullRollSpeed: 120
+    controlSpeed: 40
+    rudderSideslip: 8
+    sideslipResponse: 4
+    responseTime: 0.08
+    groundPitchRate: 12
+    groundYawRate: 20
+  liftCoefficient: 14
+  dragCoefficient: 2
+  stallSpeed: 45
+  pitchRate: 60
+  rollRate: 180
+  yawRate: 20
+  yawStability: 4
+  velocityAlignment: 2
