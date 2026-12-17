@@ -105,7 +105,9 @@ namespace FlightSimulator.Flight
             body.mass = stats.Mass;
             body.useGravity = true;
             body.interpolation = RigidbodyInterpolation.Interpolate;
-            flight = new ArcadeFlightModel(this, body, stats);
+            flight = stats.Model == FlightModelKind.Aerodynamic
+                ? new AerodynamicFlightModel(this, body, stats)
+                : new ArcadeFlightModel(this, body, stats);
         }
 
         private void FixedUpdate()

@@ -1,0 +1,87 @@
+using UnityEngine;
+
+namespace FlightSimulator.Flight
+{
+    /// <summary>
+    /// Flight from lift, drag and thrust, through a fly-by-wire flight computer. The maths is in
+    /// <see cref="Aerodynamics"/>; this class only reads the Rigidbody and applies what it returns.
+    /// </summary>
+    public class AerodynamicFlightModel : IFlightModel
+    {
+        private readonly PlaneController plane;
+        private readonly Rigidbody body;
+        private readonly PlaneStats stats;
+
+        private float enginePower;
+        private bool engineRunning;
+
+        // What the flight computer carries from one step to the next.
+        private bool flying;
+        private float heldClimb;
+        private float heldBank;
+        private float rollRate;
+        private Vector3 crossRotation;
+
+        public AerodynamicFlightModel(PlaneController plane, Rigidbody body, PlaneStats stats)
+        {
+            this.plane = plane;
+            this.body = body;
+            this.stats = stats;
+        }
+
+        public float StallSpeed => Aerodynamics.StallSpeed(stats.Airframe, stats.Mass, Physics.gravity.magnitude);
+
+        /// <summary>
+        /// True in the air when the plane is too slow for the wings to hold it up, or when the airflow has
+        /// broken away from them (past the stall angle, which the flight computer only lets happen at low speed).
+        /// </summary>
+        public bool IsStalled => !plane.IsGrounded
+            && (plane.ForwardSpeed < StallSpeed || Mathf.Abs(plane.AngleOfAttack) > stats.Airframe.StallAngle);
+
+        public void Fly(float deltaTime)
+        {
+            // The engine starts at the throttle it is first given (a plane launched in the air is already at power).
+            if (!engineRunning)
+            {
+                enginePower = plane.Input.Throttle;
+                engineRunning = true;
+            }
+
+            Transform frame = plane.transform;
+            AirframeState state = new AirframeState
+            {
+                LocalVelocity = frame.InverseTransformDirection(body.linearVelocity),
+                LocalAngularVelocity = frame.InverseTransformDirection(body.angularVelocity),
+                LocalGravity = frame.InverseTransformDirection(Physics.gravity),
+                Altitude = frame.position.y,
+                EnginePower = enginePower,
+                Grounded = plane.IsGrounded,
+                Flying = flying,
+                HeldClimb = heldClimb,
+                HeldBank = heldBank,
+                RollRate = rollRate,
+                CrossRotation = crossRotation
+            };
+
+            AirframeResponse response = Aerodynamics.Step(stats.Airframe, body.mass, stats.MaxThrust, state, plane.Input, deltaTime);
+
+            enginePower = response.EnginePower;
+            heldClimb = response.HeldClimb;
+            heldBank = response.HeldBank;
+            rollRate = response.RollRate;
+            crossRotation = response.CrossRotation;
+
+            // On the runway the flight computer is off; the first step in the air starts it from the plane as it is.
+            flying = !state.Grounded;
+
+            body.AddForce(frame.TransformDirection(response.LocalForce), ForceMode.Force);
+            body.angularVelocity = frame.TransformDirection(response.LocalAngularVelocity);
+        }
+
+        public void Reset()
+        {
+            engineRunning = false;
+            flying = false;
+        }
+    }
+}

@@ -2,8 +2,8 @@ namespace FlightSimulator.Flight
 {
     /// <summary>
     /// How a plane flies: turns the pilot's commands into forces and rotations on the Rigidbody.
-    /// <see cref="PlaneController"/> delegates to one (Strategy pattern), so a new way of flying is a new class
-    /// and the plane, its pilots and everything that reads it stay as they are.
+    /// <see cref="PlaneController"/> picks one from its <see cref="PlaneStats"/> (Strategy pattern), so the same
+    /// plane and the same pilots can fly the simple arcade model or the aerodynamic one.
     /// </summary>
     public interface IFlightModel
     {
