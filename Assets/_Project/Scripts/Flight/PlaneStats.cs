@@ -17,7 +17,15 @@ namespace FlightSimulator.Flight
         [Tooltip("Engine force in newtons at full throttle.")]
         [SerializeField, Min(0f)] private float maxThrust = 120000f;
 
-        [Header("Aerodynamics")]
+        [Header("Flight model")]
+        [Tooltip("Arcade: fixed turn rates, the plane goes where it points. Aerodynamic: lift and drag from the speed and " +
+                 "the angle of attack, flown through a fly-by-wire computer, with the numbers under Airframe.")]
+        [SerializeField] private FlightModelKind model = FlightModelKind.Arcade;
+
+        [Tooltip("Wing, drag, engine and flight computer of the aerodynamic model. Not used by the arcade model.")]
+        [SerializeField] private Airframe airframe = new Airframe();
+
+        [Header("Arcade aerodynamics")]
         [Tooltip("Lift force in newtons per (m/s)^2 of forward speed, flying with the nose along the direction of travel.")]
         [SerializeField, Min(0f)] private float liftCoefficient = 14f;
 
@@ -27,7 +35,7 @@ namespace FlightSimulator.Flight
         [Tooltip("Below this forward speed (m/s) the wings stop producing enough lift: the plane stalls.")]
         [SerializeField, Min(0f)] private float stallSpeed = 45f;
 
-        [Header("Handling")]
+        [Header("Arcade handling")]
         [Tooltip("Pitch rotation speed in degrees per second at full stick.")]
         [SerializeField, Min(0f)] private float pitchRate = 60f;
 
@@ -46,6 +54,8 @@ namespace FlightSimulator.Flight
         [SerializeField, Min(0f)] private float velocityAlignment = 2f;
 
         public float Mass => mass;
+        public FlightModelKind Model => model;
+        public Airframe Airframe => airframe;
         public float MaxThrust => maxThrust;
         public float LiftCoefficient => liftCoefficient;
         public float DragCoefficient => dragCoefficient;
