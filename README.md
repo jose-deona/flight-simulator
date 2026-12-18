@@ -68,8 +68,8 @@ The code is split into modules layered on top of Unity's component model. `UI` r
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces through a flight model, an `IFlightModel` picked by the plane's `PlaneStats`. There are two:
 
-- `ArcadeFlightModel` turns the plane at fixed rates and turns its velocity towards the nose, so a turn never costs speed. The drones and the trained agents fly it (`DefaultPlaneStats`), since the agents learned on it; they move to the aerodynamic model when the AI is trained again.
-- `AerodynamicFlightModel` flies the player's fighter (`FighterPlaneStats`) with real aerodynamics. With the dynamic pressure q = ½ρV², the wing gives a lift q·S·CL(α) that grows with the angle of attack α up to the stall at 25° and then falls away, and a drag q·S·(CD0 + k·CL² + wave drag): the induced drag k·CL² makes a hard turn bleed speed, and the wave drag walls the plane in below the speed of sound. The air thins with height and the engine takes a second to spool. Nothing turns the velocity by hand: the plane goes where the forces push it. On top sits a fly-by-wire flight computer, as in a modern fighter. The stick asks for g, not for a rotation: the computer works out the angle of attack that gives it and moves the nose there, never past 9 g or 22° of angle of attack, rolling about the direction of travel so a roll never swaps angle of attack for sideslip. With the stick centred it holds the flight path and the bank (2 g in a 60° bank, -1 g upside down), and when the wing cannot hold the path, at the top of a zoom say, it drops the nose and levels off. The maths is in `Aerodynamics`, a static class with no Unity objects, and the numbers in the `Airframe` of the stats.
+- `ArcadeFlightModel` turns the plane at fixed rates and turns its velocity towards the nose, so a turn never costs speed. The drones fly it (`DefaultPlaneStats`).
+- `AerodynamicFlightModel` flies the fighter (`FighterPlaneStats`), the player's and the trained agents', with real aerodynamics. With the dynamic pressure q = ½ρV², the wing gives a lift q·S·CL(α) that grows with the angle of attack α up to the stall at 25° and then falls away, and a drag q·S·(CD0 + k·CL² + wave drag): the induced drag k·CL² makes a hard turn bleed speed, and the wave drag walls the plane in below the speed of sound. The air thins with height and the engine takes a second to spool. Nothing turns the velocity by hand: the plane goes where the forces push it. On top sits a fly-by-wire flight computer, as in a modern fighter. The stick asks for g, not for a rotation: the computer works out the angle of attack that gives it and moves the nose there, never past 9 g or 22° of angle of attack, rolling about the direction of travel so a roll never swaps angle of attack for sideslip. With the stick centred it holds the flight path and the bank (2 g in a 60° bank, -1 g upside down), and when the wing cannot hold the path, at the top of a zoom say, it drops the nose and levels off. The maths is in `Aerodynamics`, a static class with no Unity objects, and the numbers in the `Airframe` of the stats.
 
 The fighter stalls at 43 m/s (156 km/h), tops out at 304 m/s (Mach 0.89) near the ground and turns fastest, 39 degrees per second at 9 g, at its corner speed of 130 m/s. Slower, the wing runs out of lift; faster, the flight computer stops at 9 g. Its energy-manoeuvrability diagram, worked out from the model's equations and checked by flying the model itself:
 
@@ -163,11 +163,29 @@ The lesson is read from the trainer's environment parameters at the start of eve
 
 | Parameter | Values | Default without a trainer |
 |---|---|---|
-| `opponent_type` | 0 nobody, 1 target drones, 2 armed enemy drones | 1 |
+| `opponent_type` | 0 nobody, 1 target drones, 2 armed enemy drones, 3 a rival agent (a duel, for self-play) | 1 |
 | `opponent_count` | how many opponents | 1 |
 | `arena_size` | scale of the bounds and the circuit (1 = 3 km square, up to 1.5) | 1 |
 
 `TrainingArena` raises `EpisodeStarted` and `EpisodeEnding` (with why it ended), which the rewards hook into.
+
+### Self-play duels
+
+Drones only fly a circuit, so an agent that beats them has not met anyone who fights back as well as it does. In a duel (`opponent_type` 3) the opponent is a second `AgentPlane` with the same brain on the other team: each is the other's target, and the episode ends for both as soon as either is shot down, crashes or leaves the arena. The one still flying has won.
+
+`Training/PlaneAgentSelfPlay.yaml` runs only duels. ML-Agents trains one team while the other flies a frozen copy of the brain, picked from the last ten snapshots (half the time the latest one), and swaps the roles every 200,000 steps. Beating older copies of itself keeps the agent from learning a trick that only works against one opponent. Every finished duel updates an **ELO rating**, as in chess: a duel cut short by the 2-minute limit does not count.
+
+Duels need a brain that already flies and shoots, so they start from a curriculum run:
+
+```bash
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=aero-1
+```
+
+```bash
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgentSelfPlay.yaml --run-id=duel-1 --initialize-from=aero-1
+```
+
+Press **Play** in `TrainingScene` after each one. TensorBoard shows the rating under *Self-play/ELO*; the run can be stopped once it stops rising.
 
 ### Follow the training
 
