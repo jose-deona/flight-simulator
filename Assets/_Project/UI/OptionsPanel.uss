@@ -1,0 +1,94 @@
+/* Options screen, shared by the main menu and the pause menu: one row per setting with its value
+   on the right, over the menu that opened it, in the same green as the HUD and the Controls screen. */
+
+.options-panel {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Added from code while the screen is open. */
+.options-panel--visible {
+    display: flex;
+}
+
+.options-box {
+    align-items: stretch;
+    min-width: 760px;
+    padding: 32px 48px;
+    background-color: rgba(8, 16, 24, 0.95);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.35);
+    border-radius: 8px;
+}
+
+.options-title {
+    margin-bottom: 20px;
+    -unity-text-align: middle-center;
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+.options-row,
+.options-button {
+    height: 52px;
+    margin: 5px 0;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.7);
+    background-color: rgba(120, 255, 170, 0.08);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.25);
+    border-radius: 6px;
+}
+
+.options-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 18px;
+}
+
+.options-button {
+    margin-top: 20px;
+}
+
+.options-name {
+    flex-grow: 1;
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.8);
+}
+
+.options-value {
+    min-width: 90px;
+    -unity-text-align: middle-right;
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+/* The row or button the controller or the keyboard would change. */
+.options-item--selected {
+    color: rgb(8, 16, 24);
+    background-color: rgb(120, 255, 170);
+    border-color: rgb(120, 255, 170);
+}
+
+.options-item--selected .options-name,
+.options-item--selected .options-value {
+    color: rgb(8, 16, 24);
+}
+
+.options-hint {
+    margin-top: 18px;
+    -unity-text-align: middle-center;
+    font-size: 14px;
+    color: rgba(120, 255, 170, 0.5);
+}

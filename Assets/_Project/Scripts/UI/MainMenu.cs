@@ -7,7 +7,7 @@ namespace FlightSimulator.UI
 {
     /// <summary>
     /// Start menu, the first scene of the build. Play loads the match, Controls shows the
-    /// <see cref="ControlsPanel"/> and Quit closes the game (or stops Play mode in the editor). The buttons are read by a <see cref="MenuNavigator"/>, so the
+    /// <see cref="ControlsPanel"/>, Options the <see cref="OptionsPanel"/> and Quit closes the game (or stops Play mode in the editor). The buttons are read by a <see cref="MenuNavigator"/>, so the
     /// menu works with the controller alone, the keyboard or the mouse.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -15,6 +15,7 @@ namespace FlightSimulator.UI
     {
         private const string SelectedClass = "menu-button--selected";
         private const int ControlsIndex = 1;
+        private const int OptionsIndex = 2;
 
         [Tooltip("Scene loaded by Play. It has to be in the Build Settings.")]
         [SerializeField] private string gameScene = "CityScene";
@@ -27,6 +28,7 @@ namespace FlightSimulator.UI
 
         private MenuNavigator menu;
         private ControlsPanel controlsPanel;
+        private OptionsPanel optionsPanel;
 
         private void Awake()
         {
@@ -42,14 +44,17 @@ namespace FlightSimulator.UI
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             Button play = root?.Q<Button>("play-button");
             Button controlsButton = root?.Q<Button>("controls-button");
+            Button optionsButton = root?.Q<Button>("options-button");
             Button quit = root?.Q<Button>("quit-button");
             controlsPanel?.Dispose();
             controlsPanel = ControlsPanel.Find(root, controls, OnControlsClosed);
+            optionsPanel?.Dispose();
+            optionsPanel = OptionsPanel.Find(root, OnOptionsClosed);
 
             // Fail fast, like the HUD: a renamed element would otherwise leave a menu that does nothing.
-            if (play == null || controlsButton == null || quit == null || controlsPanel == null)
+            if (play == null || controlsButton == null || optionsButton == null || quit == null || controlsPanel == null || optionsPanel == null)
             {
-                Debug.LogError($"{name}: MainMenu needs the play-button, controls-button and quit-button elements and the ControlsPanel template in the UXML.", this);
+                Debug.LogError($"{name}: MainMenu needs the play-button, controls-button, options-button and quit-button elements and the ControlsPanel and OptionsPanel templates in the UXML.", this);
                 enabled = false;
                 return;
             }
@@ -57,6 +62,7 @@ namespace FlightSimulator.UI
             menu.Clear();
             menu.Add(play, Play);
             menu.Add(controlsButton, ShowControls);
+            menu.Add(optionsButton, ShowOptions);
             menu.Add(quit, Quit);
             menu.Open(inputDelay);
         }
@@ -65,20 +71,26 @@ namespace FlightSimulator.UI
         {
             menu.Close();
             controlsPanel?.Hide();
+            optionsPanel?.Hide();
         }
 
         private void OnDestroy()
         {
             menu.Dispose();
             controlsPanel?.Dispose();
+            optionsPanel?.Dispose();
         }
 
         private void Update()
         {
-            // While the controls are up they read the buttons, so one press is not read twice.
+            // While the controls or the options are up they read the buttons, so one press is not read twice.
             if (controlsPanel.IsOpen)
             {
                 controlsPanel.Tick();
+            }
+            else if (optionsPanel.IsOpen)
+            {
+                optionsPanel.Tick();
             }
             else
             {
@@ -91,6 +103,13 @@ namespace FlightSimulator.UI
         {
             menu.Close();
             controlsPanel.Open(inputDelay);
+        }
+
+        /// <summary>Shows the options screen over the menu.</summary>
+        public void ShowOptions()
+        {
+            menu.Close();
+            optionsPanel.Open(inputDelay);
         }
 
         /// <summary>Starts a match. Does nothing while the game scene is not in the build.</summary>
@@ -108,6 +127,11 @@ namespace FlightSimulator.UI
         private void OnControlsClosed()
         {
             menu.Open(inputDelay, ControlsIndex);
+        }
+
+        private void OnOptionsClosed()
+        {
+            menu.Open(inputDelay, OptionsIndex);
         }
 
         /// <summary>Closes the game, or stops Play mode when running in the editor.</summary>

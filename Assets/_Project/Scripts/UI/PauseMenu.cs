@@ -10,9 +10,9 @@ namespace FlightSimulator.UI
     /// Pause menu. The Pause action (Options / Start on the controller, Esc on the keyboard) asks the
     /// <see cref="MatchManager"/> to pause, and this screen shows Resume, Restart and Main menu while
     /// the match is paused, under a short mission status (time, enemies, lives, score and city seed).
-    /// Controls shows the <see cref="ControlsPanel"/> on top. Restart and Main menu throw the match
+    /// Controls shows the <see cref="ControlsPanel"/> on top, and Options the <see cref="OptionsPanel"/>. Restart and Main menu throw the match
     /// away, so they ask first in the same box, with NO selected. Pressing Pause again resumes, or goes
-    /// back from the controls or the question. Freezing the game and leaving the match are up to the
+    /// back from the controls, the options or the question. Freezing the game and leaving the match are up to the
     /// MatchManager; this class only reads the button and shows the screen.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -24,8 +24,9 @@ namespace FlightSimulator.UI
         private const string PauseActionName = "Pause";
         private const string ConfirmingClass = "pause-box--confirming";
         private const int ControlsIndex = 1;
-        private const int RestartIndex = 2;
-        private const int MainMenuIndex = 3;
+        private const int OptionsIndex = 2;
+        private const int RestartIndex = 3;
+        private const int MainMenuIndex = 4;
         private const string MenuHint = "STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      OPTIONS / ESC: RESUME";
         private const string ConfirmHint = "STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      CIRCLE / ESC: BACK";
 
@@ -48,6 +49,7 @@ namespace FlightSimulator.UI
         private InputAction pause;
         private MenuNavigator menu;
         private ControlsPanel controlsPanel;
+        private OptionsPanel optionsPanel;
 
         /// <summary>NO and YES of the question Restart and Main menu ask.</summary>
         private MenuNavigator confirmMenu;
@@ -94,16 +96,19 @@ namespace FlightSimulator.UI
             Button yes = root?.Q<Button>("confirm-yes-button");
             Button resume = root?.Q<Button>("resume-button");
             Button controlsButton = root?.Q<Button>("pause-controls-button");
+            Button optionsButton = root?.Q<Button>("pause-options-button");
             Button restart = root?.Q<Button>("restart-button");
             Button mainMenu = root?.Q<Button>("pause-menu-button");
             controlsPanel?.Dispose();
             controlsPanel = ControlsPanel.Find(root, controls, OnControlsClosed);
+            optionsPanel?.Dispose();
+            optionsPanel = OptionsPanel.Find(root, OnOptionsClosed);
 
             // Fail fast, like the end screen: a renamed element or action would otherwise throw mid-match.
-            if (match == null || pause == null || screen == null || status == null || resume == null || controlsButton == null || restart == null || mainMenu == null || controlsPanel == null
+            if (match == null || pause == null || screen == null || status == null || resume == null || controlsButton == null || optionsButton == null || restart == null || mainMenu == null || controlsPanel == null || optionsPanel == null
                 || box == null || question == null || hint == null || no == null || yes == null)
             {
-                Debug.LogError($"{name}: PauseMenu needs a MatchManager, the Game/Pause action, the pause-screen elements (with the confirm box) and the ControlsPanel template in the UXML.", this);
+                Debug.LogError($"{name}: PauseMenu needs a MatchManager, the Game/Pause action, the pause-screen elements (with the confirm box) and the ControlsPanel and OptionsPanel templates in the UXML.", this);
                 enabled = false;
                 return;
             }
@@ -111,6 +116,7 @@ namespace FlightSimulator.UI
             menu.Clear();
             menu.Add(resume, RequestResume);
             menu.Add(controlsButton, ShowControls);
+            menu.Add(optionsButton, ShowOptions);
             menu.Add(restart, () => Ask("RESTART THE MISSION?", match.Retry, RestartIndex));
             menu.Add(mainMenu, () => Ask("LEAVE TO THE MAIN MENU?", match.GoToMainMenu, MainMenuIndex));
 
@@ -133,6 +139,7 @@ namespace FlightSimulator.UI
             confirmMenu.Close();
             cancel.Disable();
             controlsPanel?.Hide();
+            optionsPanel?.Hide();
             pause?.Disable();
             if (match != null)
             {
@@ -147,6 +154,7 @@ namespace FlightSimulator.UI
             confirmMenu.Dispose();
             cancel.Dispose();
             controlsPanel?.Dispose();
+            optionsPanel?.Dispose();
         }
 
         private void Update()
@@ -157,6 +165,10 @@ namespace FlightSimulator.UI
                 if (controlsPanel.IsOpen)
                 {
                     controlsPanel.Close();
+                }
+                else if (optionsPanel.IsOpen)
+                {
+                    optionsPanel.Close();
                 }
                 else if (IsConfirming)
                 {
@@ -174,10 +186,16 @@ namespace FlightSimulator.UI
                 return;
             }
 
-            // While the controls are up they read the buttons, so one press is not read twice.
+            // While the controls or the options are up they read the buttons, so one press is not read twice.
             if (controlsPanel.IsOpen)
             {
                 controlsPanel.Tick();
+                return;
+            }
+
+            if (optionsPanel.IsOpen)
+            {
+                optionsPanel.Tick();
                 return;
             }
 
@@ -249,6 +267,17 @@ namespace FlightSimulator.UI
             menu.Open(inputDelay, ControlsIndex);
         }
 
+        private void ShowOptions()
+        {
+            menu.Close();
+            optionsPanel.Open(inputDelay);
+        }
+
+        private void OnOptionsClosed()
+        {
+            menu.Open(inputDelay, OptionsIndex);
+        }
+
         private void OnPaused(MatchManager pausedMatch)
         {
             status.text = StatusText(pausedMatch);
@@ -293,6 +322,7 @@ namespace FlightSimulator.UI
             menu.Close();
             HideConfirm();
             controlsPanel.Hide();
+            optionsPanel.Hide();
         }
     }
 }

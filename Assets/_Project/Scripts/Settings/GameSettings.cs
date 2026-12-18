@@ -1,0 +1,88 @@
+using System;
+using UnityEngine;
+
+namespace FlightSimulator.Settings
+{
+    /// <summary>
+    /// The player's settings, changed from the Options screen and kept between sessions in
+    /// PlayerPrefs. A static class with no other game code under it, so any module can read it:
+    /// the player's input reads <see cref="InvertPitch"/>, the controller feedback
+    /// <see cref="Vibration"/>, the match <see cref="PauseOnFocusLoss"/>, and the volume is set here
+    /// on the AudioListener. Every change applies at once and raises <see cref="Changed"/>.
+    /// </summary>
+    public static class GameSettings
+    {
+        private const string VolumeKey = "settings.volume";
+        private const string VibrationKey = "settings.vibration";
+        private const string InvertPitchKey = "settings.invertPitch";
+        private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
+
+        /// <summary>Raised after any setting changes.</summary>
+        public static event Action Changed;
+
+        /// <summary>Master volume, from 0 to 1, set on the AudioListener.</summary>
+        public static float Volume
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            set
+            {
+                PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value));
+                AudioListener.volume = Volume;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Controller rumble and adaptive triggers. The lightbar keeps working when it is off.</summary>
+        public static bool Vibration
+        {
+            get => GetBool(VibrationKey, true);
+            set => SetBool(VibrationKey, value);
+        }
+
+        /// <summary>Off: push the stick (or W) forward to lower the nose, like a real plane. On: forward raises it.</summary>
+        public static bool InvertPitch
+        {
+            get => GetBool(InvertPitchKey, false);
+            set => SetBool(InvertPitchKey, value);
+        }
+
+        /// <summary>Pause the match when the game window loses focus (an Alt+Tab, say).</summary>
+        public static bool PauseOnFocusLoss
+        {
+            get => GetBool(PauseOnFocusLossKey, true);
+            set => SetBool(PauseOnFocusLossKey, value);
+        }
+
+        /// <summary>Writes the settings to disk. PlayerPrefs also saves on quit; this makes it safe against a crash.</summary>
+        public static void Save()
+        {
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss).</summary>
+        public static void ResetToDefaults()
+        {
+            PlayerPrefs.DeleteKey(VolumeKey);
+            PlayerPrefs.DeleteKey(VibrationKey);
+            PlayerPrefs.DeleteKey(InvertPitchKey);
+            PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
+            AudioListener.volume = Volume;
+            Changed?.Invoke();
+        }
+
+        /// <summary>The saved volume is set before the first scene, so the game never starts at the wrong one.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplyOnStart()
+        {
+            AudioListener.volume = Volume;
+        }
+
+        private static bool GetBool(string key, bool fallback) => PlayerPrefs.GetInt(key, fallback ? 1 : 0) != 0;
+
+        private static void SetBool(string key, bool value)
+        {
+            PlayerPrefs.SetInt(key, value ? 1 : 0);
+            Changed?.Invoke();
+        }
+    }
+}

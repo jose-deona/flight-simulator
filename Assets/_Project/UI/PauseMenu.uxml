@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="PauseMenu.uss" />
     <ui:Template name="ControlsPanel" src="ControlsPanel.uxml" />
+    <ui:Template name="OptionsPanel" src="OptionsPanel.uxml" />
     <ui:VisualElement name="pause-screen" class="pause-screen">
         <ui:VisualElement name="pause-box" class="pause-box">
             <ui:Label text="PAUSED" class="pause-title" />
@@ -8,6 +9,7 @@
             <ui:VisualElement name="pause-actions" class="pause-actions">
                 <ui:Button name="resume-button" text="RESUME" class="pause-button" />
                 <ui:Button name="pause-controls-button" text="CONTROLS" class="pause-button" />
+                <ui:Button name="pause-options-button" text="OPTIONS" class="pause-button" />
                 <ui:Button name="restart-button" text="RESTART" class="pause-button" />
                 <ui:Button name="pause-menu-button" text="MAIN MENU" class="pause-button" />
             </ui:VisualElement>
@@ -21,5 +23,6 @@
             <ui:Label name="pause-hint" text="" class="pause-hint" />
         </ui:VisualElement>
         <ui:Instance template="ControlsPanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
+        <ui:Instance template="OptionsPanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
     </ui:VisualElement>
 </ui:UXML>

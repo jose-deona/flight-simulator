@@ -24,6 +24,9 @@ namespace FlightSimulator.UI
         private readonly List<Button> buttons = new List<Button>();
         private readonly List<Action> actions = new List<Action>();
 
+        // What left and right do on each button, or null when they do nothing there.
+        private readonly List<Action<int>> adjusts = new List<Action<int>>();
+
         // The callbacks registered on each button, kept so Clear can take them off again.
         private readonly List<Action> clickHandlers = new List<Action>();
         private readonly List<EventCallback<PointerEnterEvent>> hoverHandlers = new List<EventCallback<PointerEnterEvent>>();
@@ -32,6 +35,7 @@ namespace FlightSimulator.UI
 
         private int selected;
         private int lastStep;
+        private int lastSideStep;
         private float acceptInputAt;
 
         /// <param name="selectedClass">USS class added to the selected button.</param>
@@ -69,12 +73,17 @@ namespace FlightSimulator.UI
         /// </summary>
         public bool IsSubmitHeld => IsOpen && submit.IsPressed();
 
-        /// <summary>Adds a button at the bottom of the list, run by <paramref name="action"/> when pressed.</summary>
-        public void Add(Button button, Action action)
+        /// <summary>
+        /// Adds a button at the bottom of the list, run by <paramref name="action"/> when pressed. When
+        /// <paramref name="adjust"/> is given, left and right on that button call it with -1 or +1, for a
+        /// setting that changes in place (a volume, an on / off switch).
+        /// </summary>
+        public void Add(Button button, Action action, Action<int> adjust = null)
         {
             int index = buttons.Count;
             buttons.Add(button);
             actions.Add(action);
+            adjusts.Add(adjust);
 
             // UI Toolkit's own focus would be a second selection next to ours. Clicks go through
             // Press too, so the mouse also waits for the input delay.
@@ -101,6 +110,7 @@ namespace FlightSimulator.UI
 
             buttons.Clear();
             actions.Clear();
+            adjusts.Clear();
             clickHandlers.Clear();
             hoverHandlers.Clear();
             selected = 0;
@@ -122,6 +132,7 @@ namespace FlightSimulator.UI
 
             Highlight();
             lastStep = 0;
+            lastSideStep = 0;
             acceptInputAt = Time.unscaledTime + inputDelay;
             navigate.Enable();
             submit.Enable();
@@ -143,14 +154,22 @@ namespace FlightSimulator.UI
             }
 
             // One step per push: the stick has to come back to the middle before it moves again.
-            float vertical = navigate.ReadValue<Vector2>().y;
-            int step = vertical > StickThreshold ? -1 : vertical < -StickThreshold ? 1 : 0;
+            Vector2 stick = navigate.ReadValue<Vector2>();
+            int step = stick.y > StickThreshold ? -1 : stick.y < -StickThreshold ? 1 : 0;
             if (step != 0 && step != lastStep)
             {
                 MoveSelection(step);
             }
 
             lastStep = step;
+
+            int sideStep = stick.x > StickThreshold ? 1 : stick.x < -StickThreshold ? -1 : 0;
+            if (sideStep != 0 && sideStep != lastSideStep)
+            {
+                adjusts[selected]?.Invoke(sideStep);
+            }
+
+            lastSideStep = sideStep;
 
             if (submit.WasPressedThisFrame())
             {
