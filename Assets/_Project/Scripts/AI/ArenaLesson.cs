@@ -14,6 +14,12 @@ namespace FlightSimulator.AI
 
         /// <summary>Armed drones that lock on, fire missiles and use the gun.</summary>
         EnemyDrone = 2,
+
+        /// <summary>
+        /// Another agent with the same brain, on the other team (self-play): the only opponent that
+        /// flies the same plane and learns as fast. Needs the self-play trainer, Training/PlaneAgentSelfPlay.yaml.
+        /// </summary>
+        Rival = 3,
     }
 
     /// <summary>
@@ -36,7 +42,10 @@ namespace FlightSimulator.AI
         public ArenaLesson(OpponentType opponents, int opponentCount, float sizeScale)
         {
             Opponents = opponents;
-            OpponentCount = opponents == OpponentType.None ? 0 : Mathf.Max(0, opponentCount);
+            // A duel is one against one, whatever the trainer asks for.
+            OpponentCount = opponents == OpponentType.None ? 0
+                : opponents == OpponentType.Rival ? 1
+                : Mathf.Max(0, opponentCount);
             SizeScale = Mathf.Max(0.1f, sizeScale);
         }
 
@@ -55,7 +64,7 @@ namespace FlightSimulator.AI
             float count = parameters.GetWithDefault(OpponentCountParameter, defaults.OpponentCount);
             float size = parameters.GetWithDefault(ArenaSizeParameter, defaults.SizeScale);
 
-            var opponents = (OpponentType)Mathf.Clamp(Mathf.RoundToInt(type), (int)OpponentType.None, (int)OpponentType.EnemyDrone);
+            var opponents = (OpponentType)Mathf.Clamp(Mathf.RoundToInt(type), (int)OpponentType.None, (int)OpponentType.Rival);
             return new ArenaLesson(opponents, Mathf.RoundToInt(count), size);
         }
 

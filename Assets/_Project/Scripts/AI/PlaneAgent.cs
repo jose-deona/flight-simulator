@@ -25,12 +25,14 @@ namespace FlightSimulator.AI
         public const string BehaviorName = "PlaneAgent";
 
         /// <summary>Number of values added in <see cref="CollectObservations"/>.</summary>
-        public const int ObservationSize = 26;
+        public const int ObservationSize = 32;
 
         // Scales that bring the observations to roughly -1..1, as ML-Agents recommends.
         private const float SpeedScale = 200f;
         private const float AltitudeScale = 500f;
         private const float DistanceScale = 2000f;
+        private const float AngleOfAttackScale = 30f;
+        private const float LoadFactorScale = 9f;
 
         /// <summary>Throttle lever change per second with the trigger fully pressed, like PlayerPlaneInput.</summary>
         private const float HeuristicThrottleRate = 0.5f;
@@ -50,6 +52,10 @@ namespace FlightSimulator.AI
         private MachineGun gun;
         private MissileLauncher missiles;
         private FlareDispenser flares;
+
+        // For the load factor, measured from the change in velocity between two observations.
+        private Vector3 lastVelocity;
+        private float lastObservationTime = -1f;
 
         /// <summary>What the agent flies towards and fights, or null.</summary>
         public Transform Target
@@ -79,15 +85,22 @@ namespace FlightSimulator.AI
             flares = GetComponent<FlareDispenser>();
         }
 
+        public override void OnEpisodeBegin()
+        {
+            // A new episode can start with the plane somewhere else at another speed, so the load
+            // factor starts again from 1 instead of reading that jump as a turn.
+            lastObservationTime = -1f;
+        }
+
         /// <summary>
-        /// 26 values, all roughly between -1 and 1:
-        /// own flight state (10), the target (8), threats (4) and weapons (4).
+        /// 32 values, all roughly between -1 and 1:
+        /// own flight state (12), the target (12), threats (4) and weapons (4).
         /// Directions are in the plane's own axes, so the same situation looks the same
         /// whichever way the plane is heading.
         /// </summary>
         public override void CollectObservations(VectorSensor sensor)
         {
-            // Own flight state (10).
+            // Own flight state (12).
             Vector3 localVelocity = transform.InverseTransformDirection(body.linearVelocity);
             sensor.AddObservation(Mathf.Clamp(plane.ForwardSpeed / SpeedScale, -1f, 2f));
             sensor.AddObservation(Mathf.Clamp(body.linearVelocity.y / SpeedScale, -1f, 1f));
@@ -97,8 +110,12 @@ namespace FlightSimulator.AI
             sensor.AddObservation(transform.InverseTransformDirection(body.angularVelocity) / Mathf.PI);
             sensor.AddObservation(plane.IsStalled);
             sensor.AddObservation(Mathf.Clamp(localVelocity.y / SpeedScale, -1f, 1f));
+            // With real aerodynamics how hard the plane can turn depends on these two: the wing
+            // stops lifting past the stall angle, and the airframe stops at 9 g.
+            sensor.AddObservation(Mathf.Clamp(plane.AngleOfAttack / AngleOfAttackScale, -2f, 2f));
+            sensor.AddObservation(Mathf.Clamp(MeasureLoadFactor() / LoadFactorScale, -1f, 1.5f));
 
-            // The target (8): whether there is one, where it is and how it moves, in our own axes.
+            // The target (12): whether there is one, where it is and how it moves, in our own axes.
             AddTargetObservations(sensor);
 
             // Threats (4), from the same ThreatWarning the HUD reads.
@@ -125,6 +142,8 @@ namespace FlightSimulator.AI
                 sensor.AddObservation(Vector3.zero);
                 sensor.AddObservation(1f);
                 sensor.AddObservation(Vector3.zero);
+                sensor.AddObservation(Vector3.zero);
+                sensor.AddObservation(0f);
                 return;
             }
 
@@ -136,6 +155,27 @@ namespace FlightSimulator.AI
             sensor.AddObservation(transform.InverseTransformDirection(toTarget.normalized));
             sensor.AddObservation(Mathf.Clamp01(toTarget.magnitude / DistanceScale));
             sensor.AddObservation(Vector3.ClampMagnitude(transform.InverseTransformDirection(targetVelocity - body.linearVelocity) / SpeedScale, 1f));
+
+            // Which way the target points, in our axes, and how straight at us: 1 when we are
+            // dead ahead of it. Behind its tail is where to be; in front of its nose is where not to.
+            sensor.AddObservation(transform.InverseTransformDirection(target.forward));
+            sensor.AddObservation(Vector3.Dot(target.forward, -toTarget.normalized));
+        }
+
+        /// <summary>
+        /// The load factor in g since the last observation, from the change in velocity: 1 in
+        /// level flight, 9 in the hardest turn. 1 on the first observation, with nothing to compare.
+        /// </summary>
+        private float MeasureLoadFactor()
+        {
+            float now = Time.fixedTime;
+            Vector3 velocity = body.linearVelocity;
+            float loadFactor = lastObservationTime < 0f
+                ? 1f
+                : Aerodynamics.LoadFactor(velocity - lastVelocity, now - lastObservationTime, transform.up, Physics.gravity);
+            lastVelocity = velocity;
+            lastObservationTime = now;
+            return loadFactor;
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace FlightSimulator.AI
     /// The same rewards apply in every lesson; what changes from lesson to lesson is who the
     /// agent flies against (see <see cref="ArenaLesson"/> and the curriculum in
     /// Training/PlaneAgent.yaml). All values are in the Inspector for tuning.
+    ///
+    /// In a duel both agents are followed the same way, each rewarded for hitting the other, so
+    /// the game is fair whichever team the self-play trainer is training.
     /// </summary>
     [RequireComponent(typeof(TrainingArena))]
     public class AgentRewards : MonoBehaviour
@@ -61,9 +65,10 @@ namespace FlightSimulator.AI
         [SerializeField] private float crashPenalty = -1f;
 
         private TrainingArena arena;
-        private PlaneAgent agent;
-        private PlaneController plane;
-        private GameObject agentObject;
+
+        // The agents of the current episode (two in a duel) and every plane whose hits are watched.
+        private readonly List<Pilot> pilots = new List<Pilot>();
+        private readonly HashSet<Health> watched = new HashSet<Health>();
 
         private void Awake()
         {
@@ -82,12 +87,10 @@ namespace FlightSimulator.AI
             arena.EpisodeEnding -= OnEpisodeEnding;
         }
 
-        /// <summary>Hooks into the fresh agent and opponents of a new episode.</summary>
-        private void OnEpisodeStarted(TrainingArena startedArena, PlaneAgent startedAgent)
+        /// <summary>Hooks into a fresh agent of a new episode and the planes it fights.</summary>
+        private void OnEpisodeStarted(TrainingArena startedArena, PlaneAgent agent)
         {
-            agent = startedAgent;
-            agentObject = agent.gameObject;
-            plane = agent.GetComponent<PlaneController>();
+            pilots.Add(new Pilot(agent));
 
             // The planes are destroyed at the end of every episode, and their events with them,
             // so there is nothing to unsubscribe from.
@@ -115,32 +118,61 @@ namespace FlightSimulator.AI
                 ownHealth.Damaged += (_, taken) => agent.AddReward(damageTakenPenalty * taken / 100f);
             }
 
+            // In a duel the agent itself is the other agent's opponent, so its hits are watched too.
+            Watch(ownHealth);
             foreach (Health opponent in arena.Opponents)
             {
-                opponent.Damaged += OnOpponentDamaged;
-                opponent.Died += OnOpponentDied;
+                Watch(opponent);
             }
         }
 
-        /// <summary>Rewards hits by the agent; damage from crashes or other planes does not count.</summary>
-        private void OnOpponentDamaged(Health opponent, float taken)
+        /// <summary>Follows the hits on a plane, once however many agents fight it.</summary>
+        private void Watch(Health planeHealth)
         {
-            if (agent != null && opponent.LastDamageSource == agentObject)
+            if (planeHealth != null && watched.Add(planeHealth))
             {
-                agent.AddReward(damageDealtReward * taken / 100f);
+                planeHealth.Damaged += OnPlaneDamaged;
+                planeHealth.Died += OnPlaneDied;
             }
         }
 
-        private void OnOpponentDied(Health opponent)
+        /// <summary>Rewards the agent that made the hit; damage from crashes, drones or itself does not count.</summary>
+        private void OnPlaneDamaged(Health victim, float taken)
         {
-            if (agent != null && opponent.LastDamageSource == agentObject)
+            Pilot shooter = ShooterOf(victim);
+            shooter?.Agent.AddReward(damageDealtReward * taken / 100f);
+        }
+
+        private void OnPlaneDied(Health victim)
+        {
+            Pilot shooter = ShooterOf(victim);
+            shooter?.Agent.AddReward(killReward);
+        }
+
+        /// <summary>The agent that last hit <paramref name="victim"/>, or null if it was not an agent of this episode.</summary>
+        private Pilot ShooterOf(Health victim)
+        {
+            GameObject source = victim.LastDamageSource;
+            if (source == null || source == victim.gameObject)
             {
-                agent.AddReward(killReward);
+                return null;
             }
+
+            foreach (Pilot pilot in pilots)
+            {
+                if (pilot.Agent != null && pilot.Agent.gameObject == source)
+                {
+                    return pilot;
+                }
+            }
+
+            return null;
         }
 
         private void OnEpisodeEnding(TrainingArena endingArena, PlaneAgent endingAgent, EpisodeEnd reason)
         {
+            // In a duel these also decide the ELO rating: self-play takes the sign of the last
+            // reward as the result, so the loser's must be negative and the winner's positive.
             switch (reason)
             {
                 case EpisodeEnd.Crashed:
@@ -152,40 +184,47 @@ namespace FlightSimulator.AI
                     break;
             }
 
-            agent = null;
-            plane = null;
+            pilots.RemoveAll(pilot => pilot.Agent == endingAgent);
+            if (pilots.Count == 0)
+            {
+                watched.Clear();
+            }
         }
 
         // In step with the physics, where the flight model and the agent's decisions run.
         private void FixedUpdate()
         {
-            if (agent == null || plane == null || !plane.enabled)
-            {
-                return;
-            }
-
             float deltaTime = Time.fixedDeltaTime;
-            float reward = aliveReward;
-
-            if (plane.Altitude < lowAltitude)
+            foreach (Pilot pilot in pilots)
             {
-                reward += lowAltitudePenalty;
-            }
+                PlaneController plane = pilot.Plane;
+                if (pilot.Agent == null || plane == null || !plane.enabled)
+                {
+                    continue;
+                }
 
-            if (plane.IsStalled)
-            {
-                reward += stallPenalty;
-            }
+                float reward = aliveReward;
 
-            reward += aimReward * AimQuality();
-            agent.AddReward(reward * deltaTime);
+                if (plane.Altitude < lowAltitude)
+                {
+                    reward += lowAltitudePenalty;
+                }
+
+                if (plane.IsStalled)
+                {
+                    reward += stallPenalty;
+                }
+
+                reward += aimReward * AimQuality(pilot.Agent);
+                pilot.Agent.AddReward(reward * deltaTime);
+            }
         }
 
         /// <summary>
         /// From 0 to 1: how well the nose points at the target (1 dead ahead, 0 at 90 degrees or
         /// more) times how close it is (1 within the close distance, 0 at twice that).
         /// </summary>
-        private float AimQuality()
+        private float AimQuality(PlaneAgent agent)
         {
             Transform target = agent.Target;
             if (target == null)
@@ -197,6 +236,20 @@ namespace FlightSimulator.AI
             float alignment = Mathf.Max(0f, Vector3.Dot(agent.transform.forward, toTarget.normalized));
             float closeness = 1f - Mathf.Clamp01((toTarget.magnitude - closeDistance) / closeDistance);
             return alignment * closeness;
+        }
+
+        /// <summary>An agent of the current episode and the plane it flies.</summary>
+        private sealed class Pilot
+        {
+            public Pilot(PlaneAgent agent)
+            {
+                Agent = agent;
+                Plane = agent.GetComponent<PlaneController>();
+            }
+
+            public PlaneAgent Agent { get; }
+
+            public PlaneController Plane { get; }
         }
     }
 }

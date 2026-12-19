@@ -1,0 +1,52 @@
+# Self-play for the plane agent (PPO): two agents with the same brain fight each other in duels.
+# It starts from a brain that already flies and shoots, trained with the curriculum in
+# PlaneAgent.yaml, and only the duel lesson is used. The rewards are the same (AgentRewards).
+#
+# Run from the repository root, with the .venv active:
+#   mlagents-learn Training/PlaneAgentSelfPlay.yaml --run-id=<name> --initialize-from=<curriculum run>
+# then press Play in the training scene. Results go to results/<name>; the ELO rating is in
+# TensorBoard under Self-play/ELO.
+#
+# How self-play works here: one team learns while the other flies a frozen copy of the brain,
+# taken from the last few snapshots. Every swap_steps the opponent changes to another snapshot,
+# and every team_change steps the teams swap roles. Beating older copies of itself keeps the
+# agent from learning tricks that only work against one opponent. A duel that ends because
+# time ran out does not count for the ELO.
+
+behaviors:
+  PlaneAgent:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 2048
+      buffer_size: 20480
+      learning_rate: 3.0e-4
+      beta: 5.0e-3
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      learning_rate_schedule: constant
+    network_settings:
+      normalize: true
+      hidden_units: 256
+      num_layers: 2
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+    self_play:
+      save_steps: 50000
+      team_change: 200000
+      swap_steps: 25000
+      window: 10
+      play_against_latest_model_ratio: 0.5
+      initial_elo: 1200.0
+    keep_checkpoints: 20
+    checkpoint_interval: 250000
+    max_steps: 1.0e7
+    time_horizon: 128
+    summary_freq: 10000
+
+# Every arena runs duels (OpponentType.Rival in ArenaLesson).
+environment_parameters:
+  opponent_type: 3
+  opponent_count: 1

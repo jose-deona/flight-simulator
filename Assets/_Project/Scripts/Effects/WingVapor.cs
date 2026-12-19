@@ -80,7 +80,7 @@ namespace FlightSimulator.Effects
             }
 
             // Clamped, so a velocity set by code (a respawn, a new training episode) is no more than a hard pull.
-            float measured = Mathf.Clamp(LoadFactor(velocity - lastVelocity, Time.fixedDeltaTime, transform.up, Physics.gravity), -15f, 15f);
+            float measured = Mathf.Clamp(Aerodynamics.LoadFactor(velocity - lastVelocity, Time.fixedDeltaTime, transform.up, Physics.gravity), -15f, 15f);
             lastVelocity = velocity;
 
             // Smoothed over about a tenth of a second, so a bump on the runway does not flash a trail.
@@ -98,23 +98,6 @@ namespace FlightSimulator.Effects
                 trail.emitting = strength > 0f;
                 trail.widthMultiplier = Mathf.Lerp(0.3f, 1f, strength);
             }
-        }
-
-        /// <summary>
-        /// The load factor in g along the plane's up axis: what the pilot feels pressing them into
-        /// the seat. 1 g in level flight, 0 in free fall. Public and static to be checked without Unity.
-        /// </summary>
-        public static float LoadFactor(Vector3 velocityChange, float deltaTime, Vector3 up, Vector3 gravity)
-        {
-            if (deltaTime <= 0f)
-            {
-                return 1f;
-            }
-
-            Vector3 acceleration = velocityChange / deltaTime;
-
-            // The wings carry everything but gravity: acceleration minus gravity, along the plane's up.
-            return Vector3.Dot(acceleration - gravity, up) / gravity.magnitude;
         }
 
         private TrailRenderer Trail(string trailName, Vector3 localPosition)
