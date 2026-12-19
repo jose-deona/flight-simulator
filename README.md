@@ -151,7 +151,7 @@ PyTorch is installed first, from the CPU index, so pip does not pick a newer ver
 2. When it prints that it is waiting for the editor, open `Assets/_Project/Scenes/TrainingScene` and press **Play**.
 3. Stop with `Ctrl + C` in the terminal; the trained model is saved as `results/<run-id>/PlaneAgent.onnx`. Add `--resume` to continue a run or `--force` to overwrite it.
 
-The project has **Run In Background** on (Player settings), so training keeps its speed while another window has the focus. If the editor stops answering for longer than the trainer waits, the trainer saves the model and stops; start it again with `--resume`. Use `--timeout-wait 600` to give the editor more time when pressing Play.
+The project has **Run In Background** on (Player settings), so training keeps its speed while another window has the focus. If the editor stops answering for longer than the trainer waits, the trainer saves the model and stops; start it again with `--resume`. Use `--timeout-wait 600` to give the editor more time when pressing Play. The editor still draws every frame while it trains: with the screen locked, `duel-1` ran about three times faster.
 
 ### The training scene
 
@@ -197,16 +197,16 @@ Then open http://localhost:6006 to see the reward and loss curves of every run. 
 
 ### The trained enemy
 
-`Assets/_Project/ML/PlaneAgent.onnx` is the model from run `prueba-1`: 5 million steps of the curriculum in `Training/PlaneAgent.yaml`, with four arenas training at once in the editor. The `AgentPlane` prefab uses it whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as armed opponents in the training arena.
+![Learning curves of the enemy pilots: the curriculum against drones and the ELO rating of the self-play duels](Docs/ai-training.png)
 
-| Lesson | Steps | Mean reward | What the agent learned |
-|---|---|---|---|
-| Flying (nobody) | 0 - 0.72 M | -1.2 to 1.2 | Stay in the air for the full 2 minutes (1.2 is the most a lesson without opponents gives) |
-| Chasing (1 target drone) | 0.72 - 2.22 M | -1.6 to 2.0 | First survive with a drone around, then aim at it (stuck at about 1.4 for a while) and finally shoot it down |
-| Shooting (2 target drones) | 2.22 - 2.39 M | 2.6 to 4.5 | Shoot down both drones |
-| Fighting (2 armed enemy drones) | 2.39 - 5 M | about 3.3 | Beat two drones that lock on and fire back; episodes end after about 25 s instead of 40 s because it wins faster |
+`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots. It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once in the editor:
 
-Each lesson starts with a drop in reward, since the agent meets something new, and then recovers. The aim reward can be earned without ever shooting (it held the agent at about 1.4 in Chasing for some 400,000 steps), so a lower aim reward or a higher Chasing threshold could make the next training shorter.
+1. **`aero-1`, 5 million steps of the curriculum** in `Training/PlaneAgent.yaml`. The agent learned to stay in the air in 0.48 M steps (0.73 M with the arcade model), then to chase and shoot down one drone, and then two. It levelled off at a mean reward of about 2.5 in *Shooting* and never reached the 3.0 that opens *Fighting*: a real fighter cannot turn on the spot without stalling, so it takes longer to get a drone in its sights, and many episodes end at the 2-minute limit with a drone still flying. Its episodes last about 1,000 decisions; with the arcade model, the agent won in about 250.
+2. **`duel-1`, 3.9 million steps of self-play duels**, started from `aero-1`. The rating first drops below 1200, while the agent meets for the first time an opponent that fires back, rises from 1 M steps, peaks at about 1,230 at 2 M steps and then stays near 1,220. The game uses the snapshot taken at 2 M steps, which also has the best mean reward of the run's checkpoints.
+
+The rating only climbs some 30 points because every duel is against a copy of the agent itself, nearly as good as it is. After the peak the policy's entropy keeps growing (it acts more randomly), so longer training with these settings does not help.
+
+The `AgentPlane` prefab uses the model whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as opponents in the training arena.
 
 ## Branching workflow
 
