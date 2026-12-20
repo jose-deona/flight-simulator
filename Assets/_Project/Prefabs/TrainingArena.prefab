@@ -78,9 +78,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.AgentRewards
   aliveReward: 0.01
-  lowAltitude: 50
-  lowAltitudePenalty: -0.02
+  lowAltitude: 100
+  lowAltitudePenalty: -0.1
   stallPenalty: -0.02
+  combatSpeed: 100
+  slowPenalty: -0.04
   aimReward: 0.02
   closeDistance: 800
   lockReward: 0.05

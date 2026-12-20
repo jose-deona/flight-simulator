@@ -26,13 +26,19 @@ namespace FlightSimulator.AI
         [SerializeField] private float aliveReward = 0.01f;
 
         [Tooltip("Below this height (m) the agent is flying too low.")]
-        [SerializeField, Min(0f)] private float lowAltitude = 50f;
+        [SerializeField, Min(0f)] private float lowAltitude = 100f;
 
         [Tooltip("For every second below the low altitude.")]
-        [SerializeField] private float lowAltitudePenalty = -0.02f;
+        [SerializeField] private float lowAltitudePenalty = -0.1f;
 
         [Tooltip("For every second stalled.")]
         [SerializeField] private float stallPenalty = -0.02f;
+
+        [Tooltip("Below this speed (m/s) the agent is too slow to fight: with real aerodynamics it has no energy left to turn or climb.")]
+        [SerializeField, Min(0f)] private float combatSpeed = 100f;
+
+        [Tooltip("For every second at stall speed; nothing at the combat speed and less the closer to it.")]
+        [SerializeField] private float slowPenalty = -0.04f;
 
         [Header("Chasing (per second)")]
         [Tooltip("For every second with the target dead ahead and close; less the further off the nose and the further away.")]
@@ -215,9 +221,22 @@ namespace FlightSimulator.AI
                     reward += stallPenalty;
                 }
 
+                reward += slowPenalty * Slowness(plane);
+
                 reward += aimReward * AimQuality(pilot.Agent);
                 pilot.Agent.AddReward(reward * deltaTime);
             }
+        }
+
+        /// <summary>
+        /// From 0 to 1: 0 at the combat speed or faster, 1 at the stall speed or slower. Without it the
+        /// agent learns to hang on the angle of attack limit at low speed, which turns tightly but
+        /// bleeds energy until the plane sinks into the ground.
+        /// </summary>
+        private float Slowness(PlaneController plane)
+        {
+            float range = Mathf.Max(1f, combatSpeed - plane.StallSpeed);
+            return Mathf.Clamp01((combatSpeed - plane.ForwardSpeed) / range);
         }
 
         /// <summary>
