@@ -50,6 +50,9 @@ namespace FlightSimulator.Combat
 
         public bool IsLocked { get; private set; }
 
+        /// <summary>Planes that must never be locked, such as wingmen; null to lock any plane.</summary>
+        public Predicate<Health> Ignore { get; set; }
+
         /// <summary>The locked plane, or null. This is what the missiles home in on.</summary>
         public Transform CurrentTarget => IsLocked && Candidate != null ? Candidate.transform : null;
 
@@ -147,7 +150,8 @@ namespace FlightSimulator.Combat
 
         private bool IsValid(Health target, float maxAngle)
         {
-            if (target == null || target == ownHealth || target.IsDead || !target.isActiveAndEnabled)
+            if (target == null || target == ownHealth || target.IsDead || !target.isActiveAndEnabled
+                || (Ignore != null && Ignore(target)))
             {
                 return false;
             }

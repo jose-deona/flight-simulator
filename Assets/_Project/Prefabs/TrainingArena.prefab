@@ -51,8 +51,8 @@ MonoBehaviour:
   halfSize: 1500
   ceiling: 1500
   maxSizeScale: 1.5
-  obstacleCount: 12
-  obstacleHeight: {x: 40, y: 160}
+  obstacleCount: 16
+  obstacleHeight: {x: 40, y: 280}
   groundMaterial: {fileID: 2100000, guid: 7e017ddbd0164ebab1744d5d16a615c5, type: 2}
   obstacleMaterial: {fileID: 2100000, guid: 122ae647b9db43c499857d7a8ed2a5cb, type: 2}
   seed: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
   spawnArea: 0.7
   minSeparation: 400
   circuitRadius: 0.55
-  circuitAltitude: {x: 200, y: 280}
+  circuitAltitude: {x: 320, y: 400}
   maxEpisodeSeconds: 120
   defaultOpponents: 1
   defaultOpponentCount: 1
@@ -78,9 +78,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.AgentRewards
   aliveReward: 0.01
-  lowAltitude: 50
-  lowAltitudePenalty: -0.02
+  lowAltitude: 100
+  lowAltitudePenalty: -0.1
   stallPenalty: -0.02
+  combatSpeed: 100
+  slowPenalty: -0.04
   aimReward: 0.02
   closeDistance: 800
   lockReward: 0.05

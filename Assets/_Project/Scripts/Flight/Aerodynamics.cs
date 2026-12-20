@@ -223,6 +223,24 @@ namespace FlightSimulator.Flight
         }
 
         /// <summary>
+        /// The load factor in g along the plane's up axis, from the change in velocity over
+        /// <paramref name="deltaTime"/>: what the pilot feels pressing them into the seat. 1 g in level
+        /// flight, 0 in free fall. The wing vapour and the AI pilots both read it.
+        /// </summary>
+        public static float LoadFactor(Vector3 velocityChange, float deltaTime, Vector3 up, Vector3 gravity)
+        {
+            if (deltaTime <= 0f)
+            {
+                return 1f;
+            }
+
+            Vector3 acceleration = velocityChange / deltaTime;
+
+            // The wings carry everything but gravity: acceleration minus gravity, along the plane's up.
+            return Vector3.Dot(acceleration - gravity, up) / gravity.magnitude;
+        }
+
+        /// <summary>
         /// One physics step of the plane: the forces on it and the rotation the flight computer gives it.
         /// <paramref name="mass"/> in kg, <paramref name="maxThrust"/> in newtons at sea level, <paramref name="deltaTime"/> in seconds.
         /// </summary>

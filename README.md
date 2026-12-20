@@ -68,8 +68,8 @@ The code is split into modules layered on top of Unity's component model. `UI` r
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces through a flight model, an `IFlightModel` picked by the plane's `PlaneStats`. There are two:
 
-- `ArcadeFlightModel` turns the plane at fixed rates and turns its velocity towards the nose, so a turn never costs speed. The drones and the trained agents fly it (`DefaultPlaneStats`), since the agents learned on it; they move to the aerodynamic model when the AI is trained again.
-- `AerodynamicFlightModel` flies the player's fighter (`FighterPlaneStats`) with real aerodynamics. With the dynamic pressure q = ½ρV², the wing gives a lift q·S·CL(α) that grows with the angle of attack α up to the stall at 25° and then falls away, and a drag q·S·(CD0 + k·CL² + wave drag): the induced drag k·CL² makes a hard turn bleed speed, and the wave drag walls the plane in below the speed of sound. The air thins with height and the engine takes a second to spool. Nothing turns the velocity by hand: the plane goes where the forces push it. On top sits a fly-by-wire flight computer, as in a modern fighter. The stick asks for g, not for a rotation: the computer works out the angle of attack that gives it and moves the nose there, never past 9 g or 22° of angle of attack, rolling about the direction of travel so a roll never swaps angle of attack for sideslip. With the stick centred it holds the flight path and the bank (2 g in a 60° bank, -1 g upside down), and when the wing cannot hold the path, at the top of a zoom say, it drops the nose and levels off. The maths is in `Aerodynamics`, a static class with no Unity objects, and the numbers in the `Airframe` of the stats.
+- `ArcadeFlightModel` turns the plane at fixed rates and turns its velocity towards the nose, so a turn never costs speed. The drones fly it (`DefaultPlaneStats`).
+- `AerodynamicFlightModel` flies the fighter (`FighterPlaneStats`), the player's and the trained agents', with real aerodynamics. With the dynamic pressure q = ½ρV², the wing gives a lift q·S·CL(α) that grows with the angle of attack α up to the stall at 25° and then falls away, and a drag q·S·(CD0 + k·CL² + wave drag): the induced drag k·CL² makes a hard turn bleed speed, and the wave drag walls the plane in below the speed of sound. The air thins with height and the engine takes a second to spool. Nothing turns the velocity by hand: the plane goes where the forces push it. On top sits a fly-by-wire flight computer, as in a modern fighter. The stick asks for g, not for a rotation: the computer works out the angle of attack that gives it and moves the nose there, never past 9 g or 22° of angle of attack, rolling about the direction of travel so a roll never swaps angle of attack for sideslip. With the stick centred it holds the flight path and the bank (2 g in a 60° bank, -1 g upside down), and when the wing cannot hold the path, at the top of a zoom say, it drops the nose and levels off. The maths is in `Aerodynamics`, a static class with no Unity objects, and the numbers in the `Airframe` of the stats.
 
 The fighter stalls at 43 m/s (156 km/h), tops out at 304 m/s (Mach 0.89) near the ground and turns fastest, 39 degrees per second at 9 g, at its corner speed of 130 m/s. Slower, the wing runs out of lift; faster, the flight computer stops at 9 g. Its energy-manoeuvrability diagram, worked out from the model's equations and checked by flying the model itself:
 
@@ -151,7 +151,7 @@ PyTorch is installed first, from the CPU index, so pip does not pick a newer ver
 2. When it prints that it is waiting for the editor, open `Assets/_Project/Scenes/TrainingScene` and press **Play**.
 3. Stop with `Ctrl + C` in the terminal; the trained model is saved as `results/<run-id>/PlaneAgent.onnx`. Add `--resume` to continue a run or `--force` to overwrite it.
 
-The project has **Run In Background** on (Player settings), so training keeps its speed while another window has the focus. If the editor stops answering for longer than the trainer waits, the trainer saves the model and stops; start it again with `--resume`. Use `--timeout-wait 600` to give the editor more time when pressing Play.
+The project has **Run In Background** on (Player settings), so training keeps its speed while another window has the focus. If the editor stops answering for longer than the trainer waits, the trainer saves the model and stops; start it again with `--resume`. Use `--timeout-wait 600` to give the editor more time when pressing Play. The editor still draws every frame while it trains: with the screen locked, `duel-1` ran about three times faster.
 
 ### The training scene
 
@@ -163,11 +163,29 @@ The lesson is read from the trainer's environment parameters at the start of eve
 
 | Parameter | Values | Default without a trainer |
 |---|---|---|
-| `opponent_type` | 0 nobody, 1 target drones, 2 armed enemy drones | 1 |
+| `opponent_type` | 0 nobody, 1 target drones, 2 armed enemy drones, 3 a rival agent (a duel, for self-play) | 1 |
 | `opponent_count` | how many opponents | 1 |
 | `arena_size` | scale of the bounds and the circuit (1 = 3 km square, up to 1.5) | 1 |
 
 `TrainingArena` raises `EpisodeStarted` and `EpisodeEnding` (with why it ended), which the rewards hook into.
+
+### Self-play duels
+
+Drones only fly a circuit, so an agent that beats them has not met anyone who fights back as well as it does. In a duel (`opponent_type` 3) the opponent is a second `AgentPlane` with the same brain on the other team: each is the other's target, and the episode ends for both as soon as either is shot down, crashes or leaves the arena. The one still flying has won.
+
+`Training/PlaneAgentSelfPlay.yaml` runs only duels. ML-Agents trains one team while the other flies a frozen copy of the brain, picked from the last ten snapshots (half the time the latest one), and swaps the roles every 200,000 steps. Beating older copies of itself keeps the agent from learning a trick that only works against one opponent. Every finished duel updates an **ELO rating**, as in chess: a duel cut short by the 2-minute limit does not count.
+
+Duels need a brain that already flies and shoots, so they start from a curriculum run:
+
+```bash
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=aero-4
+```
+
+```bash
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgentSelfPlay.yaml --run-id=duel-2 --initialize-from=aero-4
+```
+
+Press **Play** in `TrainingScene` after each one. TensorBoard shows the rating under *Self-play/ELO*; the run can be stopped once it stops rising.
 
 ### Follow the training
 
@@ -179,16 +197,22 @@ Then open http://localhost:6006 to see the reward and loss curves of every run. 
 
 ### The trained enemy
 
-`Assets/_Project/ML/PlaneAgent.onnx` is the model from run `prueba-1`: 5 million steps of the curriculum in `Training/PlaneAgent.yaml`, with four arenas training at once in the editor. The `AgentPlane` prefab uses it whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as armed opponents in the training arena.
+![Learning curves of the enemy pilots: the curriculum against drones and the ELO rating of the self-play duels](Docs/ai-training.png)
 
-| Lesson | Steps | Mean reward | What the agent learned |
-|---|---|---|---|
-| Flying (nobody) | 0 - 0.72 M | -1.2 to 1.2 | Stay in the air for the full 2 minutes (1.2 is the most a lesson without opponents gives) |
-| Chasing (1 target drone) | 0.72 - 2.22 M | -1.6 to 2.0 | First survive with a drone around, then aim at it (stuck at about 1.4 for a while) and finally shoot it down |
-| Shooting (2 target drones) | 2.22 - 2.39 M | 2.6 to 4.5 | Shoot down both drones |
-| Fighting (2 armed enemy drones) | 2.39 - 5 M | about 3.3 | Beat two drones that lock on and fire back; episodes end after about 25 s instead of 40 s because it wins faster |
+`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots. It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once:
 
-Each lesson starts with a drop in reward, since the agent meets something new, and then recovers. The aim reward can be earned without ever shooting (it held the agent at about 1.4 in Chasing for some 400,000 steps), so a lower aim reward or a higher Chasing threshold could make the next training shorter.
+1. **`aero-4`, 5 million steps of the curriculum** in `Training/PlaneAgent.yaml`. The agent learned to stay in the air in 0.77 M steps, chased and shot down one drone by 2.2 M, two by 2.5 M, and spent the rest of the run fighting two armed drones that fire back, at a mean reward of about 2.
+2. **`duel-2`, 2.5 million steps of self-play duels**, started from `aero-4`. The rating stays at 1200 for the first 0.4 M steps, while the agent meets for the first time an opponent as good as itself, and then climbs steadily to about 1,400. The run was stopped there and the game uses its last snapshot.
+
+The first brains (`aero-1` and `duel-1`) learned to fly slowly with the nose held up at the angle-of-attack limit. That kept them in the air in the arena, but in the city, where the ground is closer, they sank into it. Three changes to the training fixed that:
+
+- **Rewards.** Flying slower than the combat speed of 100 m/s costs reward, as does flying below 100 m. A fighter without speed cannot turn or climb, so it loses the fight.
+- **Observations** (45 values). The agent sees which way the centre of its area is and how far, so the edge of the arena is no longer a wall it runs into without seeing it. Nine rays of 800 m (ahead, above, below, to both sides and along the velocity) tell it how far the nearest obstacle is.
+- **The arena.** Its blocks are now as tall as the city's skyscrapers (up to 280 m), and the drones fly above them.
+
+In `CityScene`, with the player not touching the controls, `duel-1` lost both enemies to the ground in under 40 seconds, at about 55 m/s. In ten fights of up to 2 minutes, the two enemies of `duel-2` never crashed, flew at about 100 m/s, and took the player's three lives in every fight, in about 90 seconds. In the training arena against target drones, `duel-2` shot them down in 50 of 68 episodes and crashed in 2; `duel-1` crashed in 39 of 44.
+
+The `AgentPlane` prefab uses the model whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as opponents in the training arena.
 
 ## Branching workflow
 
