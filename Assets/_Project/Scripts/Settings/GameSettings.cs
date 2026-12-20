@@ -7,7 +7,7 @@ namespace FlightSimulator.Settings
     /// The player's settings, changed from the Options screen and kept between sessions in
     /// PlayerPrefs. A static class with no other game code under it, so any module can read it:
     /// the player's input reads <see cref="InvertPitch"/>, the controller feedback
-    /// <see cref="Vibration"/>, the match <see cref="PauseOnFocusLoss"/>, and the volume is set here
+    /// <see cref="Vibration"/>, the match <see cref="PauseOnFocusLoss"/> and <see cref="Difficulty"/>, and the volume is set here
     /// on the AudioListener. Every change applies at once and raises <see cref="Changed"/>.
     /// </summary>
     public static class GameSettings
@@ -16,6 +16,7 @@ namespace FlightSimulator.Settings
         private const string VibrationKey = "settings.vibration";
         private const string InvertPitchKey = "settings.invertPitch";
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
+        private const string DifficultyKey = "settings.difficulty";
 
         /// <summary>Raised after any setting changes.</summary>
         public static event Action Changed;
@@ -53,19 +54,34 @@ namespace FlightSimulator.Settings
             set => SetBool(PauseOnFocusLossKey, value);
         }
 
+        /// <summary>
+        /// How good the enemy pilots are. A match reads it when it starts, so a change made from the
+        /// pause menu counts from the next mission.
+        /// </summary>
+        public static Difficulty Difficulty
+        {
+            get => (Difficulty)Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, (int)Difficulty.Normal), (int)Difficulty.Easy, (int)Difficulty.Hard);
+            set
+            {
+                PlayerPrefs.SetInt(DifficultyKey, (int)value);
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Writes the settings to disk. PlayerPrefs also saves on quit; this makes it safe against a crash.</summary>
         public static void Save()
         {
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
             PlayerPrefs.DeleteKey(VibrationKey);
             PlayerPrefs.DeleteKey(InvertPitchKey);
             PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
+            PlayerPrefs.DeleteKey(DifficultyKey);
             AudioListener.volume = Volume;
             Changed?.Invoke();
         }

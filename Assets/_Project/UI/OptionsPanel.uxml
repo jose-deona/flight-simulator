@@ -5,6 +5,10 @@
     <ui:VisualElement name="options-panel" class="options-panel">
         <ui:VisualElement class="options-box">
             <ui:Label text="OPTIONS" class="options-title" />
+            <ui:Button name="option-difficulty" class="options-row">
+                <ui:Label text="DIFFICULTY" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-difficulty-value" text="NORMAL" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
             <ui:Button name="option-volume" class="options-row">
                 <ui:Label text="VOLUME" picking-mode="Ignore" class="options-name" />
                 <ui:Label name="option-volume-value" text="100 %" picking-mode="Ignore" class="options-value" />
