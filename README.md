@@ -178,11 +178,11 @@ Drones only fly a circuit, so an agent that beats them has not met anyone who fi
 Duels need a brain that already flies and shoots, so they start from a curriculum run:
 
 ```bash
-./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=aero-1
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgent.yaml --run-id=aero-4
 ```
 
 ```bash
-./.venv/Scripts/mlagents-learn.exe Training/PlaneAgentSelfPlay.yaml --run-id=duel-1 --initialize-from=aero-1
+./.venv/Scripts/mlagents-learn.exe Training/PlaneAgentSelfPlay.yaml --run-id=duel-2 --initialize-from=aero-4
 ```
 
 Press **Play** in `TrainingScene` after each one. TensorBoard shows the rating under *Self-play/ELO*; the run can be stopped once it stops rising.
@@ -199,12 +199,18 @@ Then open http://localhost:6006 to see the reward and loss curves of every run. 
 
 ![Learning curves of the enemy pilots: the curriculum against drones and the ELO rating of the self-play duels](Docs/ai-training.png)
 
-`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots. It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once in the editor:
+`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots. It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once:
 
-1. **`aero-1`, 5 million steps of the curriculum** in `Training/PlaneAgent.yaml`. The agent learned to stay in the air in 0.48 M steps (0.73 M with the arcade model), then to chase and shoot down one drone, and then two. It levelled off at a mean reward of about 2.5 in *Shooting* and never reached the 3.0 that opens *Fighting*: a real fighter cannot turn on the spot without stalling, so it takes longer to get a drone in its sights, and many episodes end at the 2-minute limit with a drone still flying. Its episodes last about 1,000 decisions; with the arcade model, the agent won in about 250.
-2. **`duel-1`, 3.9 million steps of self-play duels**, started from `aero-1`. The rating first drops below 1200, while the agent meets for the first time an opponent that fires back, rises from 1 M steps, peaks at about 1,230 at 2 M steps and then stays near 1,220. The game uses the snapshot taken at 2 M steps, which also has the best mean reward of the run's checkpoints.
+1. **`aero-4`, 5 million steps of the curriculum** in `Training/PlaneAgent.yaml`. The agent learned to stay in the air in 0.77 M steps, chased and shot down one drone by 2.2 M, two by 2.5 M, and spent the rest of the run fighting two armed drones that fire back, at a mean reward of about 2.
+2. **`duel-2`, 2.5 million steps of self-play duels**, started from `aero-4`. The rating stays at 1200 for the first 0.4 M steps, while the agent meets for the first time an opponent as good as itself, and then climbs steadily to about 1,400. The run was stopped there and the game uses its last snapshot.
 
-The rating only climbs some 30 points because every duel is against a copy of the agent itself, nearly as good as it is. After the peak the policy's entropy keeps growing (it acts more randomly), so longer training with these settings does not help.
+The first brains (`aero-1` and `duel-1`) learned to fly slowly with the nose held up at the angle-of-attack limit. That kept them in the air in the arena, but in the city, where the ground is closer, they sank into it. Three changes to the training fixed that:
+
+- **Rewards.** Flying slower than the combat speed of 100 m/s costs reward, as does flying below 100 m. A fighter without speed cannot turn or climb, so it loses the fight.
+- **Observations** (45 values). The agent sees which way the centre of its area is and how far, so the edge of the arena is no longer a wall it runs into without seeing it. Nine rays of 800 m (ahead, above, below, to both sides and along the velocity) tell it how far the nearest obstacle is.
+- **The arena.** Its blocks are now as tall as the city's skyscrapers (up to 280 m), and the drones fly above them.
+
+In `CityScene`, with the player not touching the controls, `duel-1` lost both enemies to the ground in under 40 seconds, at about 55 m/s. In ten fights of up to 2 minutes, the two enemies of `duel-2` never crashed, flew at about 100 m/s, and took the player's three lives in every fight, in about 90 seconds. In the training arena against target drones, `duel-2` shot them down in 50 of 68 episodes and crashed in 2; `duel-1` crashed in 39 of 44.
 
 The `AgentPlane` prefab uses the model whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as opponents in the training arena.
 
