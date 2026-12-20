@@ -5,9 +5,10 @@ namespace FlightSimulator.Cockpit
 {
     /// <summary>
     /// Builds a simple, stylised fighter cockpit from primitives around the pilot's eye, inside
-    /// the canopy of the plane model: the tub the pilot sits in, a dashboard with the instrument
-    /// screen and a glare shield over it, side consoles with a side stick on the right, the sills
-    /// of the canopy and the seat. The canopy glass and its frame belong to the plane model.
+    /// the canopy of the plane model: the tub the pilot sits in, a low dashboard with the instrument
+    /// screen and a glare shield over it, the glass of the head-up display above the glare shield,
+    /// side consoles with a side stick on the right, the sills of the canopy and the seat. The
+    /// canopy glass and its frame belong to the plane model.
     /// Nothing has a collider, so the cockpit never touches the plane's physics, hits or crashes,
     /// and nothing casts shadows.
     ///
@@ -21,9 +22,10 @@ namespace FlightSimulator.Cockpit
 
         /// <summary>
         /// Builds the cockpit under <paramref name="plane"/> and returns its root. The screen gets
-        /// <paramref name="screenMaterial"/>; everything else <paramref name="frameMaterial"/>.
+        /// <paramref name="screenMaterial"/>, the head-up display <paramref name="glassMaterial"/>
+        /// and everything else <paramref name="frameMaterial"/>.
         /// </summary>
-        public static GameObject Build(Transform plane, Material frameMaterial, Material screenMaterial)
+        public static GameObject Build(Transform plane, Material frameMaterial, Material screenMaterial, Material glassMaterial)
         {
             var root = new GameObject("Cockpit");
             root.transform.SetParent(plane, false);
@@ -35,14 +37,25 @@ namespace FlightSimulator.Cockpit
             Box(parent, "Right Wall", new Vector3(0.4f, 0.26f, 1.95f), new Vector3(0.03f, 0.44f, 1.9f), frameMaterial);
             Box(parent, "Seat", new Vector3(0f, 0.62f, 1.72f), new Vector3(0.5f, 0.9f, 0.12f), frameMaterial);
 
-            // Dashboard 0.85 m ahead of the eye, with the screen on its face between 11 and 23 degrees
-            // below the line of sight, inside the camera's view. The screen keeps the 4:1 shape of the
-            // instruments' texture. The glare shield sits above it, its edge 8 degrees down, so it
-            // does not hide the top of the screen. Only the cockpit view draws the cockpit, so the
-            // dashboard can be wider than the fuselage around it.
-            Box(parent, "Dashboard", new Vector3(0f, 0.64f, 3.1f), new Vector3(0.9f, 0.36f, 0.1f), frameMaterial);
-            Box(parent, "Glare Shield", new Vector3(0f, 0.835f, 3.02f), new Vector3(0.9f, 0.03f, 0.18f), frameMaterial);
-            InstrumentScreen(parent, new Vector3(0f, 0.66f, 3.045f), new Vector2(0.8f, 0.2f), screenMaterial);
+            // Low, like in a fighter, where the pilot sees mostly sky: the edge of the glare shield is
+            // 15 degrees below the line of sight and the screen under it between 16 and 28 degrees, in
+            // the lower third of the view. The screen keeps the 4:1 shape of the instruments' texture.
+            // Only the cockpit view draws the cockpit, so the dashboard can be wider than the fuselage
+            // around it.
+            Box(parent, "Dashboard", new Vector3(0f, 0.53f, 3.15f), new Vector3(0.9f, 0.36f, 0.1f), frameMaterial);
+            Box(parent, "Glare Shield", new Vector3(0f, 0.7f, 3.06f), new Vector3(0.9f, 0.025f, 0.16f), frameMaterial);
+            InstrumentScreen(parent, new Vector3(0f, 0.57f, 3.095f), new Vector2(0.8f, 0.2f), screenMaterial);
+
+            // The well for the pilot's legs under the dashboard, so the top of the fuselage around it
+            // does not show where the dashboard used to hide it.
+            Box(parent, "Leg Well", new Vector3(0f, 0.48f, 2.8f), new Vector3(0.8f, 0.04f, 0.65f), frameMaterial);
+
+            // The head-up display on the glare shield: a tilted pane of glass in a thin frame, in the
+            // line of sight. The HUD symbols themselves are drawn on the screen by the game's HUD.
+            Bar(parent, "HUD Left Post", new Vector3(-0.11f, 0.71f, 3.0f), new Vector3(-0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
+            Bar(parent, "HUD Right Post", new Vector3(0.11f, 0.71f, 3.0f), new Vector3(0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
+            Bar(parent, "HUD Top", new Vector3(-0.11f, 0.86f, 2.95f), new Vector3(0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
+            Pane(parent, "HUD Glass", new Vector3(0f, 0.785f, 2.975f), new Vector2(0.21f, 0.155f), -18f, glassMaterial);
 
             // Side consoles along the seat, and the side stick on the right one.
             Box(parent, "Left Console", new Vector3(-0.3f, 0.56f, 2.25f), new Vector3(0.14f, 0.12f, 1.1f), frameMaterial);
@@ -81,6 +94,15 @@ namespace FlightSimulator.Cockpit
             Transform screen = Primitive(PrimitiveType.Quad, parent, "Instrument Screen", material);
             screen.localPosition = centre;
             screen.localScale = new Vector3(size.x, size.y, 1f);
+        }
+
+        /// <summary>A quad facing the pilot, leaning back by <paramref name="tilt"/> degrees.</summary>
+        private static void Pane(Transform parent, string name, Vector3 centre, Vector2 size, float tilt, Material material)
+        {
+            Transform pane = Primitive(PrimitiveType.Quad, parent, name, material);
+            pane.localPosition = centre;
+            pane.localRotation = Quaternion.Euler(tilt, 0f, 0f);
+            pane.localScale = new Vector3(size.x, size.y, 1f);
         }
 
         private static Transform Primitive(PrimitiveType type, Transform parent, string name, Material material)
