@@ -105,19 +105,20 @@ namespace FlightSimulator.UI
             menu.Open(inputDelay);
         }
 
-        /// <summary>Final score and best score (when the match keeps them) and the time played, as m:ss.</summary>
+        /// <summary>The difficulty, the final score and best score at that difficulty (when the match keeps them) and the time played, as m:ss.</summary>
         private static string ScoreLine(MatchManager endedMatch)
         {
             int seconds = Mathf.FloorToInt(endedMatch.MatchTime);
             string time = $"TIME {seconds / 60}:{seconds % 60:00}";
+            string level = endedMatch.Difficulty.ToString().ToUpperInvariant();
             ScoreManager score = endedMatch.GetComponent<ScoreManager>();
             if (score == null)
             {
-                return time;
+                return $"{level}      {time}";
             }
 
             string best = score.IsNewHighScore ? "NEW BEST" : $"BEST {score.HighScore}";
-            return $"SCORE {score.Score}      {best}      {time}";
+            return $"{level}      SCORE {score.Score}      {best}      {time}";
         }
     }
 }

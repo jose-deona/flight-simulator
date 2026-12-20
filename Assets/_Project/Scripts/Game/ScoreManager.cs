@@ -1,6 +1,7 @@
 using System;
 using FlightSimulator.City;
 using FlightSimulator.Combat;
+using FlightSimulator.Settings;
 using UnityEngine;
 
 namespace FlightSimulator.Game
@@ -12,11 +13,13 @@ namespace FlightSimulator.Game
     /// so enemies that crash on their own and buildings knocked down by another plane give nothing.
     ///
     /// When the result is decided a victory adds a bonus for every life left and for finishing fast,
-    /// and the score is saved as the new best if it beats it (<see cref="PlayerPrefs"/>).
+    /// and the score is saved as the new best if it beats it (<see cref="PlayerPrefs"/>). Each
+    /// difficulty keeps its own best score.
     /// </summary>
     [RequireComponent(typeof(MatchManager))]
     public class ScoreManager : MonoBehaviour
     {
+        // Normal keeps the key from before there were difficulties, so its best score is not lost.
         private const string HighScoreKey = "FlightSimulator.HighScore";
 
         [Header("Kills")]
@@ -68,13 +71,13 @@ namespace FlightSimulator.Game
             {
                 city = FindAnyObjectByType<CityGenerator>();
             }
-
-            HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
         }
 
         // The city builds itself in Awake, so its buildings are only there from Start on.
         private void Start()
         {
+            // The match reads its difficulty in Awake, so it is known from here on.
+            HighScore = PlayerPrefs.GetInt(HighScoreKeyFor(match.Difficulty), 0);
             match.EnemyShotDown += OnEnemyShotDown;
             match.Decided += OnMatchDecided;
 
@@ -107,6 +110,12 @@ namespace FlightSimulator.Game
             }
         }
 
+        /// <summary>The PlayerPrefs key of the best score at one difficulty.</summary>
+        public static string HighScoreKeyFor(Difficulty difficulty)
+        {
+            return difficulty == Difficulty.Normal ? HighScoreKey : $"{HighScoreKey}.{difficulty}";
+        }
+
         /// <summary>Saves the score as the best one if it beats it. Called when the match is decided.</summary>
         public void Save()
         {
@@ -117,7 +126,7 @@ namespace FlightSimulator.Game
 
             HighScore = Score;
             IsNewHighScore = true;
-            PlayerPrefs.SetInt(HighScoreKey, HighScore);
+            PlayerPrefs.SetInt(HighScoreKeyFor(match.Difficulty), HighScore);
             PlayerPrefs.Save();
         }
 
