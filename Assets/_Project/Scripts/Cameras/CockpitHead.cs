@@ -54,7 +54,7 @@ namespace FlightSimulator.Cameras
 
         [Header("Feeling the flight")]
         [Tooltip("Metres the head moves for each m/s² the pilot feels beyond level flight.")]
-        [SerializeField, Min(0f)] private float headCompliance = 0.0012f;
+        [SerializeField, Min(0f)] private float headCompliance = 0.0008f;
 
         [Tooltip("Farthest the head moves from its place, in metres.")]
         [SerializeField, Min(0f)] private float maxHeadOffset = 0.07f;
@@ -63,7 +63,7 @@ namespace FlightSimulator.Cameras
         [SerializeField, Min(0.01f)] private float headSmoothTime = 0.06f;
 
         [Tooltip("Degrees the head nods down for each g beyond 1.")]
-        [SerializeField, Min(0f)] private float gNod = 0.5f;
+        [SerializeField, Min(0f)] private float gNod = 0.3f;
 
         [Tooltip("Degrees the head lags behind the roll, for each degree per second of roll rate.")]
         [SerializeField, Min(0f)] private float rollLag = 0.03f;

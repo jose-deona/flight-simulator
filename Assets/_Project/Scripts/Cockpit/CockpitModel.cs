@@ -48,7 +48,7 @@ namespace FlightSimulator.Cockpit
 
             // The well for the pilot's legs under the dashboard, so the top of the fuselage around it
             // does not show where the dashboard used to hide it.
-            Box(parent, "Leg Well", new Vector3(0f, 0.48f, 2.8f), new Vector3(0.8f, 0.04f, 0.65f), frameMaterial);
+            Box(parent, "Leg Well", new Vector3(0f, 0.5f, 2.55f), new Vector3(0.8f, 0.04f, 1.15f), frameMaterial);
 
             // The head-up display on the glare shield: a tilted pane of glass in a thin frame, in the
             // line of sight. The HUD symbols themselves are drawn on the screen by the game's HUD.

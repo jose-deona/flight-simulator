@@ -20,13 +20,13 @@ namespace FlightSimulator.Cameras
     {
         [Header("Positive g (blackout)")]
         [Tooltip("g the pilot holds without effects, with a g-suit.")]
-        [SerializeField, Min(1f)] private float positiveTolerance = 5.5f;
+        [SerializeField, Min(1f)] private float positiveTolerance = 6f;
 
         [Tooltip("g at which the view goes black in the time below.")]
-        [SerializeField, Min(1f)] private float blackoutG = 9f;
+        [SerializeField, Min(1f)] private float blackoutG = 10f;
 
         [Tooltip("Seconds at the blackout g before the view is black.")]
-        [SerializeField, Min(0.1f)] private float blackoutTime = 3f;
+        [SerializeField, Min(0.1f)] private float blackoutTime = 5f;
 
         [Header("Negative g (redout)")]
         [Tooltip("Negative g the pilot holds without effects (a positive number).")]
