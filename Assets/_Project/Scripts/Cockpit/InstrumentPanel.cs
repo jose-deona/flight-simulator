@@ -25,10 +25,22 @@ namespace FlightSimulator.Cockpit
         /// Creates a panel under <paramref name="parent"/> drawing <paramref name="screens"/> side by side.
         /// </summary>
         /// <param name="theme">Runtime theme, which gives the labels their font.</param>
-        public static InstrumentPanel Create(Transform parent, ThemeStyleSheet theme, Vector2Int resolution, IEnumerable<CockpitInstrument> screens)
+        /// <param name="resolution">Size of the panel, in UI pixels.</param>
+        /// <param name="sharpness">Texture pixels for each UI pixel: the layout stays the same and is drawn finer.</param>
+        public static InstrumentPanel Create(Transform parent, ThemeStyleSheet theme, Vector2Int resolution, int sharpness, IEnumerable<CockpitInstrument> screens)
         {
             // 24 bits of depth include the stencil UI Toolkit needs to clip to rounded corners.
-            var texture = new RenderTexture(resolution.x, resolution.y, 24) { name = "Cockpit Instruments" };
+            // Mipmaps and anisotropic filtering keep the small labels readable on a screen seen
+            // from above at an angle.
+            sharpness = Mathf.Max(1, sharpness);
+            var texture = new RenderTexture(resolution.x * sharpness, resolution.y * sharpness, 24)
+            {
+                name = "Cockpit Instruments",
+                useMipMap = true,
+                autoGenerateMips = true,
+                anisoLevel = 8,
+                filterMode = FilterMode.Trilinear,
+            };
             texture.Create();
 
             var settings = ScriptableObject.CreateInstance<PanelSettings>();
@@ -36,7 +48,7 @@ namespace FlightSimulator.Cockpit
             settings.themeStyleSheet = theme;
             settings.targetTexture = texture;
             settings.scaleMode = PanelScaleMode.ConstantPixelSize;
-            settings.scale = 1f;
+            settings.scale = sharpness;
             settings.clearColor = true;
             settings.colorClearValue = Background;
 

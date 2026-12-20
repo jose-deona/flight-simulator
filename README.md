@@ -116,6 +116,22 @@ The three menus share `MenuNavigator`, a plain C# class (not a component) that o
 
 The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch and pause when the window loses focus. Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match) and sets the saved volume on the `AudioListener` before the first scene loads.
 
+### The cockpit view
+
+Triangle (or V) switches between the chase camera and the cockpit. The cockpit is framed like a fighter's: the edge of the glare shield is 15 degrees below the line of sight and the instruments sit under it in the lower third of the view, so the pilot sees mostly sky, with the glass of the head-up display on top of the glare shield. `PlaneCockpit` builds it from primitives (`CockpitModel`) and draws the instruments with UI Toolkit into one texture (`InstrumentPanel`), at twice its layout size and with mipmaps so the small labels stay sharp.
+
+![The cockpit view over the city](Docs/cockpit-view.png)
+
+`CockpitHead` moves the pilot's head, which the cockpit camera follows:
+
+- **Look around.** The right stick (or the arrow keys) turns the head up to 160 degrees to each side, far enough to check the six over the shoulder, and it comes back to the front when released. With the keyboard, holding the right mouse button and moving the mouse does the same.
+- **Padlock.** R3 (or C) keeps the eyes on the plane the target lock is on, wherever it flies, until it is pressed again or the target is gone.
+- **The head feels the flight.** The acceleration the pilot feels pushes the head: it sinks when pulling g, slides sideways in a skid and goes back when the engine pushes. It lags behind a quick roll, and it shakes with the buffet near the stall (the same rule as the controller's rumble) and with every gun round.
+
+`GForceVision` shows what high g does to the pilot's eyes, in the cockpit only. Above 6 g the blood slowly drains from the head: the colours fade, the view closes into a tunnel and then goes black. Held at 9 g, the view greys out after about 3 seconds, is a tunnel at 5 and black at 8. Below −1.5 g the view turns red instead (redout). Both clear in about 3 seconds once the g goes away. It is a URP post-processing volume (vignette and colour adjustments) that the script makes and drives.
+
+![Holding 9 g: the view greys out, closes into a tunnel and then blacks out](Docs/cockpit-g-effects.png)
+
 ## Training the AI
 
 The enemy planes are ML-Agents agents. Training runs in Python and talks to the Unity editor while it plays the training scene.

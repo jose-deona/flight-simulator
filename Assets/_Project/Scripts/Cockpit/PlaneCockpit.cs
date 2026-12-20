@@ -23,11 +23,17 @@ namespace FlightSimulator.Cockpit
         [Tooltip("Unlit material for the instrument screen; the instruments are drawn into its texture.")]
         [SerializeField] private Material screenMaterial;
 
+        [Tooltip("Transparent material for the glass of the head-up display, such as the canopy's.")]
+        [SerializeField] private Material glassMaterial;
+
         [Tooltip("Runtime UI theme (UnityDefaultRuntimeTheme), which gives the instrument labels their font.")]
         [SerializeField] private ThemeStyleSheet instrumentTheme;
 
-        [Tooltip("Pixels of the instrument texture. Keep it 4:1, like the screen.")]
+        [Tooltip("Size of the instrument panel, in UI pixels. Keep it 4:1, like the screen.")]
         [SerializeField] private Vector2Int panelResolution = new Vector2Int(1280, 320);
+
+        [Tooltip("Texture pixels for each UI pixel of the panel: 2 draws the instruments twice as sharp.")]
+        [SerializeField, Range(1, 4)] private int panelSharpness = 2;
 
         [Tooltip("Width and height of each instrument on the texture, in pixels.")]
         [SerializeField, Min(64f)] private float instrumentSize = 240f;
@@ -46,14 +52,14 @@ namespace FlightSimulator.Cockpit
         {
             plane = GetComponent<PlaneController>();
 
-            if (frameMaterial == null || screenMaterial == null || instrumentTheme == null)
+            if (frameMaterial == null || screenMaterial == null || glassMaterial == null || instrumentTheme == null)
             {
-                Debug.LogError($"{name}: PlaneCockpit needs the frame material, the screen material and the instrument theme assigned.", this);
+                Debug.LogError($"{name}: PlaneCockpit needs the frame, screen and glass materials and the instrument theme assigned.", this);
                 enabled = false;
                 return;
             }
 
-            panel = InstrumentPanel.Create(transform, instrumentTheme, panelResolution, new CockpitInstrument[]
+            panel = InstrumentPanel.Create(transform, instrumentTheme, panelResolution, panelSharpness, new CockpitInstrument[]
             {
                 new AttitudeIndicator(instrumentSize),
                 new HeadingIndicator(instrumentSize),
@@ -64,7 +70,7 @@ namespace FlightSimulator.Cockpit
 
             // Own copy of the material, so its texture is this cockpit's panel.
             screenInstance = new Material(screenMaterial) { name = "Cockpit Screen", mainTexture = panel.Texture };
-            model = CockpitModel.Build(transform, frameMaterial, screenInstance);
+            model = CockpitModel.Build(transform, frameMaterial, screenInstance, glassMaterial);
             Show(false);
         }
 
