@@ -69,6 +69,7 @@ namespace FlightSimulator.AI
         private InputActionMap heuristicMap;
         private float heuristicThrottle;
 
+        private BehaviorParameters behavior;
         private PlaneController plane;
         private Rigidbody body;
         private ThreatWarning threats;
@@ -103,7 +104,7 @@ namespace FlightSimulator.AI
         // Runs before Agent.OnEnable reads the Behavior Parameters.
         protected override void Awake()
         {
-            BehaviorParameters behavior = GetComponent<BehaviorParameters>();
+            behavior = GetComponent<BehaviorParameters>();
             behavior.BehaviorName = BehaviorName;
             behavior.BrainParameters.VectorObservationSize = ObservationSize;
             behavior.BrainParameters.NumStackedVectorObservations = 1;
@@ -120,6 +121,22 @@ namespace FlightSimulator.AI
             missiles = GetComponent<MissileLauncher>();
             flares = GetComponent<FlareDispenser>();
             spawnPosition = transform.position;
+
+            TargetLock targetLock = GetComponent<TargetLock>();
+            if (targetLock != null)
+            {
+                targetLock.Ignore = IsWingman;
+            }
+        }
+
+        /// <summary>
+        /// True for another agent of the same team. The target lock skips wingmen, or an agent
+        /// would lock on to the one flying in front of it and shoot it down with a missile.
+        /// </summary>
+        private bool IsWingman(Health other)
+        {
+            PlaneAgent agent = other.GetComponent<PlaneAgent>();
+            return agent != null && agent != this && agent.behavior.TeamId == behavior.TeamId;
         }
 
         public override void OnEpisodeBegin()
