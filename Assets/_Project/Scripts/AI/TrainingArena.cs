@@ -64,10 +64,10 @@ namespace FlightSimulator.AI
         [SerializeField, Min(1f)] private float maxSizeScale = 1.5f;
 
         [Tooltip("Blocks scattered on the ground for the agent to avoid.")]
-        [SerializeField, Min(0)] private int obstacleCount = 12;
+        [SerializeField, Min(0)] private int obstacleCount = 16;
 
-        [Tooltip("Lowest and highest block, in metres.")]
-        [SerializeField] private Vector2 obstacleHeight = new Vector2(40f, 160f);
+        [Tooltip("Lowest and highest block, in metres. The tallest are as tall as the city's skyscrapers.")]
+        [SerializeField] private Vector2 obstacleHeight = new Vector2(40f, 280f);
 
         [SerializeField] private Material groundMaterial;
         [SerializeField] private Material obstacleMaterial;
@@ -88,8 +88,8 @@ namespace FlightSimulator.AI
         [Tooltip("Radius of the drones' circuit, as a fraction of the half size.")]
         [SerializeField, Range(0.1f, 1f)] private float circuitRadius = 0.55f;
 
-        [Tooltip("Lower and upper height of the drones' circuit, in metres.")]
-        [SerializeField] private Vector2 circuitAltitude = new Vector2(200f, 280f);
+        [Tooltip("Lower and upper height of the drones' circuit, in metres: above the tallest block, since the drones do not avoid them.")]
+        [SerializeField] private Vector2 circuitAltitude = new Vector2(320f, 400f);
 
         [Header("Episodes")]
         [Tooltip("Seconds of flight before an episode is cut short.")]
