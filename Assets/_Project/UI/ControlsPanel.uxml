@@ -56,6 +56,11 @@
                 <ui:Label text="RIGHT STICK" class="controls-key controls-key--gamepad" />
                 <ui:Label text="ARROWS" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
+            <ui:VisualElement name="action-Padlock" class="controls-row">
+                <ui:Label text="PADLOCK (COCKPIT)" class="controls-action" />
+                <ui:Label text="R3" class="controls-key controls-key--gamepad" />
+                <ui:Label text="C" class="controls-key controls-key--keyboard" />
+            </ui:VisualElement>
             <ui:VisualElement name="action-Pause" class="controls-row">
                 <ui:Label text="PAUSE" class="controls-action" />
                 <ui:Label text="OPTIONS" class="controls-key controls-key--gamepad" />
