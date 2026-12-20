@@ -415,7 +415,7 @@ namespace FlightSimulator.AI
 
         /// <summary>
         /// Instantiates a plane under the inactive holder, sets it up and then lets it wake up in the arena.
-        /// An agent's team is set here, before the agent wakes up and tells ML-Agents which team it is on.
+        /// An agent's team and home are set here, before the agent wakes up and tells ML-Agents which team it is on.
         /// </summary>
         private GameObject Spawn(GameObject prefab, Vector3 localPosition, Quaternion localRotation, string planeName,
             WaypointCircuit route, int team = AgentTeam)
@@ -428,6 +428,13 @@ namespace FlightSimulator.AI
             if (behavior != null)
             {
                 behavior.TeamId = team;
+            }
+
+            // The agent sees which way the centre of the arena is, so the edge is not a wall it cannot see.
+            PlaneAgent agent = plane.GetComponent<PlaneAgent>();
+            if (agent != null)
+            {
+                agent.Home = transform;
             }
 
             WaypointPilot pilot = plane.GetComponent<WaypointPilot>();
