@@ -13,11 +13,11 @@ namespace FlightSimulator.Cockpit
     /// and nothing casts shadows.
     ///
     /// Positions are in the plane's axes (x right, y up, z forward), around
-    /// <see cref="EyePosition"/>, which must match the cockpit camera's follow offset.
+    /// <see cref="EyePosition"/>, where <see cref="FlightSimulator.Cameras.CockpitHead"/> puts the cockpit camera.
     /// </summary>
     public static class CockpitModel
     {
-        /// <summary>Where the pilot's eyes are, in the plane's axes. Same as the cockpit camera's offset.</summary>
+        /// <summary>Where the pilot's eyes are, in the plane's axes, with the head still.</summary>
         public static Vector3 EyePosition => PlaneMeshBuilder.EyePosition;
 
         /// <summary>
