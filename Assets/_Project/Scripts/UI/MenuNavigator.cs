@@ -154,8 +154,11 @@ namespace FlightSimulator.UI
             }
 
             // One step per push: the stick has to come back to the middle before it moves again.
+            // Only the stronger axis counts, so a diagonal either moves the selection or adjusts
+            // the selected button, never both at once.
             Vector2 stick = navigate.ReadValue<Vector2>();
-            int step = stick.y > StickThreshold ? -1 : stick.y < -StickThreshold ? 1 : 0;
+            bool vertical = Mathf.Abs(stick.y) >= Mathf.Abs(stick.x);
+            int step = !vertical ? 0 : stick.y > StickThreshold ? -1 : stick.y < -StickThreshold ? 1 : 0;
             if (step != 0 && step != lastStep)
             {
                 MoveSelection(step);
@@ -163,7 +166,7 @@ namespace FlightSimulator.UI
 
             lastStep = step;
 
-            int sideStep = stick.x > StickThreshold ? 1 : stick.x < -StickThreshold ? -1 : 0;
+            int sideStep = vertical ? 0 : stick.x > StickThreshold ? 1 : stick.x < -StickThreshold ? -1 : 0;
             if (sideStep != 0 && sideStep != lastSideStep)
             {
                 adjusts[selected]?.Invoke(sideStep);

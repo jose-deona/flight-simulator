@@ -456,7 +456,6 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   throttleChangeRate: 0.5
   startThrottle: 0
-  invertPitch: 0
 --- !u!114 &516192367
 MonoBehaviour:
   m_ObjectHideFlags: 0
