@@ -624,10 +624,14 @@ MonoBehaviour:
   frameMaterial: {fileID: 2100000, guid: 46eebe382018469699e3c9549671573f, type: 2}
   screenMaterial: {fileID: 2100000, guid: 8cbdcc5413a64166a2d2e63ecd785514, type: 2}
   glassMaterial: {fileID: 2100000, guid: 193f60aff9f24a36910d4a2fb3688613, type: 2}
+  hudMaterial: {fileID: 2100000, guid: 9b4d1f7e3a5c4b2d8e6f0a1c3b5d7e9f, type: 2}
   instrumentTheme: {fileID: -4733365628477956816, guid: 8c529f891cce4480b5c9a58786b1ade5, type: 3}
   panelResolution: {x: 1280, y: 320}
   instrumentSize: 240
   panelSharpness: 2
+  hudResolution: 1536
+  hudHalfFieldOfView: 22
+  hudDistance: 1000
 --- !u!1 &7700000001
 GameObject:
   m_ObjectHideFlags: 0

@@ -22,10 +22,11 @@ namespace FlightSimulator.Cockpit
 
         /// <summary>
         /// Builds the cockpit under <paramref name="plane"/> and returns its root. The screen gets
-        /// <paramref name="screenMaterial"/>, the head-up display <paramref name="glassMaterial"/>
-        /// and everything else <paramref name="frameMaterial"/>.
+        /// <paramref name="screenMaterial"/>, the glass of the head-up display <paramref name="glassMaterial"/>
+        /// and everything else <paramref name="frameMaterial"/>. <paramref name="hudGlass"/> is that
+        /// glass, a quad, which the <see cref="HeadUpDisplay"/> is seen through.
         /// </summary>
-        public static GameObject Build(Transform plane, Material frameMaterial, Material screenMaterial, Material glassMaterial)
+        public static GameObject Build(Transform plane, Material frameMaterial, Material screenMaterial, Material glassMaterial, out Transform hudGlass)
         {
             var root = new GameObject("Cockpit");
             root.transform.SetParent(plane, false);
@@ -50,12 +51,21 @@ namespace FlightSimulator.Cockpit
             // does not show where the dashboard used to hide it.
             Box(parent, "Leg Well", new Vector3(0f, 0.5f, 2.55f), new Vector3(0.8f, 0.04f, 1.15f), frameMaterial);
 
-            // The head-up display on the glare shield: a tilted pane of glass in a thin frame, in the
-            // line of sight. The HUD symbols themselves are drawn on the screen by the game's HUD.
-            Bar(parent, "HUD Left Post", new Vector3(-0.11f, 0.71f, 3.0f), new Vector3(-0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
-            Bar(parent, "HUD Right Post", new Vector3(0.11f, 0.71f, 3.0f), new Vector3(0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
-            Bar(parent, "HUD Top", new Vector3(-0.11f, 0.86f, 2.95f), new Vector3(0.11f, 0.86f, 2.95f), 0.012f, frameMaterial);
-            Pane(parent, "HUD Glass", new Vector3(0f, 0.785f, 2.975f), new Vector2(0.21f, 0.155f), -18f, glassMaterial);
+            // The head-up display on the glare shield: a pane of glass leaning back towards the pilot
+            // in a thin frame, in the line of sight. From the eye it spans about 17 degrees either
+            // side of the nose, from 14 degrees below it to 9 above: a little wider than a real
+            // fighter's HUD, so the symbols are big enough to read on a monitor. The symbols are
+            // projected on it by the HeadUpDisplay.
+            var glassBottom = new Vector3(0f, 0.715f, 2.99f);
+            var glassTop = new Vector3(0f, 1.03f, 2.89f);
+            const float glassHalfWidth = 0.23f;
+            var side = new Vector3(glassHalfWidth, 0f, 0f);
+            Bar(parent, "HUD Left Post", glassBottom - side, glassTop - side, 0.012f, frameMaterial);
+            Bar(parent, "HUD Right Post", glassBottom + side, glassTop + side, 0.012f, frameMaterial);
+            Bar(parent, "HUD Top", glassTop - side, glassTop + side, 0.012f, frameMaterial);
+            Vector3 glassSpan = glassTop - glassBottom;
+            float lean = -Mathf.Atan2(-glassSpan.z, glassSpan.y) * Mathf.Rad2Deg;
+            hudGlass = Pane(parent, "HUD Glass", (glassBottom + glassTop) * 0.5f, new Vector2(glassHalfWidth * 2f, glassSpan.magnitude), lean, glassMaterial);
 
             // Side consoles along the seat, and the side stick on the right one.
             Box(parent, "Left Console", new Vector3(-0.3f, 0.56f, 2.25f), new Vector3(0.14f, 0.12f, 1.1f), frameMaterial);
@@ -97,12 +107,13 @@ namespace FlightSimulator.Cockpit
         }
 
         /// <summary>A quad facing the pilot, leaning back by <paramref name="tilt"/> degrees.</summary>
-        private static void Pane(Transform parent, string name, Vector3 centre, Vector2 size, float tilt, Material material)
+        private static Transform Pane(Transform parent, string name, Vector3 centre, Vector2 size, float tilt, Material material)
         {
             Transform pane = Primitive(PrimitiveType.Quad, parent, name, material);
             pane.localPosition = centre;
             pane.localRotation = Quaternion.Euler(tilt, 0f, 0f);
             pane.localScale = new Vector3(size.x, size.y, 1f);
+            return pane;
         }
 
         private static Transform Primitive(PrimitiveType type, Transform parent, string name, Material material)
