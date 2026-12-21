@@ -1,4 +1,5 @@
 using System;
+using FlightSimulator.Game;
 using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,9 @@ namespace FlightSimulator.UI
     /// (OptionsPanel.uxml) placed in both with an Instance, like the <see cref="ControlsPanel"/>.
     /// Each row shows one of the <see cref="GameSettings"/>: up and down move between them, left
     /// and right change the selected one, and Cross / Enter or a click changes it too (the volume
-    /// goes up a step and wraps round to 0). Every change applies at once; the settings are written
+    /// goes up a step and wraps round to 0, the difficulty to the next level). Every change applies at
+    /// once, except the difficulty, which a match reads when it starts: changed from the pause menu,
+    /// it says it counts from the next mission. The settings are written
     /// to disk when the screen closes. Back, Circle or Esc close it and hand control back to the menu.
     ///
     /// Not a component: the menu that owns it creates it with <see cref="Find"/>, opens it from a
@@ -32,6 +35,7 @@ namespace FlightSimulator.UI
         private readonly Label vibration;
         private readonly Label invertPitch;
         private readonly Label pauseOnFocusLoss;
+        private readonly Label difficulty;
 
         private OptionsPanel(VisualElement panel, Action closed)
         {
@@ -42,8 +46,10 @@ namespace FlightSimulator.UI
             vibration = panel.Q<Label>("option-vibration-value");
             invertPitch = panel.Q<Label>("option-invert-pitch-value");
             pauseOnFocusLoss = panel.Q<Label>("option-pause-on-focus-loss-value");
+            difficulty = panel.Q<Label>("option-difficulty-value");
 
             menu = new MenuNavigator(SelectedClass);
+            menu.Add(panel.Q<Button>("option-difficulty"), () => GameSettings.Difficulty = NextDifficulty(GameSettings.Difficulty), step => GameSettings.Difficulty = StepDifficulty(GameSettings.Difficulty, step));
             menu.Add(panel.Q<Button>("option-volume"), () => SetVolume(NextVolume(GameSettings.Volume)), step => SetVolume(GameSettings.Volume + step * VolumeStep));
             menu.Add(panel.Q<Button>("option-vibration"), () => GameSettings.Vibration = !GameSettings.Vibration, _ => GameSettings.Vibration = !GameSettings.Vibration);
             menu.Add(panel.Q<Button>("option-invert-pitch"), () => GameSettings.InvertPitch = !GameSettings.InvertPitch, _ => GameSettings.InvertPitch = !GameSettings.InvertPitch);
@@ -70,8 +76,8 @@ namespace FlightSimulator.UI
             VisualElement panel = root?.Q<VisualElement>(PanelName);
             string[] needed =
             {
-                "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "options-back-button",
-                "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value",
+                "option-difficulty", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "options-back-button",
+                "option-difficulty-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value",
             };
 
             if (panel == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -90,6 +96,18 @@ namespace FlightSimulator.UI
         {
             float next = Mathf.Round(current / VolumeStep) * VolumeStep + VolumeStep;
             return next > 1f + VolumeStep * 0.5f ? 0f : Mathf.Min(next, 1f);
+        }
+
+        /// <summary>The difficulty after one press: the next level, and back to Easy after Hard.</summary>
+        public static Difficulty NextDifficulty(Difficulty current)
+        {
+            return current >= Difficulty.Hard ? Difficulty.Easy : current + 1;
+        }
+
+        /// <summary>The difficulty one step left (-1) or right (+1), stopping at Easy and Hard.</summary>
+        public static Difficulty StepDifficulty(Difficulty current, int step)
+        {
+            return (Difficulty)Mathf.Clamp((int)current + step, (int)Difficulty.Easy, (int)Difficulty.Hard);
         }
 
         /// <summary>Shows the screen with the first row selected. Presses are ignored for <paramref name="inputDelay"/> seconds.</summary>
@@ -158,6 +176,11 @@ namespace FlightSimulator.UI
             vibration.text = OnOff(GameSettings.Vibration);
             invertPitch.text = OnOff(GameSettings.InvertPitch);
             pauseOnFocusLoss.text = OnOff(GameSettings.PauseOnFocusLoss);
+
+            // In the pause menu, a difficulty other than the match's waits for the next mission.
+            MatchManager match = UnityEngine.Object.FindAnyObjectByType<MatchManager>();
+            string level = GameSettings.Difficulty.ToString().ToUpperInvariant();
+            difficulty.text = match != null && match.Difficulty != GameSettings.Difficulty ? $"{level} (NEXT MISSION)" : level;
         }
 
         private static string OnOff(bool value) => value ? "ON" : "OFF";

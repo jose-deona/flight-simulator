@@ -88,6 +88,12 @@ namespace FlightSimulator.Game
         /// <summary>The player's lives, or null when the scene has none.</summary>
         public PlayerLives Player => player;
 
+        /// <summary>
+        /// The difficulty this match is flown at, read from <see cref="GameSettings"/> when it starts.
+        /// Changing the setting during the match counts from the next one.
+        /// </summary>
+        public Difficulty Difficulty { get; private set; }
+
         /// <summary>Seconds played, stopping when the result is decided.</summary>
         public float MatchTime => (IsDecided ? decidedTime : Time.time) - startTime;
 
@@ -98,6 +104,7 @@ namespace FlightSimulator.Game
             // A match that was left frozen (by a crash in the editor, say) must not start frozen.
             ResumeTime();
             startTime = Time.time;
+            Difficulty = GameSettings.Difficulty;
 
             if (player == null)
             {
