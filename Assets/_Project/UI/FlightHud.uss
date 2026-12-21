@@ -352,6 +352,11 @@
     display: none;
 }
 
+/* Shown on the glass of the head-up display in the cockpit instead. */
+.hud--cockpit .on-hud {
+    display: none;
+}
+
 .hud--cockpit .minimap {
     display: none;
 }

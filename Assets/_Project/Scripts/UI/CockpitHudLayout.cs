@@ -6,9 +6,10 @@ namespace FlightSimulator.UI
 {
     /// <summary>
     /// Changes the HUD layout in the cockpit view, so nothing is shown twice: the cockpit
-    /// instruments already show the speed, altitude, heading and minimap, so the HUD hides them
-    /// and keeps the rest (angle of attack, throttle, health, missiles, crosshair, lock marker and
-    /// warnings). It only adds a class to the HUD root; the style sheet decides what hides.
+    /// instruments already show the speed, altitude, heading and minimap, and the head-up display
+    /// on the glass shows the angle of attack, throttle, weapons, crosshair, target box and
+    /// warnings, so the screen keeps only the health, lives, enemies and score. It only adds a
+    /// class to the HUD root; the style sheet decides what hides.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class CockpitHudLayout : MonoBehaviour
