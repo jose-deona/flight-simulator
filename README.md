@@ -29,7 +29,7 @@ Assets/
     Scripts/
       Flight/    flight model, player controls and control surface animation
       Cameras/   Cinemachine camera helpers (chase, look-around, cockpit view) and the minimap camera
-      Cockpit/   3D cockpit and its instruments
+      Cockpit/   3D cockpit, its instruments and the head-up display
       City/      city generator and destructible buildings
       Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
@@ -44,6 +44,7 @@ Assets/
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD
     Materials/
+    Shaders/            HudProjection, which draws the head-up display at infinity through its glass
     Models/
     Audio/
     Input/              Input System actions
@@ -121,6 +122,22 @@ The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml
 Triangle (or V) switches between the chase camera and the cockpit. The cockpit is framed like a fighter's: the edge of the glare shield is 15 degrees below the line of sight and the instruments sit under it in the lower third of the view, so the pilot sees mostly sky, with the glass of the head-up display on top of the glare shield. `PlaneCockpit` builds it from primitives (`CockpitModel`) and draws the instruments with UI Toolkit into one texture (`InstrumentPanel`), at twice its layout size and with mipmaps so the small labels stay sharp.
 
 ![The cockpit view over the city](Docs/cockpit-view.png)
+
+#### The head-up display
+
+The HUD works like a fighter's: its symbols are focused at infinity and seen only through the glass on the glare shield. Each symbol lies on what it marks, whichever way the pilot's head moves. It shows:
+
+- the gun cross straight ahead of the nose;
+- the flight path marker where the plane is really going, below the nose by the angle of attack and to the side in a skid;
+- the pitch ladder, a rung every 5 degrees, solid above the horizon and dashed below it, turning with the roll;
+- the speed (km/h) and altitude (m) in boxes, with the g, Mach number and angle of attack under the speed and the throttle under the altitude;
+- the heading tape, and the missiles, flares and gun state;
+- the most urgent warning (MISSILE, LOCKED, LOCK, STALL or OVERHEAT);
+- a box on the plane being locked. The box closes in while the lock builds, has a diamond once locked and shows the range in km under it. When that plane is off the glass, a line from the gun cross points to it, with how many degrees away it is.
+
+![The head-up display in level flight, with the target box on an enemy 1.4 km away, and pulling 4 g in a climbing turn](Docs/cockpit-hud.png)
+
+`HudSymbology` draws the symbols with UI Toolkit into a texture. The texture is a window of the sky 22 degrees around the nose, so a direction a degrees right of and b degrees above the nose lands at (tan a, tan b). `HeadUpDisplay` puts that texture on a quad 1 km ahead of the plane, in the plane's own axes. The `HudProjection` shader keeps only the pixels whose line from the eye crosses the glass. The glass is given in the same axes as the quad, so it never has to be updated. The shader works for each eye on its own, so the display is ready for VR as it is. In the cockpit view the screen HUD keeps only what a pilot would not see on the glass: health, lives, enemies and score.
 
 `CockpitHead` moves the pilot's head, which the cockpit camera follows:
 

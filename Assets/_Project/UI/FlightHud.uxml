@@ -1,17 +1,17 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="FlightHud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-        <ui:Label name="stall-warning" text="STALL" class="stall-warning" />
+        <ui:Label name="stall-warning" text="STALL" class="stall-warning on-hud" />
         <ui:Label name="crash-message" text="CRASHED" class="crash-message" />
-        <ui:VisualElement class="threat-warnings" picking-mode="Ignore">
+        <ui:VisualElement class="threat-warnings on-hud" picking-mode="Ignore">
             <ui:Label name="lock-warning" text="LOCK" class="lock-warning" />
             <ui:Label name="missile-warning" text="MISSILE" class="missile-warning" />
             <ui:Label name="overheat-warning" text="OVERHEAT" class="overheat-warning" />
         </ui:VisualElement>
-        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore">
+        <ui:VisualElement name="crosshair" class="crosshair on-hud" picking-mode="Ignore">
             <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="target-marker" class="target-marker" picking-mode="Ignore" />
+        <ui:VisualElement name="target-marker" class="target-marker on-hud" picking-mode="Ignore" />
         <ui:VisualElement class="panel">
             <ui:VisualElement class="readout readout--on-instruments">
                 <ui:Label text="SPD" class="readout-label" />
@@ -28,12 +28,12 @@
                 <ui:Label name="heading-value" text="000" class="readout-value" />
                 <ui:Label text="°" class="readout-unit" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout on-hud">
                 <ui:Label text="AOA" class="readout-label" />
                 <ui:Label name="aoa-value" text="0" class="readout-value" />
                 <ui:Label text="°" class="readout-unit" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout on-hud">
                 <ui:Label text="THR" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="throttle-fill" class="throttle-fill" />
@@ -46,21 +46,21 @@
                     <ui:VisualElement name="health-fill" class="health-fill" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout on-hud">
                 <ui:Label text="MSL" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="missile-reload" class="missile-reload" />
                 </ui:VisualElement>
                 <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout on-hud">
                 <ui:Label text="FLR" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="flare-reload" class="flare-reload" />
                 </ui:VisualElement>
                 <ui:Label name="flare-count" text="-" class="readout-unit flare-count" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout on-hud">
                 <ui:Label text="GUN" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="gun-heat-fill" class="gun-heat-fill" />

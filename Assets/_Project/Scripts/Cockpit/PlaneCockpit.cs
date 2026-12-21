@@ -7,8 +7,9 @@ namespace FlightSimulator.Cockpit
 {
     /// <summary>
     /// The 3D cockpit of a plane: builds the model around the pilot's eye with
-    /// <see cref="CockpitModel"/> and an <see cref="InstrumentPanel"/> on its dashboard screen with
-    /// the artificial horizon, compass, airspeed, altitude and minimap, all fed by the plane's
+    /// <see cref="CockpitModel"/>, an <see cref="InstrumentPanel"/> on its dashboard screen with
+    /// the artificial horizon, compass, airspeed, altitude and minimap, and the
+    /// <see cref="HeadUpDisplay"/> on the glass above it, all fed by the plane's
     /// <see cref="PlaneController"/>.
     ///
     /// It is only shown, and the instruments only updated, while the player is in the cockpit
@@ -26,6 +27,9 @@ namespace FlightSimulator.Cockpit
         [Tooltip("Transparent material for the glass of the head-up display, such as the canopy's.")]
         [SerializeField] private Material glassMaterial;
 
+        [Tooltip("Material with the HudProjection shader, which draws the head-up display's symbols at infinity through its glass.")]
+        [SerializeField] private Material hudMaterial;
+
         [Tooltip("Runtime UI theme (UnityDefaultRuntimeTheme), which gives the instrument labels their font.")]
         [SerializeField] private ThemeStyleSheet instrumentTheme;
 
@@ -38,9 +42,20 @@ namespace FlightSimulator.Cockpit
         [Tooltip("Width and height of each instrument on the texture, in pixels.")]
         [SerializeField, Min(64f)] private float instrumentSize = 240f;
 
+        [Header("Head-up display")]
+        [Tooltip("Width and height of the texture the HUD symbols are drawn into, in pixels.")]
+        [SerializeField, Range(256, 2048)] private int hudResolution = 1536;
+
+        [Tooltip("Degrees from the nose to an edge of the HUD symbols: a little more than the glass shows, so the head can move.")]
+        [SerializeField, Range(10f, 30f)] private float hudHalfFieldOfView = 22f;
+
+        [Tooltip("How far ahead the HUD symbols are drawn, in metres: far enough for both eyes to see them at infinity.")]
+        [SerializeField, Min(100f)] private float hudDistance = 1000f;
+
         private PlaneController plane;
         private GameObject model;
         private InstrumentPanel panel;
+        private HeadUpDisplay hud;
         private Material screenInstance;
         private CameraViewSwitcher views;
         private bool shown;
@@ -52,9 +67,9 @@ namespace FlightSimulator.Cockpit
         {
             plane = GetComponent<PlaneController>();
 
-            if (frameMaterial == null || screenMaterial == null || glassMaterial == null || instrumentTheme == null)
+            if (frameMaterial == null || screenMaterial == null || glassMaterial == null || hudMaterial == null || instrumentTheme == null)
             {
-                Debug.LogError($"{name}: PlaneCockpit needs the frame, screen and glass materials and the instrument theme assigned.", this);
+                Debug.LogError($"{name}: PlaneCockpit needs the frame, screen, glass and HUD materials and the instrument theme assigned.", this);
                 enabled = false;
                 return;
             }
@@ -70,7 +85,8 @@ namespace FlightSimulator.Cockpit
 
             // Own copy of the material, so its texture is this cockpit's panel.
             screenInstance = new Material(screenMaterial) { name = "Cockpit Screen", mainTexture = panel.Texture };
-            model = CockpitModel.Build(transform, frameMaterial, screenInstance, glassMaterial);
+            model = CockpitModel.Build(transform, frameMaterial, screenInstance, glassMaterial, out Transform hudGlass);
+            hud = HeadUpDisplay.Create(plane, hudGlass, hudMaterial, instrumentTheme, hudResolution, hudHalfFieldOfView, hudDistance);
             Show(false);
         }
 
@@ -102,6 +118,11 @@ namespace FlightSimulator.Cockpit
             if (model != null)
             {
                 model.SetActive(inCockpit);
+            }
+
+            if (hud != null)
+            {
+                hud.Show(inCockpit);
             }
         }
 
