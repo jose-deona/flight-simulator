@@ -114,7 +114,7 @@ The match can be paused at any moment with Options (Start on other controllers) 
 
 The three menus share `MenuNavigator`, a plain C# class (not a component) that owns the navigate and submit actions and the selected button. It keeps its own selection instead of UI Toolkit's focus, so the stick, the d-pad, the arrows and the mouse move the same highlight, and it runs on unscaled time so it also works on the frozen pause and end screens. A new menu only adds its buttons with `Add` and calls `Open` and `Tick`. The Controls screen, also in the pause menu, is one template (`ControlsPanel.uxml`) placed in both menus with an `Instance`, driven by `ControlsPanel`, another plain class with its own `MenuNavigator`. While it is open the menu stops reading the buttons, and Back, Circle or Esc return to it. Each row of its table is named after an action (`action-FireGun`, say) and `ControlsPanel` fills in the keys from the bindings of `PlaneControls`, naming the controller's buttons as on a PlayStation pad, so the table follows any change of the controls. The text in the template is only a fallback for a menu with no actions asset.
 
-The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch and pause when the window loses focus. Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match) and sets the saved volume on the `AudioListener` before the first scene loads.
+The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch and pause when the window loses focus. Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
 
 ### The cockpit view
 
@@ -131,6 +131,28 @@ Triangle (or V) switches between the chase camera and the cockpit. The cockpit i
 `GForceVision` shows what high g does to the pilot's eyes, in the cockpit only. Above 6 g the blood slowly drains from the head: the colours fade, the view closes into a tunnel and then goes black. Held at 9 g, the view greys out after about 3 seconds, is a tunnel at 5 and black at 8. Below −1.5 g the view turns red instead (redout). Both clear in about 3 seconds once the g goes away. It is a URP post-processing volume (vignette and colour adjustments) that the script makes and drives.
 
 ![Holding 9 g: the view greys out, closes into a tunnel and then blacks out](Docs/cockpit-g-effects.png)
+
+### Difficulty
+
+The difficulty picks how good the two enemy pilots are. They do not cheat at any level: there are no extra lives or damage, the same planes and weapons fly by the same physics. Each level is the same network taken from a different point of its training, an ONNX model in `Assets/_Project/ML` that `EnemyBrains`, on the `Match` object of `CityScene`, gives every agent when the match starts:
+
+| Level | Brain | Training it had |
+| --- | --- | --- |
+| Easy | `PlaneAgent-Easy.onnx` | the end of `aero-4` (5 M steps): it flies well and has fought drones, but never another pilot |
+| Normal | `PlaneAgent-Normal.onnx` | `duel-2` at 1.5 M steps, halfway through the self-play duels |
+| Hard | `PlaneAgent.onnx` | the end of `duel-2` (2.5 M steps), the same brain as before there were levels |
+
+To pick them, the checkpoints of both runs were flown in `CityScene` against a scripted player that turns hard at full throttle and reverses its turn every 3 to 8 seconds, in 3-minute fights:
+
+| Level | Fights | Player's lives taken (of 3) | Player out of lives | Enemy crashes |
+| --- | --- | --- | --- | --- |
+| Easy | 7 | 0.7 per fight | never | 0 |
+| Normal | 7 | 1.9 per fight | 2 times, in about 2:40 | 2 |
+| Hard | 7 | 2.7 per fight | 6 times, in about 2:00 | 2 |
+
+Earlier snapshots of `duel-2` (0.25 M and 0.75 M steps) did no better than Easy, which matches the ELO rating, flat for the first 0.4 M steps. A player who flies straight loses at every level, in about 90 seconds, so the levels only show once the player fights back.
+
+The pause and end screens show the level of the match, and each level keeps its own best score, so a score on Easy never stands as the record for Hard. Normal keeps the best score from before there were levels. Changing the level from the pause menu counts from the next mission, and the Options screen says so next to it.
 
 ## Training the AI
 
@@ -215,7 +237,7 @@ Then open http://localhost:6006 to see the reward and loss curves of every run. 
 
 ![Learning curves of the enemy pilots: the curriculum against drones and the ELO rating of the self-play duels](Docs/ai-training.png)
 
-`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots. It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once:
+`Assets/_Project/ML/PlaneAgent.onnx` is the brain of the enemy pilots on Hard; Easy and Normal fly earlier snapshots of the same training (see [Difficulty](#difficulty)). It was trained in two runs on the fighter's aerodynamic model, with four arenas training at once:
 
 1. **`aero-4`, 5 million steps of the curriculum** in `Training/PlaneAgent.yaml`. The agent learned to stay in the air in 0.77 M steps, chased and shot down one drone by 2.2 M, two by 2.5 M, and spent the rest of the run fighting two armed drones that fire back, at a mean reward of about 2.
 2. **`duel-2`, 2.5 million steps of self-play duels**, started from `aero-4`. The rating stays at 1200 for the first 0.4 M steps, while the agent meets for the first time an opponent as good as itself, and then climbs steadily to about 1,400. The run was stopped there and the game uses its last snapshot.
