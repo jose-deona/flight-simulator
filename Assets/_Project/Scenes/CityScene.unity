@@ -1502,6 +1502,7 @@ GameObject:
   - component: {fileID: 1800000101}
   - component: {fileID: 1800000102}
   - component: {fileID: 1800000103}
+  - component: {fileID: 1800000104}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -1558,6 +1559,21 @@ MonoBehaviour:
   parTime: 300
   pointsPerSecondUnderPar: 2
   city: {fileID: 1300000212}
+--- !u!114 &1800000104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e2b4c1d8f3a4b7e9c5d1a2f3e4b5c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.EnemyBrains
+  easy: {fileID: 5022602860645237092, guid: b3e5a1c7d9f24e6b8a0c2d4e6f8a1b3c, type: 3}
+  normal: {fileID: 5022602860645237092, guid: c4f6b2d8e0a35f7c9b1d3e5f7a9b2c4d, type: 3}
+  hard: {fileID: 5022602860645237092, guid: 691b42359e9f470b8520c8619da3a628, type: 3}
 --- !u!1 &1800000110
 GameObject:
   m_ObjectHideFlags: 0
