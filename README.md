@@ -1,6 +1,48 @@
 # Flight Simulator
 
-Final project for Programming Paradigms and Techniques (ICAI). An aerial combat simulator built in Unity over a city generated from building templates, where crashing into a building destroys it and enemy planes are controlled by agents trained with ML-Agents.
+**A jet fighter dogfight over a city that is new every match, built in Unity 6.** The fighter flies on real aerodynamics through a fly-by-wire flight computer, the enemy pilots learned to fight by reinforcement learning with ML-Agents, the buildings come down where they are hit, and it is made to be played with a PlayStation controller that rumbles, lights up and stiffens its triggers with the plane.
+
+<p align="center">
+  <img src="Docs/showcase-dogfight.gif" width="800" alt="Chasing a drone over the city and shooting it down">
+</p>
+
+Final project for Programming Paradigms and Techniques at ICAI, Universidad Pontificia Comillas, by José de Oña and José Herrera Ortiz.
+
+## Highlights
+
+- **A real flight model.** Lift, drag and the stall come from the angle of attack and the air density, and the fly-by-wire turns the stick into g, up to 9 g. A hard turn bleeds speed, and the fighter's energy-manoeuvrability diagram was checked by flying the model itself. See [Architecture](#architecture).
+- **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
+- **A procedural, destructible city.** Every match and every retry builds a different city from a random seed, at a random time of day, and a crash or a missile brings a building down. See [Playing a match](#playing-a-match).
+- **A fighter cockpit with a head-up display at infinity.** The flight path marker, pitch ladder and target box are projected on the glass and stay on the world behind it, and the pilot can look around and padlock a target. See [The cockpit view](#the-cockpit-view).
+- **Made for the DualSense.** Rumble, lightbar, player LEDs and adaptive triggers, written straight to the controller's output report. See [Architecture](#architecture).
+- **No asset files.** The planes are generated in code and every sound is synthesized, with 3D Doppler and sound delayed by its distance.
+
+<table>
+  <tr>
+    <td><img src="Docs/showcase-cockpit.gif" alt="An enemy in the target box of the head-up display, seen from the cockpit"></td>
+    <td><img src="Docs/showcase-city.gif" alt="A low turn between the towers of the city"></td>
+  </tr>
+</table>
+
+## How to play
+
+1. Install Git LFS (`git lfs install`), clone the repository and open it in Unity `6000.6.7f1`.
+2. Open the `MainMenu` scene and press Play.
+
+| Action | PlayStation controller | Keyboard and mouse |
+|---|---|---|
+| Pitch and roll | Left stick | W / S and A / D |
+| Rudder | L1 / R1 | Q / E |
+| Throttle | L2 / R2 | Ctrl / Shift |
+| Gun | Square | Space |
+| Missile (once locked) | Circle | F |
+| Flares | Cross | X |
+| Look around | Right stick | Arrows, or hold the right mouse button |
+| Padlock the target | R3 | C |
+| Cockpit or chase view | Triangle | V |
+| Pause | Options | Esc |
+
+Shoot down the two trained pilots and the five drones before your three lives run out.
 
 ## Requirements
 
@@ -304,3 +346,7 @@ GitHub does not enforce branch protection on this private repository, so these r
 4. Enemy AI with ML-Agents trained through a curriculum
 5. Full game loop (main menu, lives and respawn, end screens, pause and score)
 6. Optional: local multiplayer (split screen) and VR headset support
+
+## License
+
+The code is released under the [MIT License](LICENSE).
