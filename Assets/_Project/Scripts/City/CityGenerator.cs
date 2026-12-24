@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FlightSimulator.Settings;
 using UnityEngine;
 
 namespace FlightSimulator.City
@@ -95,7 +96,7 @@ namespace FlightSimulator.City
 
         /// <summary>
         /// Removes the current city, if any, and builds a new one, from a new random seed or from
-        /// the seed set in the Inspector (see <see cref="randomSeed"/>).
+        /// the seed set in the Inspector (see <see cref="randomSeed"/>), unless <see cref="MatchWorld"/> has one.
         /// </summary>
         public void Generate()
         {
@@ -108,7 +109,8 @@ namespace FlightSimulator.City
 
             // UnityEngine.Random is seeded differently every time the game starts, so it gives a new
             // seed for each city; the city itself keeps using its own System.Random from that seed.
-            Seed = randomSeed ? Random.Range(1, int.MaxValue) : seed;
+            // A world picked from outside (MatchWorld) comes first.
+            Seed = MatchWorld.SeedFor(WorldPart.City) ?? (randomSeed ? Random.Range(1, int.MaxValue) : seed);
             Debug.Log($"{name}: building the city from seed {Seed}.", this);
 
             var random = new System.Random(Seed);
