@@ -12,7 +12,8 @@ namespace FlightSimulator.UI
     /// the match is paused, under a short mission status (time, enemies, lives, score and city seed).
     /// Controls shows the <see cref="ControlsPanel"/> on top, and Options the <see cref="OptionsPanel"/>. Restart and Main menu throw the match
     /// away, so they ask first in the same box, with NO selected. Pressing Pause again resumes, or goes
-    /// back from the controls, the options or the question. Freezing the game and leaving the match are up to the
+    /// back from the controls, the options or the question. In a match shared with other players there is
+    /// no Restart, and the screen says that the others keep flying. Freezing the game and leaving the match are up to the
     /// MatchManager; this class only reads the button and shows the screen.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -92,6 +93,8 @@ namespace FlightSimulator.UI
             status = root?.Q<Label>("pause-status");
             question = root?.Q<Label>("pause-confirm-question");
             hint = root?.Q<Label>("pause-hint");
+            Label title = root?.Q<Label>("pause-title");
+            Label warning = root?.Q<Label>("pause-confirm-warning");
             Button no = root?.Q<Button>("confirm-no-button");
             Button yes = root?.Q<Button>("confirm-yes-button");
             Button resume = root?.Q<Button>("resume-button");
@@ -106,7 +109,7 @@ namespace FlightSimulator.UI
 
             // Fail fast, like the end screen: a renamed element or action would otherwise throw mid-match.
             if (match == null || pause == null || screen == null || status == null || resume == null || controlsButton == null || optionsButton == null || restart == null || mainMenu == null || controlsPanel == null || optionsPanel == null
-                || box == null || question == null || hint == null || no == null || yes == null)
+                || box == null || title == null || warning == null || question == null || hint == null || no == null || yes == null)
             {
                 Debug.LogError($"{name}: PauseMenu needs a MatchManager, the Game/Pause action, the pause-screen elements (with the confirm box) and the ControlsPanel and OptionsPanel templates in the UXML.", this);
                 enabled = false;
@@ -119,6 +122,16 @@ namespace FlightSimulator.UI
             menu.Add(optionsButton, ShowOptions);
             menu.Add(restart, () => Ask("RESTART THE MISSION?", match.Retry, RestartIndex));
             menu.Add(mainMenu, () => Ask("LEAVE TO THE MAIN MENU?", match.GoToMainMenu, MainMenuIndex));
+
+            if (match.IsShared)
+            {
+                title.text = "MENU";
+                warning.text = "YOU WILL LEAVE THE ONLINE GAME";
+            }
+
+            // The navigator skips disabled buttons, so a hidden Restart cannot be picked either.
+            restart.SetEnabled(match.CanRetry);
+            restart.style.display = match.CanRetry ? DisplayStyle.Flex : DisplayStyle.None;
 
             confirmMenu.Clear();
             confirmMenu.Add(no, CancelConfirm);
@@ -295,6 +308,12 @@ namespace FlightSimulator.UI
         private string StatusText(MatchManager pausedMatch)
         {
             int seconds = Mathf.FloorToInt(pausedMatch.MatchTime);
+            if (pausedMatch.IsShared)
+            {
+                string world = city != null ? $"      CITY {city.Seed}" : "";
+                return $"TIME {seconds / 60}:{seconds % 60:00}{world}\nTHE OTHERS KEEP FLYING";
+            }
+
             string line = $"TIME {seconds / 60}:{seconds % 60:00}      ENEMIES {pausedMatch.EnemiesLeft}/{pausedMatch.EnemyCount}";
             if (pausedMatch.Player != null)
             {

@@ -16,7 +16,8 @@ namespace FlightSimulator.Game
     ///
     /// It also owns pausing (<see cref="Pause"/>, <see cref="Resume"/>) and leaving the match
     /// (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every screen that offers those buttons
-    /// puts time back to normal before the scene changes.
+    /// puts time back to normal before the scene changes. In a match shared with other players
+    /// (<see cref="IsShared"/>) pausing only opens the menu: time belongs to everyone.
     /// </summary>
     public class MatchManager : MonoBehaviour
     {
@@ -78,6 +79,16 @@ namespace FlightSimulator.Game
         /// <summary>True between <see cref="Pause"/> and <see cref="Resume"/>.</summary>
         public bool IsPaused { get; private set; }
 
+        /// <summary>
+        /// True when other people are playing the same match. Pausing then lets go of the controls but
+        /// time and sound go on, losing the focus does not pause, and the match cannot be restarted from
+        /// here. Set it before the match starts.
+        /// </summary>
+        public bool IsShared { get; set; }
+
+        /// <summary>False when restarting would leave the other players behind.</summary>
+        public bool CanRetry => !IsShared;
+
         /// <summary>The match can be paused at any moment until the end screen is up.</summary>
         public bool CanPause => !HasEnded && !IsPaused;
 
@@ -118,7 +129,7 @@ namespace FlightSimulator.Game
 
             enemies.AddRange(FindObjectsByType<Enemy>());
             EnemiesLeft = enemies.Count;
-            if (enemies.Count == 0)
+            if (enemies.Count == 0 && !IsShared)
             {
                 Debug.LogWarning($"{name}: no Enemy in the scene, so the match cannot be won.", this);
             }
@@ -174,13 +185,16 @@ namespace FlightSimulator.Game
         // A batch-mode run (a test or a build server) never has the focus, so it would start paused.
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && pauseOnFocusLoss && GameSettings.PauseOnFocusLoss && !Application.isBatchMode)
+            if (!hasFocus && !IsShared && pauseOnFocusLoss && GameSettings.PauseOnFocusLoss && !Application.isBatchMode)
             {
                 Pause();
             }
         }
 
-        /// <summary>Freezes the match: time, sound and the player's controls. Does nothing once it has ended.</summary>
+        /// <summary>
+        /// Freezes the match: time, sound and the player's controls (only the controls when it is
+        /// <see cref="IsShared"/>). Does nothing once it has ended.
+        /// </summary>
         public void Pause()
         {
             if (!CanPause)
@@ -190,7 +204,11 @@ namespace FlightSimulator.Game
 
             IsPaused = true;
             inputWasEnabled = SetPlayerControls(false);
-            Freeze();
+            if (!IsShared)
+            {
+                Freeze();
+            }
+
             Paused?.Invoke(this);
         }
 
@@ -208,9 +226,14 @@ namespace FlightSimulator.Game
             Resumed?.Invoke(this);
         }
 
-        /// <summary>Plays the same scene again from the start.</summary>
+        /// <summary>Plays the same scene again from the start. Does nothing in a shared match.</summary>
         public void Retry()
         {
+            if (!CanRetry)
+            {
+                return;
+            }
+
             Scene scene = SceneManager.GetActiveScene();
             if (scene.buildIndex < 0)
             {

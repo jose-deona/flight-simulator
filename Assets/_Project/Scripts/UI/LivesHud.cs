@@ -9,7 +9,7 @@ namespace FlightSimulator.UI
     /// Lives part of the HUD: the lives left in the panel, and the time to the respawn under the
     /// CRASHED message while the wreck is on screen. Like <see cref="CombatHud"/> it sits next to
     /// <see cref="FlightHud"/> and shows the same plane; planes without <see cref="PlayerLives"/>
-    /// (the test scenes) show "-" and a plain CRASHED.
+    /// (the test scenes) show "-" and a plain CRASHED, and planes with unlimited lives show "-" too.
     /// </summary>
     [RequireComponent(typeof(UIDocument), typeof(FlightHud))]
     public class LivesHud : MonoBehaviour
@@ -67,7 +67,7 @@ namespace FlightSimulator.UI
                 shownSeconds = int.MinValue;
             }
 
-            int left = lives != null ? lives.Lives : -1;
+            int left = lives != null && !lives.IsUnlimited ? lives.Lives : -1;
             if (left != shownLives)
             {
                 shownLives = left;
