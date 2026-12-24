@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Online screen of MainMenu.uxml. The six letters of the code are added by OnlinePanel. -->
+    <Style src="OnlinePanel.uss" />
+    <ui:VisualElement name="online-panel" class="online-panel">
+        <ui:VisualElement name="online-box" class="online-box">
+            <ui:Label text="PLAY ONLINE" class="online-title" />
+            <ui:Label name="online-message" text="" class="online-message" />
+            <ui:VisualElement name="online-choices" class="online-choices">
+                <ui:Button name="online-create-button" text="CREATE GAME" class="online-button" />
+                <ui:Button name="online-join-button" text="JOIN GAME" class="online-button" />
+                <ui:Button name="online-back-button" text="BACK" class="online-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="online-letters" class="online-letters" />
+            <ui:Label name="online-hint" text="" class="online-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
