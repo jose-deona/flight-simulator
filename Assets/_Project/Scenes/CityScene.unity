@@ -1701,6 +1701,185 @@ MonoBehaviour:
   match: {fileID: 1800000102}
   controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   inputDelay: 0.2
+--- !u!114 &1300000107 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192385, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
+  m_PrefabInstance: {fileID: 1300000102}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a413d6cc65b487bad2d9207b366c186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.TargetLock
+--- !u!114 &1300000108 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192389, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
+  m_PrefabInstance: {fileID: 1300000102}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de771b9507074b7c9b540c024df8b753, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.FlareDispenser
+--- !u!114 &1300000109 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192384, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
+  m_PrefabInstance: {fileID: 1300000102}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bd916f0bda7478dbbe4bc2c8a38006d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.MissileLauncher
+--- !u!114 &1300000110 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192383, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
+  m_PrefabInstance: {fileID: 1300000102}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f439a95555c470c831209f94d3a0ae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.MachineGun
+--- !u!1 &1558811859
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1558811861}
+  - component: {fileID: 1558811860}
+  m_Layer: 0
+  m_Name: Online
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1558811860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558811859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 554f05776e41b1c4cb3168718633928a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineArena
+  player: {fileID: 1300000104}
+  match: {fileID: 1800000102}
+  soloObjects:
+  - {fileID: 1800000060}
+  - {fileID: 1800000050}
+  - {fileID: 1800000000}
+  - {fileID: 1800000010}
+  - {fileID: 1800000020}
+  - {fileID: 1800000030}
+  - {fileID: 1800000040}
+  soloComponents:
+  - {fileID: 1300000110}
+  - {fileID: 1300000109}
+  - {fileID: 1300000108}
+  - {fileID: 1300000107}
+  - {fileID: 1800000104}
+  - {fileID: 1800000103}
+  onlineObjects:
+  - {fileID: 1590790742}
+  startSpacing: 60
+--- !u!4 &1558811861
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558811859}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1590790745}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1590790742
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1590790745}
+  - component: {fileID: 1590790744}
+  - component: {fileID: 1590790743}
+  m_Layer: 5
+  m_Name: OnlineHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1590790743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1590790742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0f7689027fca4444af0fe99cd6f997e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineHud
+  tagHeight: 6
+  newsTime: 4
+--- !u!114 &1590790744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1590790742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 7290cf9367504d2fa5f0415a7f0fb1e4, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a03414c000648ed49b9513450d3a1665, type: 3}
+  m_SortingOrder: 0.5
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1590790745
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1590790742}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1558811861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1723,6 +1902,7 @@ SceneRoots:
   - {fileID: 1800000111}
   - {fileID: 1800000121}
   - {fileID: 1900000001}
+  - {fileID: 1558811861}
 --- !u!114 &8100000000
 MonoBehaviour:
   m_ObjectHideFlags: 0
