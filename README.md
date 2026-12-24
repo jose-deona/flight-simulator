@@ -336,7 +336,7 @@ To avoid scene merge conflicts, each person works in their own scene or in prefa
 - A Pull Request marked as draft is not reviewed or merged until it is marked as ready for review.
 - Each Pull Request links its issue (`Closes #n`, or `Refs #n` if it only covers part of it) and has the milestone and a label.
 
-GitHub does not enforce branch protection on this private repository, so these rules are an agreement within the team.
+GitHub protects `develop` and `main`: a Pull Request needs one approval before it can be merged. The rest of these rules are an agreement within the team.
 
 ## Roadmap
 

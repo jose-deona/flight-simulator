@@ -41,6 +41,11 @@ namespace FlightSimulator.Cockpit
         private static readonly Vector2 WarningPlace = new Vector2(0f, -7f);
         private const float HeadingTapeHeight = -12.5f;
 
+        // Room kept free of the pitch ladder around the heading tape, in degrees from its middle.
+        private const float TapeAreaHalfWidth = TapeHalfSpan * TapeScale + 1f;
+        private const float TapeAreaAbove = 2.3f;
+        private const float TapeAreaBelow = 0.9f;
+
         private static readonly string[] RungNumbers = BuildNumbers(90, n => n.ToString());
         private static readonly string[] HeadingNumbers = BuildNumbers(35, n => n.ToString("00"));
 
@@ -51,6 +56,9 @@ namespace FlightSimulator.Cockpit
 
         /// <summary>Largest tangent the texture shows, at its edges.</summary>
         private readonly float edgeTangent;
+
+        /// <summary>Part of the texture the heading tape takes, where the pitch ladder is not drawn.</summary>
+        private readonly Rect tapeArea;
 
         private readonly List<(Vector2 from, Vector2 to)> lines = new List<(Vector2, Vector2)>();
         private readonly List<(Vector2 from, Vector2 to)> dashedLines = new List<(Vector2, Vector2)>();
@@ -76,6 +84,11 @@ namespace FlightSimulator.Cockpit
             this.size = size;
             edgeTangent = Mathf.Tan(halfFieldOfView * Mathf.Deg2Rad);
             pixelsPerTangent = size * 0.5f / edgeTangent;
+
+            Vector2 tape = Degrees(0f, HeadingTapeHeight);
+            tapeArea = Rect.MinMaxRect(
+                tape.x - Pixels(TapeAreaHalfWidth), tape.y - Pixels(TapeAreaAbove),
+                tape.x + Pixels(TapeAreaHalfWidth), tape.y + Pixels(TapeAreaBelow));
 
             pickingMode = PickingMode.Ignore;
             style.position = Position.Absolute;
@@ -171,7 +184,8 @@ namespace FlightSimulator.Cockpit
         /// The pitch ladder: a long horizon line and a rung every 5 degrees above (solid) and below
         /// (dashed) it, numbered, with ticks at the ends pointing to the horizon. Each rung lies on
         /// its real angle above or below the horizon, centred on where the plane is going, so the
-        /// ladder turns with the roll and slides with the pitch by itself.
+        /// ladder turns with the roll and slides with the pitch by itself. It is cut out around the
+        /// heading tape, so the two are never drawn over each other.
         /// </summary>
         private void PitchLadder(in HudData data, Quaternion toPlane)
         {
@@ -212,32 +226,44 @@ namespace FlightSimulator.Cockpit
                     continue;
                 }
 
-                target.Add((leftOuter, leftInner));
-                target.Add((rightInner, rightOuter));
+                AddAroundTape(target, leftOuter, leftInner);
+                AddAroundTape(target, rightInner, rightOuter);
                 if (horizon)
                 {
                     continue;
                 }
+
+                // An end of the rung behind the heading tape gets no tick or number: they would be
+                // left on their own.
+                bool leftShown = !tapeArea.Contains(leftOuter);
+                bool rightShown = !tapeArea.Contains(rightOuter);
 
                 // Ticks at the ends, towards the horizon.
                 float tickRung = rung - Mathf.Sign(rung) * 0.9f;
                 if (RungPoint(tickRung, -outer, along, right, toPlane, out Vector2 leftTick)
                     && RungPoint(tickRung, outer, along, right, toPlane, out Vector2 rightTick))
                 {
-                    lines.Add((leftOuter, leftTick));
-                    lines.Add((rightOuter, rightTick));
+                    if (leftShown)
+                    {
+                        AddAroundTape(lines, leftOuter, leftTick);
+                    }
+
+                    if (rightShown)
+                    {
+                        AddAroundTape(lines, rightOuter, rightTick);
+                    }
                 }
 
                 // Numbers beyond both ends, turned with the rung.
                 Vector2 slope = rightOuter - leftOuter;
                 float angle = Mathf.Atan2(slope.y, slope.x) * Mathf.Rad2Deg;
                 string number = RungNumbers[Mathf.Abs(rung)];
-                if (RungPoint(rung, -outer - 2f, along, right, toPlane, out Vector2 leftNumber))
+                if (leftShown && RungPoint(rung, -outer - 2f, along, right, toPlane, out Vector2 leftNumber))
                 {
                     PlaceRungLabel(number, leftNumber, angle);
                 }
 
-                if (RungPoint(rung, outer + 2f, along, right, toPlane, out Vector2 rightNumber))
+                if (rightShown && RungPoint(rung, outer + 2f, along, right, toPlane, out Vector2 rightNumber))
                 {
                     PlaceRungLabel(number, rightNumber, angle);
                 }
@@ -256,9 +282,61 @@ namespace FlightSimulator.Cockpit
             return Project(toPlane * direction, out point);
         }
 
+        /// <summary>Adds the parts of a line of the ladder that are outside the heading tape's area.</summary>
+        private void AddAroundTape(List<(Vector2 from, Vector2 to)> target, Vector2 from, Vector2 to)
+        {
+            // The stretch of the line inside the area, as fractions of its length: it is inside
+            // where it is between the two sides and between the top and the bottom at once.
+            Vector2 step = to - from;
+            float enter = 0f;
+            float exit = 1f;
+            if (!ClipToSpan(from.x, step.x, tapeArea.xMin, tapeArea.xMax, ref enter, ref exit)
+                || !ClipToSpan(from.y, step.y, tapeArea.yMin, tapeArea.yMax, ref enter, ref exit))
+            {
+                target.Add((from, to));
+                return;
+            }
+
+            if (enter > 0f)
+            {
+                target.Add((from, from + step * enter));
+            }
+
+            if (exit < 1f)
+            {
+                target.Add((from + step * exit, to));
+            }
+        }
+
+        /// <summary>
+        /// Narrows <paramref name="enter"/>..<paramref name="exit"/> to where a line is between
+        /// <paramref name="min"/> and <paramref name="max"/> on one axis; false if it never is.
+        /// </summary>
+        private static bool ClipToSpan(float start, float step, float min, float max, ref float enter, ref float exit)
+        {
+            if (Mathf.Abs(step) < 1e-4f)
+            {
+                return start > min && start < max;
+            }
+
+            float a = (min - start) / step;
+            float b = (max - start) / step;
+            enter = Mathf.Max(enter, Mathf.Min(a, b));
+            exit = Mathf.Min(exit, Mathf.Max(a, b));
+            return enter < exit;
+        }
+
         private void PlaceRungLabel(string text, Vector2 centre, float angle)
         {
             if (rungLabelsUsed >= rungLabels.Count || !IsInside(centre, 1f))
+            {
+                return;
+            }
+
+            // The number is about this far across from its centre, whichever way it is turned.
+            float reach = Pixels(0.7f);
+            if (centre.x > tapeArea.xMin - reach && centre.x < tapeArea.xMax + reach
+                && centre.y > tapeArea.yMin - reach && centre.y < tapeArea.yMax + reach)
             {
                 return;
             }
