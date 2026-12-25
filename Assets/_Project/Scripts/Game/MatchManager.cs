@@ -79,6 +79,9 @@ namespace FlightSimulator.Game
         /// <summary>True between <see cref="Pause"/> and <see cref="Resume"/>.</summary>
         public bool IsPaused { get; private set; }
 
+        /// <summary>True between <see cref="WaitToStart"/> and <see cref="Begin"/>.</summary>
+        public bool IsWaiting { get; private set; }
+
         /// <summary>
         /// True when other people are playing the same match. Pausing then lets go of the controls but
         /// time and sound go on, losing the focus does not pause, and the match cannot be restarted from
@@ -167,7 +170,7 @@ namespace FlightSimulator.Game
         // Time.timeScale and AudioListener.pause outlive the scene: never leave them set.
         private void OnDestroy()
         {
-            if (HasEnded || IsPaused)
+            if (HasEnded || IsPaused || IsWaiting)
             {
                 ResumeTime();
             }
@@ -188,6 +191,26 @@ namespace FlightSimulator.Game
             if (!hasFocus && !IsShared && pauseOnFocusLoss && GameSettings.PauseOnFocusLoss && !Application.isBatchMode)
             {
                 Pause();
+            }
+        }
+
+        /// <summary>
+        /// Holds a match that has just loaded, with everything in its place and time stopped, until
+        /// <see cref="Begin"/>: a shared match starts at the same moment for everyone.
+        /// </summary>
+        public void WaitToStart()
+        {
+            IsWaiting = true;
+            Freeze();
+        }
+
+        /// <summary>Lets a match held by <see cref="WaitToStart"/> start.</summary>
+        public void Begin()
+        {
+            if (IsWaiting)
+            {
+                IsWaiting = false;
+                ResumeTime();
             }
         }
 
@@ -221,7 +244,11 @@ namespace FlightSimulator.Game
             }
 
             IsPaused = false;
-            ResumeTime();
+            if (!IsWaiting)
+            {
+                ResumeTime();
+            }
+
             SetPlayerControls(inputWasEnabled);
             Resumed?.Invoke(this);
         }
