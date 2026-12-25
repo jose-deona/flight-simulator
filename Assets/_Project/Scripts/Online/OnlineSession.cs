@@ -30,6 +30,10 @@ namespace FlightSimulator.Online
         }
 
         private const string LostNotice = "THE HOST LEFT THE GAME OR THE CONNECTION WAS LOST";
+        private const string SlowNotice = "COULD NOT CONNECT. CHECK YOUR INTERNET CONNECTION AND TRY AGAIN";
+
+        /// <summary>Seconds to wait for the connection, and then for the host's match to arrive.</summary>
+        private const float LongestConnection = 30f;
         private const float LongestWait = 15f;
 
         [Tooltip("Internet for the real game. This Computer to test two copies on one PC.")]
@@ -46,6 +50,7 @@ namespace FlightSimulator.Online
 
         private NetworkManager network;
         private IMatchConnector connector;
+        private Task connecting = Task.CompletedTask;
         private bool entered;
         private bool stopped;
         private bool ended;
@@ -67,12 +72,15 @@ namespace FlightSimulator.Online
         /// <summary>The code the others join this game with.</summary>
         public string Code { get; private set; }
 
+        /// <summary>The name the others see this player with, or empty.</summary>
+        public string PlayerName { get; private set; }
+
         public int MaxPlayers => maxPlayers;
 
-        /// <summary>Creates a game and goes into it. It throws an <see cref="OnlineException"/> when it cannot.</summary>
-        public static async Task HostAsync(OnlineSession prefab)
+        /// <summary>Creates a game and waits in it for the others. It throws an <see cref="OnlineException"/> when it cannot.</summary>
+        public static async Task HostAsync(OnlineSession prefab, string playerName)
         {
-            OnlineSession session = await OpenAsync(prefab);
+            OnlineSession session = await OpenAsync(prefab, playerName);
             await session.EnterAsync(async () =>
             {
                 session.Code = await session.connector.HostAsync(session.maxPlayers);
@@ -83,10 +91,10 @@ namespace FlightSimulator.Online
             });
         }
 
-        /// <summary>Joins the game with that code and goes into it. It throws an <see cref="OnlineException"/> when it cannot.</summary>
-        public static async Task JoinAsync(OnlineSession prefab, string code)
+        /// <summary>Joins the game with that code. It throws an <see cref="OnlineException"/> when it cannot.</summary>
+        public static async Task JoinAsync(OnlineSession prefab, string code, string playerName)
         {
-            OnlineSession session = await OpenAsync(prefab);
+            OnlineSession session = await OpenAsync(prefab, playerName);
             session.Code = code;
             await session.EnterAsync(() => session.connector.JoinAsync(code));
         }
@@ -105,13 +113,18 @@ namespace FlightSimulator.Online
             End(null);
         }
 
-        private static async Task<OnlineSession> OpenAsync(OnlineSession prefab)
+        private static async Task<OnlineSession> OpenAsync(OnlineSession prefab, string playerName)
         {
-            Current?.Leave();
-            await closing;
+            if (Current != null)
+            {
+                Current.Leave();
+            }
+
+            await WaitAsync(() => closing.IsCompleted, LongestConnection, SlowNotice);
 
             OnlineSession session = Instantiate(prefab);
             session.name = prefab.name;
+            session.PlayerName = Nickname.Clean(playerName);
             session.network = session.GetComponent<NetworkManager>();
             session.connector = session.connection == Connection.Internet
                 ? new RelayConnector()
@@ -121,22 +134,23 @@ namespace FlightSimulator.Online
             return session;
         }
 
-        /// <summary>Connects and waits for the match to arrive; from there on, <see cref="OnlineMatch"/> opens the city.</summary>
+        /// <summary>Connects and waits for the match to arrive; from there on, <see cref="OnlineMatch"/> takes the player to the city when the host starts.</summary>
         private async Task EnterAsync(Func<Task> connect)
         {
             try
             {
-                await connect();
-
-                float giveUpAt = Time.realtimeSinceStartup + LongestWait;
-                while (!ended && OnlineMatch.Current == null)
+                connecting = connect();
+                await WaitAsync(() => ended || connecting.IsCompleted, LongestConnection, SlowNotice);
+                if (!ended)
                 {
-                    if (stopped || Time.realtimeSinceStartup > giveUpAt)
-                    {
-                        throw new OnlineException("THE HOST DOES NOT ANSWER");
-                    }
+                    // Finished already: this only lets out what went wrong.
+                    await connecting;
+                }
 
-                    await Awaitable.NextFrameAsync();
+                await WaitAsync(() => ended || stopped || OnlineMatch.Current != null, LongestWait, "THE HOST DOES NOT ANSWER");
+                if (!ended && OnlineMatch.Current == null)
+                {
+                    throw new OnlineException("THE HOST DOES NOT ANSWER");
                 }
             }
             catch (OnlineException)
@@ -151,12 +165,25 @@ namespace FlightSimulator.Online
 
             if (ended)
             {
-                // The player went back while it was connecting: there may be something open by now.
-                closing = CloseAsync(closing);
+                // The player went back while it was connecting.
                 throw new OnlineException("");
             }
 
             entered = true;
+        }
+
+        private static async Task WaitAsync(Func<bool> done, float seconds, string tooLong)
+        {
+            float giveUpAt = Time.realtimeSinceStartup + seconds;
+            while (!done())
+            {
+                if (Time.realtimeSinceStartup > giveUpAt)
+                {
+                    throw new OnlineException(tooLong);
+                }
+
+                await Awaitable.NextFrameAsync();
+            }
         }
 
         private void Update()
@@ -204,7 +231,7 @@ namespace FlightSimulator.Online
             }
 
             MatchWorld.Seed = null;
-            closing = CloseAsync(Task.CompletedTask);
+            closing = CloseAsync(connecting);
 
             if (reason != null)
             {
@@ -213,10 +240,21 @@ namespace FlightSimulator.Online
             }
         }
 
-        /// <summary>Tells the others, stops the network and removes this object.</summary>
+        /// <summary>
+        /// Tells the others, stops the network and removes this object. A connection that was still being
+        /// made cannot be stopped halfway, so this waits for it to finish and then closes it.
+        /// </summary>
         private async Task CloseAsync(Task before)
         {
-            await before;
+            try
+            {
+                await before;
+            }
+            catch (Exception)
+            {
+                // Whoever was connecting has already told the player.
+            }
+
             try
             {
                 await connector.LeaveAsync();

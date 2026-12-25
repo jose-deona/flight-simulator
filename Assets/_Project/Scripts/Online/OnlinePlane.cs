@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using FlightSimulator.Flight;
+using FlightSimulator.Settings;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -27,6 +29,14 @@ namespace FlightSimulator.Online
         /// <summary>1 for the host, 2 for the next one... 0 until it is known. Handed out by the host.</summary>
         private readonly NetworkVariable<byte> number = new NetworkVariable<byte>();
 
+        /// <summary>The name the player picked, sent by them.</summary>
+        private readonly NetworkVariable<FixedString32Bytes> nickname = new NetworkVariable<FixedString32Bytes>(writePerm: NetworkVariableWritePermission.Owner);
+
+        /// <summary>True once the player's city is built. Kept by the host.</summary>
+        private readonly NetworkVariable<bool> inCity = new NetworkVariable<bool>();
+
+        private FixedString32Bytes cleanedFrom;
+        private string cleanName = "";
         private PlaneSampler sampler;
         private PlaneRespawn respawn;
         private float sinceSent;
@@ -37,6 +47,9 @@ namespace FlightSimulator.Online
         /// <summary>The player at this computer, or null while there is none.</summary>
         public static OnlinePlane Local { get; private set; }
 
+        /// <summary>True when every player has their city built.</summary>
+        public static bool AreAllInCity => all.TrueForAll(player => player.inCity.Value);
+
         /// <summary>Raised when a player comes into the game, and when one leaves.</summary>
         public static event Action<OnlinePlane> Joined;
 
@@ -44,6 +57,24 @@ namespace FlightSimulator.Online
 
         /// <summary>The player's number, from 1. Nobody else in the game has it.</summary>
         public int Number => number.Value;
+
+        /// <summary>What to call the player: their nickname or, when they have none, their number.</summary>
+        public string Name
+        {
+            get
+            {
+                if (!nickname.Value.Equals(cleanedFrom))
+                {
+                    cleanedFrom = nickname.Value;
+                    cleanName = Nickname.Clean(cleanedFrom.ToString());
+                }
+
+                return cleanName.Length > 0 ? cleanName : $"PLAYER {Number}";
+            }
+        }
+
+        /// <summary>True for the player whose computer runs the game.</summary>
+        public bool IsHostPlayer => OwnerClientId == NetworkManager.ServerClientId;
 
         /// <summary>The other player's plane on this computer. Null for the local player and until it is first heard from.</summary>
         public RemotePlane Remote { get; private set; }
@@ -62,6 +93,7 @@ namespace FlightSimulator.Online
             if (IsOwner)
             {
                 Local = this;
+                nickname.Value = OnlineSession.Current != null ? OnlineSession.Current.PlayerName : "";
             }
 
             Joined?.Invoke(this);
@@ -82,6 +114,18 @@ namespace FlightSimulator.Online
             }
 
             Left?.Invoke(this);
+        }
+
+        /// <summary>Tells the host that the city is built on this computer.</summary>
+        public void EnterCity()
+        {
+            InCityRpc();
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void InCityRpc()
+        {
+            inCity.Value = true;
         }
 
         private void FixedUpdate()

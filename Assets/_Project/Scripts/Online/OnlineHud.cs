@@ -6,7 +6,7 @@ namespace FlightSimulator.Online
 {
     /// <summary>
     /// What is added to the HUD online: the code to give to friends and how many players there are, a
-    /// message when someone comes or goes, and a tag with the number and the distance over each of the
+    /// message when someone comes or goes, the countdown at the start, and a tag with the name and the distance over each of the
     /// other planes, which in a sky this big are hard to find otherwise.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -25,6 +25,9 @@ namespace FlightSimulator.Online
         private VisualElement tagLayer;
         private Label status;
         private Label news;
+        private Label countdown;
+        private OnlinePlane newsPlayer;
+        private string newsText;
         private float hideNewsAt;
         private int shownPlayers = -1;
 
@@ -34,11 +37,12 @@ namespace FlightSimulator.Online
             tagLayer = root?.Q<VisualElement>("online-tags");
             status = root?.Q<Label>("online-status");
             news = root?.Q<Label>("online-news");
+            countdown = root?.Q<Label>("online-countdown");
 
             // Fail fast, like the other HUD parts: a renamed element would otherwise throw every frame.
-            if (tagLayer == null || status == null || news == null)
+            if (tagLayer == null || status == null || news == null || countdown == null)
             {
-                Debug.LogError($"{name}: OnlineHud needs the online-tags, online-status and online-news elements in the UXML.", this);
+                Debug.LogError($"{name}: OnlineHud needs the online-tags, online-status, online-news and online-countdown elements in the UXML.", this);
                 enabled = false;
                 return;
             }
@@ -70,10 +74,8 @@ namespace FlightSimulator.Online
                 status.text = $"GAME CODE  {session.Code}      PLAYERS  {shownPlayers}/{session.MaxPlayers}";
             }
 
-            if (Time.time >= hideNewsAt)
-            {
-                news.RemoveFromClassList(NewsVisibleClass);
-            }
+            countdown.text = CountdownText(OnlineMatch.Current);
+            UpdateNews();
 
             Camera view = Camera.main;
             foreach (OnlinePlane player in OnlinePlane.All)
@@ -82,6 +84,35 @@ namespace FlightSimulator.Online
                 {
                     UpdateTag(player, view);
                 }
+            }
+        }
+
+        /// <summary>Nothing while flying; before that, who it is waiting for or the seconds left.</summary>
+        private static string CountdownText(OnlineMatch match)
+        {
+            double? left = match != null ? match.TimeToStart : null;
+            if (left == null)
+            {
+                return match != null ? "WAITING FOR THE OTHERS" : "";
+            }
+
+            return left > 0d ? Mathf.Min(match.Countdown, Mathf.CeilToInt((float)left)).ToString()
+                : left > -1d ? "GO!"
+                : "";
+        }
+
+        // The name of whoever has just joined arrives a moment after they do, so it is read every frame.
+        private void UpdateNews()
+        {
+            if (newsPlayer != null)
+            {
+                news.text = $"{newsPlayer.Name} {newsText}";
+            }
+
+            if (Time.unscaledTime >= hideNewsAt)
+            {
+                newsPlayer = null;
+                news.RemoveFromClassList(NewsVisibleClass);
             }
         }
 
@@ -108,7 +139,7 @@ namespace FlightSimulator.Online
             Vector2 place = RuntimePanelUtils.CameraTransformWorldToPanel(tag.panel, point, view);
             tag.style.left = place.x;
             tag.style.top = place.y;
-            tag.text = $"PLAYER {player.Number}\n{DistanceText(Vector3.Distance(view.transform.position, point))}";
+            tag.text = $"{player.Name}\n{DistanceText(Vector3.Distance(view.transform.position, point))}";
         }
 
         /// <summary>A distance in tens of metres, or in kilometres from one on.</summary>
@@ -121,7 +152,7 @@ namespace FlightSimulator.Online
 
         private void OnJoined(OnlinePlane player)
         {
-            Tell($"PLAYER {player.Number} JOINED");
+            Tell(player, "JOINED");
         }
 
         private void OnLeft(OnlinePlane player)
@@ -132,14 +163,16 @@ namespace FlightSimulator.Online
                 tags.Remove(player);
             }
 
-            Tell($"PLAYER {player.Number} LEFT");
+            Tell(player, "LEFT");
         }
 
-        private void Tell(string text)
+        private void Tell(OnlinePlane player, string text)
         {
-            news.text = text;
+            newsPlayer = player;
+            newsText = text;
+            news.text = $"{player.Name} {text}";
             news.AddToClassList(NewsVisibleClass);
-            hideNewsAt = Time.time + newsTime;
+            hideNewsAt = Time.unscaledTime + newsTime;
         }
     }
 }

@@ -1,5 +1,5 @@
-/* Online screen of the main menu: create or join a game, or write its code, over the menu that
-   opened it, in the same green as the HUD and the Options screen. */
+/* Online screen of the main menu: create or join a game, write its code and a nickname, and wait for
+   the others, over the menu that opened it, in the same green as the HUD and the Options screen. */
 
 .online-panel {
     display: none;
@@ -65,7 +65,12 @@
     border-color: rgb(120, 255, 170);
 }
 
-/* The code takes the place of the buttons while it is being written. */
+/* It takes no presses for now, like the start button until there is someone to play with. */
+.online-button:disabled {
+    opacity: 0.4;
+}
+
+/* The code or the nickname takes the place of the buttons while it is being written. */
 .online-letters {
     display: none;
     flex-direction: row;
@@ -73,12 +78,14 @@
     margin: 12px 0 24px 0;
 }
 
-.online-box--code .online-letters {
+.online-box--writing .online-letters,
+.online-box--lobby .online-letters {
     display: flex;
 }
 
-.online-box--code .online-choices,
-.online-box--busy .online-choices {
+.online-box--writing .online-choices,
+.online-box--busy .online-choices,
+.online-box--lobby .online-choices {
     display: none;
 }
 
@@ -97,10 +104,53 @@
     border-radius: 6px;
 }
 
+/* A nickname has more letters than a code. */
+.online-letter--small {
+    width: 62px;
+    height: 80px;
+    margin: 0 5px;
+    font-size: 44px;
+}
+
 /* The place the next letter goes to. */
 .online-letter--selected {
     border-color: rgb(120, 255, 170);
     background-color: rgba(120, 255, 170, 0.22);
+}
+
+/* The players waiting for the game to start. */
+.online-lobby {
+    display: none;
+}
+
+.online-box--lobby .online-lobby {
+    display: flex;
+}
+
+/* Two in each row, with room for the eight from the start so that nothing moves when someone joins. */
+.online-players {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    height: 176px;
+    margin-bottom: 18px;
+}
+
+.online-player {
+    width: 370px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(150, 215, 255);
+}
+
+/* The one at this computer. */
+.online-player--me {
+    color: rgb(120, 255, 170);
 }
 
 .online-hint {

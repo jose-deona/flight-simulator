@@ -13,6 +13,9 @@ namespace FlightSimulator.Online
         /// <summary>Shared time minus the game's own time on this computer.</summary>
         private static double offset;
 
+        /// <summary>Shared time of this frame. It goes on while the game's own time is stopped.</summary>
+        public static double Now { get; private set; }
+
         /// <summary>
         /// Shared time of the physics step that is running. Physics advances in fixed steps that do not
         /// match the frames, and at 300 m/s half a step is already 3 m, so the planes are sent and drawn
@@ -25,10 +28,10 @@ namespace FlightSimulator.Online
         {
             // On the others, the network's local time runs ahead of the host by a buffer, so that what they
             // send arrives in time. Without it, it is the host's time now.
-            double now = network.IsServer
+            Now = network.IsServer
                 ? network.ServerTime.Time
                 : network.LocalTime.Time - network.NetworkTimeSystem.LocalBufferSec;
-            offset = now - Time.timeAsDouble;
+            offset = Now - Time.timeAsDouble;
         }
     }
 }

@@ -7,7 +7,8 @@ namespace FlightSimulator.Online
     /// <summary>
     /// Gets the city ready for an online game, before anything in it starts. Playing alone it does
     /// nothing. Online, for now, is free flight: there are no enemies, the weapons are off, crashing
-    /// costs no lives, the menu does not stop time and each player starts in a different place.
+    /// costs no lives, the menu does not stop time, and each player starts from a different side of the city,
+    /// all at the same moment.
     ///
     /// The rest of the game does not know that there is a network: this is the only object in the scene
     /// that does, and it only uses what the others already offer.
@@ -29,8 +30,11 @@ namespace FlightSimulator.Online
         [Tooltip("Objects that are only there online: the online HUD.")]
         [SerializeField] private GameObject[] onlineObjects = new GameObject[0];
 
-        [Tooltip("Metres between the starting places of two players, side by side.")]
-        [SerializeField, Min(0f)] private float startSpacing = 60f;
+        [Tooltip("Middle of the city. The players start around it, as far as the plane is in the scene, flying towards it.")]
+        [SerializeField] private Transform cityCentre;
+
+        /// <summary>Degrees around the city each player starts at: the first two face to face, and the next ones in the widest gap left.</summary>
+        private static readonly float[] StartAngles = { 0f, 180f, 90f, 270f, 45f, 225f, 135f, 315f, 22.5f, 202.5f };
 
         /// <summary>The city of the online game being played, or null in the menu and playing alone.</summary>
         public static OnlineArena Current { get; private set; }
@@ -66,8 +70,24 @@ namespace FlightSimulator.Online
             player.GetComponent<PlayerLives>().IsUnlimited = true;
 
             // PlaneRespawn has not looked at where the plane is yet, so it will come back here too.
-            Transform start = player.transform;
-            start.position += start.right * StartOffset(OnlinePlane.Local.Number, startSpacing);
+            GoToStart(StartAngle(OnlinePlane.Local.Number));
+        }
+
+        private void Start()
+        {
+            if (Current == this)
+            {
+                match.WaitToStart();
+                OnlinePlane.Local.EnterCity();
+            }
+        }
+
+        private void Update()
+        {
+            if (Current == this && match.IsWaiting && OnlineMatch.Current != null && OnlineMatch.Current.TimeToStart <= 0d)
+            {
+                match.Begin();
+            }
         }
 
         // Whichever way the player leaves the city, they leave the game.
@@ -85,11 +105,24 @@ namespace FlightSimulator.Online
             }
         }
 
-        /// <summary>How far to the right a player starts: the first in the middle and the others at both sides of it, in turns.</summary>
-        public static float StartOffset(int number, float spacing)
+        /// <summary>Turns the player's plane around the city. The body has to move too, or it would take the plane back.</summary>
+        private void GoToStart(float angle)
         {
-            int place = number / 2;
-            return (number % 2 == 0 ? place : -place) * spacing;
+            Transform plane = player.transform;
+            Quaternion turn = Quaternion.AngleAxis(angle, Vector3.up);
+            Vector3 position = cityCentre.position + turn * (plane.position - cityCentre.position);
+            Quaternion rotation = turn * plane.rotation;
+
+            plane.SetPositionAndRotation(position, rotation);
+            Rigidbody body = player.GetComponent<Rigidbody>();
+            body.position = position;
+            body.rotation = rotation;
+        }
+
+        /// <summary>Where around the city a player starts, in degrees from where the plane is in the scene.</summary>
+        public static float StartAngle(int number)
+        {
+            return StartAngles[(number - 1) % StartAngles.Length];
         }
 
         // With domain reload turned off in the editor, statics survive between Play sessions.

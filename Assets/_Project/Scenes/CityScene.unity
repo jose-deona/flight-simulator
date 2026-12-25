@@ -1793,7 +1793,7 @@ MonoBehaviour:
   - {fileID: 1800000103}
   onlineObjects:
   - {fileID: 1590790742}
-  startSpacing: 60
+  cityCentre: {fileID: 1300000211}
 --- !u!4 &1558811861
 Transform:
   m_ObjectHideFlags: 0
