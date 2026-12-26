@@ -40,7 +40,7 @@ namespace FlightSimulator.Model
     /// Builds a jet fighter out of lofted cross-sections and airfoils, in the plane's own axes
     /// (x right, y up, z forward, in metres). It fits the colliders and hinges the plane already
     /// has: an 8 m body, a 10 m span, ailerons hinged at x = ±3.7, z = -0.5, the elevator at
-    /// y = 0.2, z = -4 and the rudder at y = 1.4, z = -4.
+    /// y = 0.2, z = -4, the rudder at y = 1.4, z = -4 and the air brake at y = 0.59, z = 0.5.
     /// </summary>
     public static class PlaneMeshBuilder
     {
@@ -71,6 +71,8 @@ namespace FlightSimulator.Model
         /// </summary>
         public static readonly Vector3 EyePosition = new Vector3(0f, 0.92f, 2.2f);
 
+        private const float AirBrakeHalfWidth = 0.36f;
+        private const float AirBrakeLength = 1.5f;
         private const float CanopyHalfWidth = 0.42f;
         private const float CanopyHeight = 0.8f;
         private const int Around = 40;
@@ -111,6 +113,10 @@ namespace FlightSimulator.Model
             Aileron(Add(parts, "RightAileron", PlanePaint.Body, new Vector3(3.7f, 0f, -0.5f)), 1f);
             Elevator(Add(parts, "Elevator", PlanePaint.Body, new Vector3(0f, 0.2f, -4f)));
             Rudder(Add(parts, "Rudder", PlanePaint.Body, new Vector3(0f, 1.4f, -4f)));
+
+            var brakeHinge = new Vector3(0f, 0.59f, 0.5f);
+            AirBrake(Add(parts, "AirBrake", PlanePaint.Body, brakeHinge), Add(parts, "AirBrake", PlanePaint.Metal, brakeHinge), brakeHinge);
+            AirBrakeWell(Add(parts, "Fuselage", PlanePaint.Dark, Vector3.zero), brakeHinge);
             return parts;
         }
 
@@ -165,6 +171,14 @@ namespace FlightSimulator.Model
         private static float FuselageTop(float z) => Key(z, 4) + Key(z, 2);
 
         private static float FuselageBottom(float z) => Key(z, 4) - Key(z, 3);
+
+        /// <summary>Height of the upper side of the body at <paramref name="z"/>, <paramref name="x"/> metres off its middle.</summary>
+        private static float FuselageTop(float x, float z)
+        {
+            float square = Key(z, 5);
+            float across = Mathf.Clamp01(Mathf.Abs(x) / Key(z, 1));
+            return Key(z, 4) + Key(z, 2) * Mathf.Pow(1f - Mathf.Pow(across, square), 1f / square);
+        }
 
         /// <summary>Smooth curve (cubic Hermite) through one column of <see cref="FuselageKeys"/>.</summary>
         private static float Key(float z, int column)
@@ -419,6 +433,50 @@ namespace FlightSimulator.Model
         {
             Surface(part, new Vector3(0f, -0.6f, 0f), 0.5f, 0f, 1f, new Vector3(0f, 0.6f, 0f), 0.42f, 0f, 1f,
                     Back, Vector3.right, Vector3.up, 0.08f, true, true, true);
+        }
+
+        /// <summary>
+        /// The air brake, closed: a panel that follows the back of the body from its hinge, behind the canopy,
+        /// towards the fin. Its two sides meet at the edges.
+        /// </summary>
+        private static void AirBrake(MeshPart outside, MeshPart inside, Vector3 hinge)
+        {
+            Loft(outside, AirBrakeSheet(hinge, hinge.z, 0.008f, 0.03f, AirBrakeHalfWidth, 0f, AirBrakeLength), false, Vector3.up);
+            Loft(inside, AirBrakeSheet(hinge, hinge.z, 0.008f, 0.008f, AirBrakeHalfWidth, 0f, AirBrakeLength), false, Vector3.down);
+        }
+
+        /// <summary>The dark hole the panel leaves in the back of the body when it opens.</summary>
+        private static void AirBrakeWell(MeshPart part, Vector3 hinge)
+        {
+            const float rim = 0.05f;
+            List<Vector3[]> sheet = AirBrakeSheet(Vector3.zero, hinge.z, 0.004f, 0.004f, AirBrakeHalfWidth - rim, rim, AirBrakeLength - rim);
+            Loft(part, sheet, false, Vector3.up);
+        }
+
+        /// <summary>
+        /// A sheet over the back of the body, <paramref name="edge"/> metres above it at the edges and
+        /// <paramref name="middle"/> in the rest, from one distance behind the hinge to another, seen from <paramref name="origin"/>.
+        /// </summary>
+        private static List<Vector3[]> AirBrakeSheet(Vector3 origin, float hingeZ, float edge, float middle, float halfWidth, float from, float to)
+        {
+            const int along = 20;
+            const int across = 16;
+            var rings = new List<Vector3[]>();
+            for (int i = 0; i <= along; i++)
+            {
+                float z = hingeZ - Mathf.Lerp(from, to, i / (float)along);
+                var ring = new Vector3[across + 1];
+                for (int j = 0; j <= across; j++)
+                {
+                    float x = Mathf.Lerp(-halfWidth, halfWidth, j / (float)across);
+                    bool atEdge = i == 0 || i == along || j == 0 || j == across;
+                    ring[j] = new Vector3(x, FuselageTop(x, z) + (atEdge ? edge : middle), z) - origin;
+                }
+
+                rings.Add(ring);
+            }
+
+            return rings;
         }
 
         private static void Stabilizer(MeshPart part, float side)
