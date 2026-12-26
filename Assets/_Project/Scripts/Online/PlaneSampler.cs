@@ -83,6 +83,7 @@ namespace FlightSimulator.Online
                 Pitch = plane.Input.Pitch,
                 Roll = plane.Input.Roll,
                 Yaw = plane.Input.Yaw,
+                AirBrake = plane.Input.AirBrake,
                 Health = crash.HasCrashed ? 0f : health.Fraction,
                 Crashed = crash.HasCrashed,
                 Firing = firing,

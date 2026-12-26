@@ -83,6 +83,7 @@ namespace FlightSimulator.Online
             input.Pitch = state.Pitch;
             input.Roll = state.Roll;
             input.Yaw = state.Yaw;
+            input.AirBrake = state.AirBrake;
             input.FireGun = state.Firing;
 
             if (crash.HasCrashed && !state.Crashed)
