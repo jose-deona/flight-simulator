@@ -26,6 +26,24 @@ namespace FlightSimulator.Combat
             active.Remove(decoy);
         }
 
+        /// <summary>The decoy closest to a point, or null when there is none in the air.</summary>
+        public static IDecoy Closest(Vector3 point)
+        {
+            IDecoy closest = null;
+            float shortest = float.PositiveInfinity;
+            foreach (IDecoy decoy in active)
+            {
+                float distance = (decoy.Lure.position - point).sqrMagnitude;
+                if (distance < shortest)
+                {
+                    closest = decoy;
+                    shortest = distance;
+                }
+            }
+
+            return closest;
+        }
+
         // With domain reload turned off in the editor, statics survive between Play sessions.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRegistry()

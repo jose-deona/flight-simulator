@@ -37,8 +37,21 @@ namespace FlightSimulator.Combat
         /// <summary>From 0 (cold) to 1 (overheated). Rises with every round and falls over time.</summary>
         public float Heat { get; private set; }
 
-        /// <summary>True while the gun is blocked after overheating.</summary>
-        public bool IsOverheated => Time.time < overheatedUntil;
+        /// <summary>True while the gun is blocked after overheating. One <see cref="IsHarmless"/> only follows the real one, which does overheat.</summary>
+        public bool IsOverheated => !IsHarmless && Time.time < overheatedUntil;
+
+        /// <summary>
+        /// True while rounds are coming out: the trigger is held and nothing stops the gun. A crashed
+        /// plane cannot fire (PlaneCrash turns the flight model off), nor an overheated gun, nor any
+        /// gun while time is stopped.
+        /// </summary>
+        public bool IsFiring => enabled && Time.timeScale > 0f && plane.enabled && plane.Input.FireGun && !IsOverheated;
+
+        /// <summary>
+        /// True when its rounds are only for show and do no damage: the gun of a plane flown on another
+        /// computer, which is where its hits are decided.
+        /// </summary>
+        public bool IsHarmless { get; set; }
 
         /// <summary>Raised for every round fired, for the sound or a muzzle flash.</summary>
         public event System.Action<MachineGun> Fired;
@@ -74,8 +87,7 @@ namespace FlightSimulator.Combat
             // The barrel cools all the time, also while blocked.
             Heat = Mathf.Max(0f, Heat - stats.CoolingPerSecond * Time.deltaTime);
 
-            // A crashed plane cannot fire (PlaneCrash turns the flight model off), nor an overheated gun.
-            if (!plane.enabled || !plane.Input.FireGun || IsOverheated || Time.time < nextShotTime)
+            if (!IsFiring || Time.time < nextShotTime)
             {
                 return;
             }
@@ -100,7 +112,7 @@ namespace FlightSimulator.Combat
             Vector3 velocity = body.linearVelocity + direction * stats.BulletSpeed;
 
             Bullet bullet = pool.Get();
-            bullet.Launch(transform.TransformPoint(muzzleOffset), velocity, transform, ReturnBullet);
+            bullet.Launch(transform.TransformPoint(muzzleOffset), velocity, transform, ReturnBullet, IsHarmless);
             Fired?.Invoke(this);
         }
 

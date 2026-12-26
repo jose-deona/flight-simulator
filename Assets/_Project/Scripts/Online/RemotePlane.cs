@@ -6,20 +6,27 @@ namespace FlightSimulator.Online
 {
     /// <summary>
     /// The plane of another player, as seen on this computer. It is a plane like the others, with its
-    /// model, sound, flame and explosion, but flown by a <see cref="RemoteFlightModel"/> with what
-    /// arrives from the network. It does not decide anything: it crashes when its pilot has crashed.
-    /// It has no collisions yet, because each computer would see them at a slightly different moment.
+    /// model, weapons, sound, flame and explosion, but flown by a <see cref="RemoteFlightModel"/> with what
+    /// arrives from the network. It does not decide anything: it crashes when its pilot has crashed, its
+    /// rounds do no damage, and it can be hit, but only its pilot's computer takes the health away
+    /// (<see cref="OnlineDamage"/>). It collides with nothing, because each computer would see it at a
+    /// slightly different moment.
     /// </summary>
     [RequireComponent(typeof(PlaneController), typeof(PlaneCrash), typeof(Rigidbody))]
+    [RequireComponent(typeof(Health), typeof(MachineGun), typeof(PlaneRespawn))]
     public class RemotePlane : MonoBehaviour
     {
         /// <summary>A plane rolls faster than the 7 rad/s Unity allows a body by default.</summary>
         private const float FastestSpin = 50f;
 
+        /// <summary>Seconds without news after which its gun stops: its pilot may have lost the connection.</summary>
+        private const double LongestSilence = 0.5d;
+
         private readonly RemoteMotion motion = new RemoteMotion();
         private PlaneController plane;
         private PlaneCrash crash;
         private Rigidbody body;
+        private Health health;
         private RemoteFlightModel flight;
 
         /// <summary>Speed of the plane, in m/s.</summary>
@@ -27,12 +34,16 @@ namespace FlightSimulator.Online
 
         public bool HasCrashed => crash.HasCrashed;
 
+        /// <summary>Which life its pilot is on. See <see cref="PlaneState.Life"/>.</summary>
+        public byte Life => motion.Last.Life;
+
         /// <summary>Hands the plane over to the network. Call it right after creating the plane.</summary>
         public void TakeOver()
         {
             plane = GetComponent<PlaneController>();
             crash = GetComponent<PlaneCrash>();
             body = GetComponent<Rigidbody>();
+            health = GetComponent<Health>();
 
             flight = new RemoteFlightModel(body, motion, plane.StallSpeed);
             plane.FlyWith(flight);
@@ -40,12 +51,21 @@ namespace FlightSimulator.Online
             body.linearDamping = 0f;
             body.angularDamping = 0f;
             body.maxAngularVelocity = FastestSpin;
-            body.detectCollisions = false;
 
-            // Only its pilot's computer knows whether it has been hit.
-            if (TryGetComponent(out Health health))
+            // Bullets and missiles look for planes with rays, which still find it.
+            body.excludeLayers = ~0;
+
+            GetComponent<MachineGun>().IsHarmless = true;
+
+            // Its pilot also says when it cannot be hurt, so this does not have to count it here.
+            GetComponent<PlaneRespawn>().enabled = false;
+        }
+
+        private void FixedUpdate()
+        {
+            if (OnlineClock.PhysicsTime - motion.Last.Time > LongestSilence)
             {
-                health.IsInvulnerable = true;
+                plane.Input.FireGun = false;
             }
         }
 
@@ -62,12 +82,16 @@ namespace FlightSimulator.Online
             input.Pitch = state.Pitch;
             input.Roll = state.Roll;
             input.Yaw = state.Yaw;
+            input.FireGun = state.Firing;
 
             if (crash.HasCrashed && !state.Crashed)
             {
                 PutTogether();
                 jumped = true;
             }
+
+            health.Show(state.Health);
+            health.IsInvulnerable = state.Protected;
 
             if (jumped)
             {

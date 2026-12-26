@@ -57,8 +57,9 @@ namespace FlightSimulator.Combat
             stock.Tick(Time.deltaTime);
 
             // A salvo on the press, not while held, so holding Cross does not empty the stock at once.
+            // None with time stopped, as in the countdown of an online game.
             bool pressed = plane.Input.DropFlares;
-            if (pressed && !pressedLastFrame)
+            if (pressed && !pressedLastFrame && Time.timeScale > 0f)
             {
                 StartSalvo();
             }
@@ -117,8 +118,16 @@ namespace FlightSimulator.Combat
 
             Vector3 planeVelocity = body != null ? body.linearVelocity : Vector3.zero;
             Vector3 position = transform.TransformPoint(dropOffset);
-            Flare flare = Flare.Drop(settings, position, planeVelocity + throwDirection * settings.EjectSpeed);
-            Dropped?.Invoke(flare);
+            Drop(position, planeVelocity + throwDirection * settings.EjectSpeed);
+        }
+
+        /// <summary>
+        /// Puts a burning flare in the air. Public to repeat one that this plane dropped on another
+        /// computer, from where it left there. It takes none from the stock.
+        /// </summary>
+        public void Drop(Vector3 position, Vector3 velocity)
+        {
+            Dropped?.Invoke(Flare.Drop(settings, position, velocity));
         }
     }
 }

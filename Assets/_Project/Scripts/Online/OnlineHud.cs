@@ -6,8 +6,8 @@ namespace FlightSimulator.Online
 {
     /// <summary>
     /// What is added to the HUD online: the code to give to friends and how many players there are, a
-    /// message when someone comes or goes, the countdown at the start, and a tag with the name and the distance over each of the
-    /// other planes, which in a sky this big are hard to find otherwise.
+    /// message when someone comes, goes or is shot down, the countdown at the start, and a tag with the name
+    /// and the distance over each of the other planes, which in a sky this big are hard to find otherwise.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class OnlineHud : MonoBehaviour
@@ -28,6 +28,7 @@ namespace FlightSimulator.Online
         private Label countdown;
         private OnlinePlane newsPlayer;
         private string newsText;
+        private OnlinePlane newsOther;
         private float hideNewsAt;
         private int shownPlayers = -1;
 
@@ -52,12 +53,14 @@ namespace FlightSimulator.Online
             shownPlayers = -1;
             OnlinePlane.Joined += OnJoined;
             OnlinePlane.Left += OnLeft;
+            OnlineDamage.WentDown += OnWentDown;
         }
 
         private void OnDisable()
         {
             OnlinePlane.Joined -= OnJoined;
             OnlinePlane.Left -= OnLeft;
+            OnlineDamage.WentDown -= OnWentDown;
         }
 
         private void LateUpdate()
@@ -106,14 +109,20 @@ namespace FlightSimulator.Online
         {
             if (newsPlayer != null)
             {
-                news.text = $"{newsPlayer.Name} {newsText}";
+                news.text = NewsText();
             }
 
             if (Time.unscaledTime >= hideNewsAt)
             {
                 newsPlayer = null;
+                newsOther = null;
                 news.RemoveFromClassList(NewsVisibleClass);
             }
+        }
+
+        private string NewsText()
+        {
+            return newsOther != null ? $"{newsPlayer.Name} {newsText} {newsOther.Name}" : $"{newsPlayer.Name} {newsText}";
         }
 
         private void UpdateTag(OnlinePlane player, Camera view)
@@ -166,11 +175,25 @@ namespace FlightSimulator.Online
             Tell(player, "LEFT");
         }
 
-        private void Tell(OnlinePlane player, string text)
+        private void OnWentDown(OnlinePlane player, OnlinePlane shooter)
+        {
+            if (shooter != null)
+            {
+                Tell(shooter, "SHOT DOWN", player);
+            }
+            else
+            {
+                Tell(player, "CRASHED");
+            }
+        }
+
+        /// <summary>Shows a message about a player, such as ANA JOINED, or about two, such as ANA SHOT DOWN LEO.</summary>
+        private void Tell(OnlinePlane player, string text, OnlinePlane other = null)
         {
             newsPlayer = player;
             newsText = text;
-            news.text = $"{player.Name} {text}";
+            newsOther = other;
+            news.text = NewsText();
             news.AddToClassList(NewsVisibleClass);
             hideNewsAt = Time.unscaledTime + newsTime;
         }
