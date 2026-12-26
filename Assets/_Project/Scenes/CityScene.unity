@@ -1795,6 +1795,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineArena
   player: {fileID: 1300000104}
   match: {fileID: 1800000102}
+  city: {fileID: 1300000212}
   soloObjects:
   - {fileID: 1800000060}
   - {fileID: 1800000050}

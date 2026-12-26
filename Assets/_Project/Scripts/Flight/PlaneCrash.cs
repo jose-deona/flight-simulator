@@ -51,6 +51,12 @@ namespace FlightSimulator.Flight
 
         public bool HasCrashed { get; private set; }
 
+        /// <summary>
+        /// True for a plane flown on another computer: its wreck falls differently on each one, so only the
+        /// one of the pilot's computer can bring buildings down.
+        /// </summary>
+        public bool IsWreckHarmless { get; set; }
+
         /// <summary>Velocity the plane had when it crashed, in m/s.</summary>
         public Vector3 CrashVelocity { get; private set; }
 
@@ -189,6 +195,10 @@ namespace FlightSimulator.Flight
                 wreck.transform.localScale = piece.lossyScale;
                 piece.gameObject.SetActive(false);
                 hiddenPieces.Add(piece.gameObject);
+                if (IsWreckHarmless)
+                {
+                    wreck.AddComponent<HarmlessBody>();
+                }
 
                 var pieceBody = wreck.AddComponent<Rigidbody>();
                 pieceBody.mass = Mathf.Max(1f, body.mass * share);

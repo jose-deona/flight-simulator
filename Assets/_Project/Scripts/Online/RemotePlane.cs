@@ -56,6 +56,7 @@ namespace FlightSimulator.Online
             body.excludeLayers = ~0;
 
             GetComponent<MachineGun>().IsHarmless = true;
+            crash.IsWreckHarmless = true;
 
             // Its pilot also says when it cannot be hurt, so this does not have to count it here.
             GetComponent<PlaneRespawn>().enabled = false;
