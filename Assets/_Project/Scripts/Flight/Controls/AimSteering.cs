@@ -8,8 +8,15 @@ namespace FlightSimulator.Flight
     /// </summary>
     public static class AimSteering
     {
-        /// <summary>Lift, in g, below which the plane pushes its nose down with level wings instead of rolling over.</summary>
+        /// <summary>Least upward lift, in g, the bank is worked out with, so that the plane never rolls over on its back.</summary>
         private const float LeastLiftToBank = 0.3f;
+
+        /// <summary>
+        /// Sideways against downwards pull at which it changes from pushing the nose down to leaning over and
+        /// pulling: only pushes under the first, only pulls over the second.
+        /// </summary>
+        private const float PushRatio = 0.3f;
+        private const float PullRatio = 0.7f;
 
         /// <summary>The direction with a compass heading and a climb angle, in degrees.</summary>
         public static Vector3 Direction(float heading, float climb)
@@ -80,7 +87,7 @@ namespace FlightSimulator.Flight
             Vector3 turn = Vector3.ClampMagnitude(across * (angle * settings.TurnGain * speed), settings.MaxTurnLoad * gravity);
 
             Vector3 lift = Vector3.ProjectOnPlane(turn, path) + up * (gravity * climbCosine);
-            float bank = Mathf.Atan2(Vector3.Dot(lift, right), Mathf.Max(Vector3.Dot(lift, up), LeastLiftToBank * gravity)) * Mathf.Rad2Deg;
+            float bank = Bank(Vector3.Dot(lift, right), Vector3.Dot(lift, up), LeastLiftToBank * gravity);
             float bankNow = Mathf.Atan2(-(attitude * Vector3.right).y, wingsUp.y) * Mathf.Rad2Deg;
             float roll = Mathf.Clamp(Mathf.DeltaAngle(bankNow, bank) * settings.RollGain / airframe.MaxRollRate, -1f, 1f);
 
@@ -91,6 +98,24 @@ namespace FlightSimulator.Flight
                 ? (load - hold) / Mathf.Max(airframe.MaxLoadFactor - hold, 0.1f)
                 : (load - hold) / Mathf.Max(hold - airframe.MinLoadFactor, 0.1f);
             return new Vector2(roll, Mathf.Clamp(pitch, -1f, 1f));
+        }
+
+        /// <summary>
+        /// Bank, in degrees, that points the wings along a lift given as its sideways and upward parts. To go
+        /// down it keeps the wings nearly level and pushes, and then it leans the other way: pushing, the wings
+        /// pull towards the raised one.
+        /// </summary>
+        private static float Bank(float side, float upward, float leastUpward)
+        {
+            float pulling = Mathf.Atan2(side, Mathf.Max(upward, leastUpward)) * Mathf.Rad2Deg;
+            if (upward >= 0f)
+            {
+                return pulling;
+            }
+
+            float pushing = Mathf.Atan2(-side, -upward) * Mathf.Rad2Deg;
+            float ratio = Mathf.Abs(side) / Mathf.Max(-upward, 0.001f);
+            return Mathf.Lerp(pushing, pulling, Mathf.InverseLerp(PushRatio, PullRatio, ratio));
         }
     }
 }

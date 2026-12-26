@@ -456,6 +456,27 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   throttleChangeRate: 0.5
   startThrottle: 0
+  easyControls:
+    mouseSensitivity: 0.07
+    maxAimAngle: 30
+    maxClimbAngle: 65
+    stickClimbAngle: 50
+    stickTurnAngle: 14
+    stickRate: 4
+    turnGain: 2
+    maxTurnLoad: 7
+    minLoad: -2.5
+    rollGain: 5
+    cruiseSpeed: 160
+    fastSpeed: 230
+    slowSpeed: 100
+    minimumHeight: 35
+    lookAheadTime: 2.8
+    clearance: 14
+    helpRange: 900
+    helpAngle: 7
+    helpStrength: 0.8
+    flareDistance: 700
 --- !u!114 &516192367
 MonoBehaviour:
   m_ObjectHideFlags: 0

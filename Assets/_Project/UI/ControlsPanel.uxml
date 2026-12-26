@@ -13,7 +13,7 @@
                 <ui:Label text="KEYBOARD" class="controls-key" />
             </ui:VisualElement>
             <ui:VisualElement class="controls-row controls-row--easy">
-                <ui:Label text="POINT WHERE TO FLY" class="controls-action" />
+                <ui:Label text="WHERE TO FLY" class="controls-action" />
                 <ui:Label text="LEFT STICK" class="controls-key controls-key--gamepad" />
                 <ui:Label text="MOUSE, OR W / A / S / D" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>

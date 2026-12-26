@@ -21,6 +21,9 @@ namespace FlightSimulator.Flight
         /// <summary>How far, in degrees, the stick points above or below where the plane is going, so it can turn and climb at once.</summary>
         private const float StickClimbStep = 14f;
 
+        /// <summary>With the stick let go, the heading to keep is the one it has once the bank is under this, in degrees.</summary>
+        private const float LevelBank = 10f;
+
         /// <summary>How fast it changes between flying the path and the nose to the aim, in 1/s.</summary>
         private const float NoseRate = 4f;
 
@@ -50,6 +53,8 @@ namespace FlightSimulator.Flight
 
         private bool started;
         private bool stickInUse;
+        private bool levelling;
+        private bool mouseInUse;
         private Vector2 stick;
         private float noseShare;
         private float nextFlares;
@@ -78,6 +83,8 @@ namespace FlightSimulator.Flight
         {
             started = false;
             stickInUse = false;
+            levelling = false;
+            mouseInUse = false;
             stick = Vector2.zero;
             noseShare = 0f;
             course.Reset();
@@ -146,6 +153,7 @@ namespace FlightSimulator.Flight
             if (pushed.magnitude > StickCentre)
             {
                 stickInUse = true;
+                mouseInUse = false;
                 float climb = AimSteering.Climb(path);
                 float wantedClimb = Mathf.Clamp(stick.y * settings.StickClimbAngle, climb - StickClimbStep, climb + StickClimbStep);
                 Aim = AimSteering.Direction(AimSteering.Heading(path) + stick.x * settings.StickTurnAngle, wantedClimb);
@@ -155,17 +163,28 @@ namespace FlightSimulator.Flight
             if (stickInUse)
             {
                 stickInUse = false;
+                levelling = true;
+            }
+
+            // It comes out of the turn onto the heading it gets to, not back to the one it had.
+            if (levelling)
+            {
                 Aim = LevelFlight(path);
+                levelling = Mathf.Abs(plane.Roll) > LevelBank;
             }
 
             Vector2 moved = actions.Point * (settings.MouseSensitivity * Mathf.Deg2Rad);
             Camera view = Camera.main;
-            if (moved != Vector2.zero && view != null)
+            if (moved == Vector2.zero || view == null)
             {
-                // Along the screen, whatever way up the camera is.
-                Aim = (Aim + view.transform.right * moved.x + view.transform.up * moved.y).normalized;
+                return;
             }
 
+            mouseInUse = true;
+            levelling = false;
+
+            // Along the screen, whatever way up the camera is.
+            Aim = (Aim + view.transform.right * moved.x + view.transform.up * moved.y).normalized;
             Aim = AimSteering.LimitClimb(Aim, -settings.MaxClimbAngle, settings.MaxClimbAngle);
             Aim = Vector3.RotateTowards(nose, Aim, settings.MaxAimAngle * Mathf.Deg2Rad, 0f);
         }
@@ -201,7 +220,7 @@ namespace FlightSimulator.Flight
             wanted = Vector3.Slerp(Aim, shot, share);
 
             // The target flies on while the mouse is still: the aim goes along with it.
-            if (!stickInUse)
+            if (mouseInUse)
             {
                 Aim = Vector3.Slerp(Aim, wanted, 1f - Mathf.Exp(-CarryRate * deltaTime));
             }

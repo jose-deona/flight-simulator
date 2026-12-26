@@ -20,9 +20,16 @@ namespace FlightSimulator.Flight
         private const float RecoveryClimbPerMetre = 1f;
         private const float MaxRecoveryClimb = 25f;
 
+        /// <summary>
+        /// Diving this many degrees steeper than is safe, it starts to leave the turn for later, and from the
+        /// second on it only pulls up: the wings cannot do both at once.
+        /// </summary>
+        private const float LateDive = 2f;
+        private const float TooLateDive = 7f;
+
         /// <summary>Speeds, as multiples of the stall speed, from which it can climb at all and as steeply as asked.</summary>
-        private const float ClimbSpeedRatio = 1.4f;
-        private const float FullClimbSpeedRatio = 2.5f;
+        private const float ClimbSpeedRatio = 1.6f;
+        private const float FullClimbSpeedRatio = 3f;
 
         /// <summary>Angles from the wanted direction, in degrees, at which it looks for a way past a building.</summary>
         private static readonly float[] DetourAngles = { 10f, 20f, 32f, 45f, 60f, 80f };
@@ -60,8 +67,22 @@ namespace FlightSimulator.Flight
         /// <summary>The safe direction closest to <paramref name="wanted"/>.</summary>
         public Vector3 Find(Vector3 position, Vector3 velocity, Vector3 wanted, float stallSpeed, float gravity)
         {
-            float speed = velocity.magnitude;
             float lowest = LowestClimb(position.y, velocity, gravity);
+            Vector3 way = AroundBuildings(position, velocity, wanted, lowest, stallSpeed, gravity);
+            float late = Mathf.InverseLerp(LateDive, TooLateDive, lowest - AimSteering.Climb(velocity));
+            if (late <= 0f)
+            {
+                return way;
+            }
+
+            float heading = AimSteering.Heading(velocity);
+            float turn = Mathf.DeltaAngle(heading, AimSteering.Heading(way));
+            return AimSteering.Direction(heading + turn * (1f - late), AimSteering.Climb(way));
+        }
+
+        private Vector3 AroundBuildings(Vector3 position, Vector3 velocity, Vector3 wanted, float lowest, float stallSpeed, float gravity)
+        {
+            float speed = velocity.magnitude;
             float highest = settings.MaxClimbAngle * Mathf.InverseLerp(stallSpeed * ClimbSpeedRatio, stallSpeed * FullClimbSpeedRatio, speed);
             wanted = AimSteering.LimitClimb(wanted, lowest, highest);
 
