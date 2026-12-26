@@ -108,6 +108,9 @@ namespace FlightSimulator.Cameras
             data.requiresColorOption = CameraOverrideOption.Off;
             data.requiresDepthOption = CameraOverrideOption.Off;
 
+            // The map is a flat picture, the same for both eyes of a VR headset.
+            data.allowXRRendering = false;
+
             updateInterval = 1f / Mathf.Max(1f, updatesPerSecond);
             timeSinceRender = updateInterval;
         }

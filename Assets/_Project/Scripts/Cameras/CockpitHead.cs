@@ -123,6 +123,12 @@ namespace FlightSimulator.Cameras
         /// <summary>The plane the eyes are kept on, or null when the padlock is off.</summary>
         public Health Padlocked => padlocked;
 
+        /// <summary>
+        /// True when the player wears the head, with a VR headset. It then stays still at the pilot's eyes:
+        /// they look around with their own neck, and there is no padlock, sway or shake.
+        /// </summary>
+        public bool IsWorn { get; set; }
+
         /// <summary>True while the cockpit camera is on screen (or blending in).</summary>
         public bool IsLive => cinemachineCamera != null && cinemachineCamera.IsLive;
 
@@ -221,6 +227,13 @@ namespace FlightSimulator.Cameras
         {
             if (head == null || Time.deltaTime <= 0f)
             {
+                return;
+            }
+
+            if (IsWorn)
+            {
+                padlocked = null;
+                head.SetLocalPositionAndRotation(PlaneMeshBuilder.EyePosition, Quaternion.identity);
                 return;
             }
 
