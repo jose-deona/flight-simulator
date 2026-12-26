@@ -38,6 +38,18 @@ namespace FlightSimulator.City
         /// <summary>True once the building has fallen down.</summary>
         public bool IsCollapsed { get; private set; }
 
+        /// <summary>Where it was hit (world point) and how fast (m/s) by what brought it down. Only once it has collapsed.</summary>
+        public Vector3 ImpactPoint { get; private set; }
+
+        public Vector3 ImpactVelocity { get; private set; }
+
+        /// <summary>
+        /// Who to tell about the damage from weapons (building, damage and point) when it is added up somewhere
+        /// else, as online, where the host does it for everyone. Then the damage does nothing here. Null for a
+        /// building that adds up its own.
+        /// </summary>
+        public Action<Building, float, Vector3> KeptElsewhere { get; set; }
+
         /// <summary>
         /// What dealt the last weapon damage, or null. Lets listeners of <see cref="Collapsed"/> (the
         /// score) know who brought it down. A building knocked down by a crashing plane has none,
@@ -58,8 +70,15 @@ namespace FlightSimulator.City
         /// </summary>
         public void TakeDamage(float amount, Vector3 point, GameObject source)
         {
-            if (IsCollapsed || debris == null || amount <= 0f)
+            // Written this way round it also leaves out a damage that is not a number.
+            if (IsCollapsed || debris == null || !(amount > 0f))
             {
+                return;
+            }
+
+            if (KeptElsewhere != null)
+            {
+                KeptElsewhere(this, amount, point);
                 return;
             }
 
@@ -107,21 +126,31 @@ namespace FlightSimulator.City
                 return;
             }
 
-            IsCollapsed = true;
-            var meshRenderer = GetComponent<MeshRenderer>();
-            meshRenderer.enabled = false;
-            GetComponent<BoxCollider>().enabled = false;
+            ImpactPoint = impactPoint;
+            ImpactVelocity = impactVelocity;
+            Remove();
 
             // Rubble looks like the roof (plain concrete); the wall texture would tile tiny windows on each chunk.
-            Material rubble = meshRenderer.sharedMaterials[BuildingMeshBuilder.RoofSubMesh];
+            Material rubble = GetComponent<MeshRenderer>().sharedMaterials[BuildingMeshBuilder.RoofSubMesh];
             BuildingDebris.Spawn(this, debris, impactPoint, impactVelocity, rubble);
 
             Collapsed?.Invoke(this);
         }
 
         /// <summary>
+        /// Leaves the building as it is long after collapsing, without the debris or telling anyone: it fell
+        /// before the player arrived.
+        /// </summary>
+        public void Remove()
+        {
+            IsCollapsed = true;
+            GetComponent<MeshRenderer>().enabled = false;
+            GetComponent<BoxCollider>().enabled = false;
+        }
+
+        /// <summary>
         /// Collapses the building when something with a Rigidbody (a plane) hits it hard enough.
-        /// Debris is ignored so falling chunks do not knock down the next building.
+        /// Debris and any other <see cref="HarmlessBody"/> are ignored, so falling chunks do not knock down the next building.
         /// </summary>
         private void OnCollisionEnter(Collision collision)
         {
@@ -130,7 +159,7 @@ namespace FlightSimulator.City
                 return;
             }
 
-            if (collision.rigidbody.GetComponent<DebrisChunk>() != null)
+            if (collision.rigidbody.GetComponent<HarmlessBody>() != null)
             {
                 return;
             }

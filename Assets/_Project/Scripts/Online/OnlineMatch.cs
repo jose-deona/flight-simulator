@@ -42,7 +42,7 @@ namespace FlightSimulator.Online
         public bool HasStarted => worldSeed.Value != 0;
 
         /// <summary>True when the host can start the game: nobody is left alone in it.</summary>
-        public bool CanStart => IsServer && !HasStarted && OnlinePlane.All.Count >= FewestPlayers;
+        public bool CanStart => IsServer && !HasStarted && OnlinePlane.PlayerCount >= FewestPlayers;
 
         /// <summary>Seconds until the planes start flying, negative after that, or null while someone is still loading the city.</summary>
         public double? TimeToStart => startsAt.Value > 0d ? startsAt.Value - OnlineClock.Now : null;
