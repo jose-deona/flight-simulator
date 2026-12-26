@@ -358,7 +358,9 @@ namespace FlightSimulator.AI
             base.OnEnable();
             if (heuristicControls != null)
             {
-                heuristicMap = heuristicControls.FindActionMap("Flight", throwIfNotFound: true);
+                // A copy of its own: the player flies with the one in the asset, and an AI plane that
+                // leaves the match must not switch it off.
+                heuristicMap ??= heuristicControls.FindActionMap("Flight", throwIfNotFound: true).Clone();
                 heuristicMap.Enable();
             }
         }

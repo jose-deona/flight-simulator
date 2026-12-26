@@ -1,6 +1,7 @@
 using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using FlightSimulator.Model;
+using FlightSimulator.Settings;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,7 +14,7 @@ namespace FlightSimulator.Cameras
     /// <list type="bullet">
     /// <item>Look around: the right stick (or the arrow keys) turns the head, far enough to check
     /// the six over the shoulder, and it comes back to the front when released. Holding the right
-    /// mouse button and moving the mouse does the same.</item>
+    /// mouse button and moving the mouse does the same, unless the mouse flies the plane (easy controls).</item>
     /// <item>Padlock: R3 (or C) keeps the eyes on the plane the target lock is on, wherever it goes,
     /// until it is pressed again or the target is gone.</item>
     /// <item>The head feels the flight: the acceleration the pilot feels pushes it (down when
@@ -276,7 +277,7 @@ namespace FlightSimulator.Cameras
                 return Vector2.zero;
             }
 
-            if (mouseLookHold.IsPressed())
+            if (mouseLookHold.IsPressed() && !GameSettings.EasyControls)
             {
                 mouseAngles = Clamp(mouseAngles + mouseLook.ReadValue<Vector2>() * mouseSensitivity);
             }

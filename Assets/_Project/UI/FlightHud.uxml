@@ -11,6 +11,7 @@
         <ui:VisualElement name="crosshair" class="crosshair on-hud" picking-mode="Ignore">
             <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="aim-mark" class="aim-mark" picking-mode="Ignore" />
         <ui:VisualElement name="target-marker" class="target-marker on-hud" picking-mode="Ignore" />
         <ui:VisualElement class="panel">
             <ui:VisualElement class="readout readout--on-instruments">

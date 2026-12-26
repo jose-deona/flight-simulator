@@ -39,6 +39,7 @@ namespace FlightSimulator.Online
         private OnlinePlane newsPlayer;
         private string newsText;
         private OnlinePlane newsOther;
+        private bool newsHasOther;
         private float hideNewsAt;
         private int shownPlayers = -1;
 
@@ -143,9 +144,10 @@ namespace FlightSimulator.Online
         }
 
         // The name of whoever has just joined arrives a moment after they do, so it is read every frame.
+        // Whoever leaves takes their name with them: then the message stays as it was.
         private void UpdateNews()
         {
-            if (newsPlayer != null)
+            if (newsPlayer != null && (newsOther != null || !newsHasOther))
             {
                 news.text = NewsText();
             }
@@ -154,13 +156,14 @@ namespace FlightSimulator.Online
             {
                 newsPlayer = null;
                 newsOther = null;
+                newsHasOther = false;
                 news.RemoveFromClassList(NewsVisibleClass);
             }
         }
 
         private string NewsText()
         {
-            return newsOther != null ? $"{newsPlayer.Name} {newsText} {newsOther.Name}" : $"{newsPlayer.Name} {newsText}";
+            return newsHasOther ? $"{newsPlayer.Name} {newsText} {newsOther.Name}" : $"{newsPlayer.Name} {newsText}";
         }
 
         private void UpdateTag(OnlinePlane player, Camera view)
@@ -240,6 +243,7 @@ namespace FlightSimulator.Online
             newsPlayer = player;
             newsText = text;
             newsOther = other;
+            newsHasOther = other != null;
             news.text = NewsText();
             news.AddToClassList(NewsVisibleClass);
             hideNewsAt = Time.unscaledTime + newsTime;
