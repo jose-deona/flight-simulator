@@ -13,6 +13,9 @@ namespace FlightSimulator.Online
     /// sends the state of the plane they are flying, which is the normal one of the scene, many times a
     /// second. On the others, it creates a <see cref="RemotePlane"/> and moves it with what arrives.
     ///
+    /// What the planes do to each other is up to <see cref="OnlineDamage"/> and <see cref="OnlineWeapons"/>,
+    /// which are on the same object.
+    ///
     /// Each player simulates their own plane, so the controls answer at once however far the host is.
     /// The states are sent without guarantees: a lost one is not worth waiting for, the next one is newer.
     /// </summary>
@@ -55,6 +58,9 @@ namespace FlightSimulator.Online
 
         public static event Action<OnlinePlane> Left;
 
+        /// <summary>Raised when the player has a plane on this computer: <see cref="Plane"/>.</summary>
+        public event Action<OnlinePlane> GotPlane;
+
         /// <summary>The player's number, from 1. Nobody else in the game has it.</summary>
         public int Number => number.Value;
 
@@ -78,6 +84,30 @@ namespace FlightSimulator.Online
 
         /// <summary>The other player's plane on this computer. Null for the local player and until it is first heard from.</summary>
         public RemotePlane Remote { get; private set; }
+
+        /// <summary>The player's plane on this computer: the one of the scene for the local player, and <see cref="Remote"/> for the others. Null while there is none.</summary>
+        public GameObject Plane { get; private set; }
+
+        /// <summary>Which life the player is on. See <see cref="PlaneState.Life"/>.</summary>
+        public byte Life => Remote != null ? Remote.Life : sampler != null ? sampler.Life : (byte)0;
+
+        /// <summary>The player with that number, or null.</summary>
+        public static OnlinePlane Find(int number)
+        {
+            return all.Find(player => player.Number == number);
+        }
+
+        /// <summary>The player at that computer of the network, or null.</summary>
+        public static OnlinePlane FindByClient(ulong clientId)
+        {
+            return all.Find(player => player.OwnerClientId == clientId);
+        }
+
+        /// <summary>The player who flies that plane, or null when nobody does.</summary>
+        public static OnlinePlane Find(GameObject plane)
+        {
+            return plane != null ? all.Find(player => player.Plane == plane) : null;
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -172,6 +202,9 @@ namespace FlightSimulator.Online
                 Remote = Instantiate(remotePlanePrefab, state.Position, state.Rotation);
                 Remote.name = $"Player {Number}";
                 Remote.TakeOver();
+                Remote.Receive(state);
+                GetPlane(Remote.gameObject);
+                return;
             }
 
             Remote.Receive(state);
@@ -182,6 +215,13 @@ namespace FlightSimulator.Online
             sampler = new PlaneSampler(plane);
             respawn = plane.GetComponent<PlaneRespawn>();
             respawn.Respawned += OnRespawned;
+            GetPlane(plane.gameObject);
+        }
+
+        private void GetPlane(GameObject plane)
+        {
+            Plane = plane;
+            GotPlane?.Invoke(this);
         }
 
         private void ReleasePlane()

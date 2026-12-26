@@ -1764,50 +1764,6 @@ MonoBehaviour:
   match: {fileID: 1800000102}
   controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
   inputDelay: 0.2
---- !u!114 &1300000107 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 516192385, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
-  m_PrefabInstance: {fileID: 1300000102}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1300000200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a413d6cc65b487bad2d9207b366c186, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.TargetLock
---- !u!114 &1300000108 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 516192389, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
-  m_PrefabInstance: {fileID: 1300000102}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1300000200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de771b9507074b7c9b540c024df8b753, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.FlareDispenser
---- !u!114 &1300000109 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 516192384, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
-  m_PrefabInstance: {fileID: 1300000102}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1300000200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9bd916f0bda7478dbbe4bc2c8a38006d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.MissileLauncher
---- !u!114 &1300000110 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 516192383, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
-  m_PrefabInstance: {fileID: 1300000102}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1300000200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f439a95555c470c831209f94d3a0ae3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.MachineGun
 --- !u!1 &1558811859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1848,10 +1804,6 @@ MonoBehaviour:
   - {fileID: 1800000030}
   - {fileID: 1800000040}
   soloComponents:
-  - {fileID: 1300000110}
-  - {fileID: 1300000109}
-  - {fileID: 1300000108}
-  - {fileID: 1300000107}
   - {fileID: 1800000104}
   - {fileID: 1800000103}
   - {fileID: 1800000105}
