@@ -1503,6 +1503,7 @@ GameObject:
   - component: {fileID: 1800000102}
   - component: {fileID: 1800000103}
   - component: {fileID: 1800000104}
+  - component: {fileID: 1800000105}
   m_Layer: 0
   m_Name: Match
   m_TagString: Untagged
@@ -1574,6 +1575,68 @@ MonoBehaviour:
   easy: {fileID: 5022602860645237092, guid: b3e5a1c7d9f24e6b8a0c2d4e6f8a1b3c, type: 3}
   normal: {fileID: 5022602860645237092, guid: c4f6b2d8e0a35f7c9b1d3e5f7a9b2c4d, type: 3}
   hard: {fileID: 5022602860645237092, guid: 691b42359e9f470b8520c8619da3a628, type: 3}
+--- !u!114 &1800000105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a98f81daa8a48d78118c1b1d559ba8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Modes.MatchSetup
+  player: {fileID: 1300000120}
+  pilots:
+  - {fileID: 1700000001}
+  - {fileID: 1600000001}
+  missionOnly:
+  - {fileID: 1800000000}
+  - {fileID: 1800000010}
+  - {fileID: 1800000020}
+  - {fileID: 1800000030}
+  - {fileID: 1800000040}
+  cityCentre: {fileID: 1300000211}
+  wingmen: 2
+  teamRivals: 3
+  freeForAllRivals: 5
+  startDistance: 1500
+  startHeight: 350
+  spacing: 150
+--- !u!114 &1300000120 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192367, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
+  m_PrefabInstance: {fileID: 1300000102}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300000200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c362dcfbf241e9aedf39d6bcfbb194, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Combat.Health
+--- !u!114 &1700000001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192400, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+  m_PrefabInstance: {fileID: 1700000000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd63fa13344b4d8692b6db09238d1760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.PlaneAgent
+--- !u!114 &1600000001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 516192400, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+  m_PrefabInstance: {fileID: 1600000000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd63fa13344b4d8692b6db09238d1760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.PlaneAgent
 --- !u!1 &1800000110
 GameObject:
   m_ObjectHideFlags: 0
@@ -1791,6 +1854,7 @@ MonoBehaviour:
   - {fileID: 1300000107}
   - {fileID: 1800000104}
   - {fileID: 1800000103}
+  - {fileID: 1800000105}
   onlineObjects:
   - {fileID: 1590790742}
   cityCentre: {fileID: 1300000211}

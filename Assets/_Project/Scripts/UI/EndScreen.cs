@@ -92,9 +92,10 @@ namespace FlightSimulator.UI
             int downed = endedMatch.EnemyCount - endedMatch.EnemiesLeft;
 
             title.text = won ? "VICTORY" : "GAME OVER";
+            string mode = GameModeText.Title(endedMatch.Mode);
             detail.text = won
-                ? $"All {endedMatch.EnemyCount} enemies shot down"
-                : $"No lives left - {downed} of {endedMatch.EnemyCount} enemies shot down";
+                ? $"{mode} - All {endedMatch.EnemyCount} enemies down"
+                : $"{mode} - No lives left - {downed} of {endedMatch.EnemyCount} enemies down";
             screen.EnableInClassList(GameOverClass, !won);
             scoreLine.text = ScoreLine(endedMatch);
 

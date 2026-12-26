@@ -17,6 +17,7 @@ namespace FlightSimulator.Settings
         private const string InvertPitchKey = "settings.invertPitch";
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
         private const string DifficultyKey = "settings.difficulty";
+        private const string GameModeKey = "settings.gameMode";
         private const string NicknameKey = "settings.nickname";
 
         /// <summary>Raised after any setting changes.</summary>
@@ -69,6 +70,17 @@ namespace FlightSimulator.Settings
             }
         }
 
+        /// <summary>Who fights whom. Chosen in the main menu and read by a match when it starts.</summary>
+        public static GameMode GameMode
+        {
+            get => (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(GameModeKey, (int)GameMode.Mission), (int)GameMode.Mission, (int)GameMode.FreeForAll);
+            set
+            {
+                PlayerPrefs.SetInt(GameModeKey, (int)value);
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>
         /// The name the others see online, or empty when the player has not picked one. It is asked for
         /// when going online and not in the Options, so <see cref="ResetToDefaults"/> leaves it alone.
@@ -89,7 +101,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty, mission).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
@@ -97,6 +109,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.DeleteKey(InvertPitchKey);
             PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
             PlayerPrefs.DeleteKey(DifficultyKey);
+            PlayerPrefs.DeleteKey(GameModeKey);
             AudioListener.volume = Volume;
             Changed?.Invoke();
         }

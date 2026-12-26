@@ -1,4 +1,5 @@
 using FlightSimulator.Online;
+using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,7 +8,8 @@ using UnityEngine.UIElements;
 namespace FlightSimulator.UI
 {
     /// <summary>
-    /// Start menu, the first scene of the build. Play loads the match, Play online opens the
+    /// Start menu, the first scene of the build. Play loads the match, Mode changes the
+    /// <see cref="GameMode"/> it is played in, with left and right or a press, Play online opens the
     /// <see cref="OnlinePanel"/> to create or join a game, Controls shows the
     /// <see cref="ControlsPanel"/>, Options the <see cref="OptionsPanel"/> and Quit closes the game (or stops Play mode in the editor). The buttons are read by a <see cref="MenuNavigator"/>, so the
     /// menu works with the controller alone, the keyboard or the mouse.
@@ -16,9 +18,9 @@ namespace FlightSimulator.UI
     public class MainMenu : MonoBehaviour
     {
         private const string SelectedClass = "menu-button--selected";
-        private const int OnlineIndex = 1;
-        private const int ControlsIndex = 2;
-        private const int OptionsIndex = 3;
+        private const int OnlineIndex = 2;
+        private const int ControlsIndex = 3;
+        private const int OptionsIndex = 4;
 
         [Tooltip("Scene loaded by Play. It has to be in the Build Settings.")]
         [SerializeField] private string gameScene = "CityScene";
@@ -36,6 +38,8 @@ namespace FlightSimulator.UI
         private OnlinePanel onlinePanel;
         private ControlsPanel controlsPanel;
         private OptionsPanel optionsPanel;
+        private Button modeButton;
+        private Label summary;
 
         private void Awake()
         {
@@ -50,6 +54,8 @@ namespace FlightSimulator.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             Button play = root?.Q<Button>("play-button");
+            modeButton = root?.Q<Button>("mode-button");
+            summary = root?.Q<Label>("mode-summary");
             Button onlineButton = root?.Q<Button>("online-button");
             Button controlsButton = root?.Q<Button>("controls-button");
             Button optionsButton = root?.Q<Button>("options-button");
@@ -62,19 +68,21 @@ namespace FlightSimulator.UI
             onlinePanel = OnlinePanel.Find(root, onlineSession, OnOnlineClosed);
 
             // Fail fast, like the HUD: a renamed element would otherwise leave a menu that does nothing.
-            if (play == null || onlineButton == null || controlsButton == null || optionsButton == null || quit == null || controlsPanel == null || optionsPanel == null || onlinePanel == null)
+            if (play == null || modeButton == null || summary == null || onlineButton == null || controlsButton == null || optionsButton == null || quit == null || controlsPanel == null || optionsPanel == null || onlinePanel == null)
             {
-                Debug.LogError($"{name}: MainMenu needs the play-button, online-button, controls-button, options-button and quit-button elements, the ControlsPanel, OptionsPanel and OnlinePanel templates in the UXML and the OnlineSession prefab.", this);
+                Debug.LogError($"{name}: MainMenu needs the play-button, mode-button, mode-summary, online-button, controls-button, options-button and quit-button elements, the ControlsPanel, OptionsPanel and OnlinePanel templates in the UXML and the OnlineSession prefab.", this);
                 enabled = false;
                 return;
             }
 
             menu.Clear();
             menu.Add(play, Play);
+            menu.Add(modeButton, () => ChangeMode(1), ChangeMode);
             menu.Add(onlineButton, ShowOnline);
             menu.Add(controlsButton, ShowControls);
             menu.Add(optionsButton, ShowOptions);
             menu.Add(quit, Quit);
+            ShowMode();
 
             // Back from an online game that was cut off: the online screen says what happened.
             if (OnlineSession.HasNotice)
@@ -143,6 +151,21 @@ namespace FlightSimulator.UI
         {
             menu.Close();
             optionsPanel.Open(inputDelay);
+        }
+
+        /// <summary>Goes to the next mode (+1) or the one before (-1), round and round.</summary>
+        private void ChangeMode(int step)
+        {
+            const int modes = (int)GameMode.FreeForAll + 1;
+            GameSettings.GameMode = (GameMode)(((int)GameSettings.GameMode + step + modes) % modes);
+            GameSettings.Save();
+            ShowMode();
+        }
+
+        private void ShowMode()
+        {
+            modeButton.text = $"MODE   < {GameModeText.Title(GameSettings.GameMode)} >";
+            summary.text = GameModeText.Summary(GameSettings.GameMode);
         }
 
         /// <summary>Starts a match. Does nothing while the game scene is not in the build.</summary>

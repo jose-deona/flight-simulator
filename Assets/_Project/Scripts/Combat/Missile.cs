@@ -225,7 +225,7 @@ namespace FlightSimulator.Combat
         }
 
         /// <summary>
-        /// Damages every IDamageable in the blast radius once (full damage at the centre, half at the
+        /// Damages every IDamageable in the blast radius once, except allies of the launcher (full damage at the centre, half at the
         /// edge), plays the explosion and removes the missile, letting its trail fade out.
         /// </summary>
         private void Explode(Vector3 point)
@@ -244,7 +244,7 @@ namespace FlightSimulator.Combat
 
                 // Colliders are often on children (wings, tail), the IDamageable on the root.
                 IDamageable damageable = nearby.GetComponentInParent<IDamageable>();
-                if (damageable == null || !damaged.Add(damageable))
+                if (damageable == null || !damaged.Add(damageable) || Team.AreAllies(launcher, damageable as Component))
                 {
                     continue;
                 }

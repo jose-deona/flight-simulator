@@ -24,7 +24,7 @@ namespace FlightSimulator.Online
         [Tooltip("Objects that are only there when playing alone: the enemies.")]
         [SerializeField] private GameObject[] soloObjects = new GameObject[0];
 
-        [Tooltip("Components that are only on when playing alone: the weapons and the enemies' brains.")]
+        [Tooltip("Components that are only on when playing alone: the weapons, the enemies' brains and the setup of the game modes.")]
         [SerializeField] private Behaviour[] soloComponents = new Behaviour[0];
 
         [Tooltip("Objects that are only there online: the online HUD.")]

@@ -131,10 +131,16 @@ namespace FlightSimulator.AI
 
         /// <summary>
         /// True for another agent of the same team. The target lock skips wingmen, or an agent
-        /// would lock on to the one flying in front of it and shoot it down with a missile.
+        /// would lock on to the one flying in front of it and shoot it down with a missile. When the
+        /// planes have a <see cref="Team"/> that decides instead, and the lock already looks at it.
         /// </summary>
         private bool IsWingman(Health other)
         {
+            if (GetComponent<Team>() != null)
+            {
+                return false;
+            }
+
             PlaneAgent agent = other.GetComponent<PlaneAgent>();
             return agent != null && agent != this && agent.behavior.TeamId == behavior.TeamId;
         }

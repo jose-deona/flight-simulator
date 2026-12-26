@@ -11,8 +11,8 @@ namespace FlightSimulator.UI
     /// Round, heading-up minimap in a corner of the HUD: the picture from a
     /// <see cref="MinimapCamera"/>, a compass ring (N, E, S, W) that turns with the plane,
     /// the plane in the centre and a marker for every other plane. The plane being locked is
-    /// yellow and the locked one red, like the lock marker of <see cref="CombatHud"/>; planes out
-    /// of range sit on the edge, in their direction.
+    /// yellow and the locked one red, like the lock marker of <see cref="CombatHud"/>, and allies are
+    /// blue, like their tags of <see cref="AlliesHud"/>; planes out of range sit on the edge, in their direction.
     ///
     /// It shows the same plane as <see cref="FlightHud"/> on the same UIDocument and creates
     /// its own camera, so adding the component to the HUD is all the set-up it needs.
@@ -24,6 +24,7 @@ namespace FlightSimulator.UI
         private const string MarkerClass = "minimap-marker";
         private const string MarkerEdgeClass = "minimap-marker--edge";
         private const string MarkerLockingClass = "minimap-marker--locking";
+        private const string MarkerAllyClass = "minimap-marker--ally";
         private const string MarkerLockedClass = "minimap-marker--locked";
 
         /// <summary>How far from the centre (as a fraction of the radius) the compass letters sit.</summary>
@@ -173,6 +174,7 @@ namespace FlightSimulator.UI
 
                 VisualElement marker = GetMarker(used++);
                 marker.EnableInClassList(MarkerEdgeClass, outOfRange);
+                marker.EnableInClassList(MarkerAllyClass, Team.AreAllies(ownHealth, other));
                 marker.EnableInClassList(MarkerLockingClass, other.transform == locking);
                 marker.EnableInClassList(MarkerLockedClass, other.transform == locked);
 
