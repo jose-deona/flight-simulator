@@ -10,6 +10,8 @@ namespace FlightSimulator.Combat
     /// cone ahead becomes the candidate; keeping it in the cone for <see cref="lockTime"/>
     /// locks it. The lock is lost when the target dies, gets too far or leaves a wider cone.
     ///
+    /// Planes on the same <see cref="Team"/> are never locked.
+    ///
     /// Weapons get the target through <see cref="ITargetProvider"/>, so they do not depend on
     /// how it was chosen, and the HUD reads the candidate and the lock progress.
     /// </summary>
@@ -151,7 +153,7 @@ namespace FlightSimulator.Combat
         private bool IsValid(Health target, float maxAngle)
         {
             if (target == null || target == ownHealth || target.IsDead || !target.isActiveAndEnabled
-                || (Ignore != null && Ignore(target)))
+                || Team.AreAllies(ownHealth, target) || (Ignore != null && Ignore(target)))
             {
                 return false;
             }

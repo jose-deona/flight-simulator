@@ -66,7 +66,11 @@ namespace FlightSimulator.Combat
                 && !hit.collider.transform.IsChildOf(shooter))
             {
                 IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-                target?.TakeDamage(stats.Damage, hit.point, shooter.gameObject);
+                if (target != null && !Team.AreAllies(shooter, target as Component))
+                {
+                    target.TakeDamage(stats.Damage, hit.point, shooter.gameObject);
+                }
+
                 Finish();
                 return;
             }
