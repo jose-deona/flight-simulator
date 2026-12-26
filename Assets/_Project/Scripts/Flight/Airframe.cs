@@ -35,6 +35,12 @@ namespace FlightSimulator.Flight
         [Tooltip("Extra drag coefficient past the speed of sound (wave drag).")]
         [SerializeField, Min(0f)] private float waveDrag = 0.04f;
 
+        [Tooltip("Extra drag coefficient with the air brake fully open.")]
+        [SerializeField, Min(0f)] private float airBrakeDrag = 0.15f;
+
+        [Tooltip("Seconds the air brake takes to open or close.")]
+        [SerializeField, Min(0.01f)] private float airBrakeTime = 0.5f;
+
         [Tooltip("Sideways force coefficient per radian of sideslip, from the fuselage and the fin. Lets the rudder push the plane sideways.")]
         [SerializeField, Min(0f)] private float sideForceSlope = 0.5f;
 
@@ -90,6 +96,8 @@ namespace FlightSimulator.Flight
         public float InducedDrag => inducedDrag;
         public float DragRiseMach => dragRiseMach;
         public float WaveDrag => waveDrag;
+        public float AirBrakeDrag => airBrakeDrag;
+        public float AirBrakeTime => airBrakeTime;
         public float SideForceSlope => sideForceSlope;
         public float SpoolTime => spoolTime;
         public float MaxLoadFactor => maxLoadFactor;

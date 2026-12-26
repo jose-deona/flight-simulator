@@ -5,7 +5,7 @@ namespace FlightSimulator.Flight
 {
     /// <summary>
     /// The controls of a real plane: the stick asks for pitch and roll, and the triggers move the
-    /// throttle lever.
+    /// throttle lever, with the air brake past its idle end.
     /// </summary>
     public sealed class DirectControls : IControlScheme
     {
@@ -28,6 +28,7 @@ namespace FlightSimulator.Flight
             // The triggers move the throttle lever instead of setting it, so it stays
             // where it was left when they are released (like the keyboard).
             input.Throttle += actions.Throttle * throttleChangeRate * deltaTime;
+            input.AirBrake = input.Throttle <= 0f ? -actions.Throttle : 0f;
 
             input.FireGun = actions.FireGun;
             input.FireMissile = actions.FireMissile;

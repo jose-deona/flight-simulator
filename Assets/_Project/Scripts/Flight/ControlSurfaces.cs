@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FlightSimulator.Flight
 {
     /// <summary>
-    /// Moves a plane's ailerons, elevator and rudder with its pilot's commands, so the player sees
+    /// Moves a plane's ailerons, elevator, rudder and air brake with its pilot's commands, so the player sees
     /// the stick on the wings and the tail, and can tell what an enemy is about to do.
     ///
     /// It reads the same <see cref="PlaneInput"/> the <see cref="PlaneController"/> flies with, so

@@ -103,7 +103,7 @@ namespace FlightSimulator.Flight
                 return;
             }
 
-            float drag = stats.DragCoefficient * speedSquared;
+            float drag = (stats.DragCoefficient + stats.AirBrakeDragCoefficient * Input.AirBrake) * speedSquared;
             body.AddForce(-velocity.normalized * drag, ForceMode.Force);
         }
 

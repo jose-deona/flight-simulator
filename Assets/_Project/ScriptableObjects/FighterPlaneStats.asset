@@ -23,6 +23,8 @@ MonoBehaviour:
     inducedDrag: 0.17
     dragRiseMach: 0.85
     waveDrag: 0.04
+    airBrakeDrag: 0.15
+    airBrakeTime: 0.5
     sideForceSlope: 0.5
     spoolTime: 1
     maxLoadFactor: 9
@@ -40,6 +42,7 @@ MonoBehaviour:
     groundYawRate: 20
   liftCoefficient: 14
   dragCoefficient: 2
+  airBrakeDragCoefficient: 4.5
   stallSpeed: 45
   pitchRate: 60
   rollRate: 180

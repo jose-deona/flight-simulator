@@ -17,6 +17,7 @@ namespace FlightSimulator.Flight
 
         private float enginePower;
         private bool engineRunning;
+        private float airBrake;
 
         // What the flight computer carries from one step to the next.
         private bool flying;
@@ -59,6 +60,7 @@ namespace FlightSimulator.Flight
                 LocalGravity = frame.InverseTransformDirection(Physics.gravity),
                 Altitude = frame.position.y,
                 EnginePower = enginePower,
+                AirBrake = airBrake,
                 Grounded = plane.IsGrounded,
                 GroundPivot = tailContact - body.centerOfMass,
                 Flying = flying,
@@ -71,6 +73,7 @@ namespace FlightSimulator.Flight
             AirframeResponse response = Aerodynamics.Step(stats.Airframe, body.mass, stats.MaxThrust, state, plane.Input, deltaTime);
 
             enginePower = response.EnginePower;
+            airBrake = response.AirBrake;
             heldClimb = response.HeldClimb;
             heldBank = response.HeldBank;
             rollRate = response.RollRate;
@@ -90,6 +93,7 @@ namespace FlightSimulator.Flight
         public void Reset()
         {
             engineRunning = false;
+            airBrake = 0f;
             flying = false;
         }
 

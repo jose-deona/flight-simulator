@@ -34,6 +34,10 @@ namespace FlightSimulator.Flight
         private const float ThrottleGain = 0.05f;
         private const float HoldThrottle = 0.35f;
 
+        /// <summary>How far over the slow speed the air brake is closed again, and how fast it opens past that, for each m/s.</summary>
+        private const float BrakeMargin = 5f;
+        private const float BrakeGain = 0.1f;
+
         /// <summary>Trigger travel that counts as pressed.</summary>
         private const float SpeedButton = 0.2f;
 
@@ -125,6 +129,7 @@ namespace FlightSimulator.Flight
             input.DropFlares = actions.DropFlares || WantsFlares();
             input.Yaw = actions.Yaw;
             input.Throttle = HoldThrottle + (WantedSpeed() - plane.ForwardSpeed) * ThrottleGain;
+            input.AirBrake = IsSlower ? (plane.ForwardSpeed - settings.SlowSpeed - BrakeMargin) * BrakeGain : 0f;
 
             // The path goes to the aim, so pointing at the horizon is level flight. To shoot it has to be the
             // nose, where the gun is, which flies a few degrees above the path.
@@ -228,10 +233,11 @@ namespace FlightSimulator.Flight
             return true;
         }
 
+        private bool IsSlower => actions.Throttle < -SpeedButton;
+
         private float WantedSpeed()
         {
-            float buttons = actions.Throttle;
-            return buttons > SpeedButton ? settings.FastSpeed : buttons < -SpeedButton ? settings.SlowSpeed : settings.CruiseSpeed;
+            return actions.Throttle > SpeedButton ? settings.FastSpeed : IsSlower ? settings.SlowSpeed : settings.CruiseSpeed;
         }
 
         /// <summary>Presses the flares button for a moment while a missile is close, and again if it is still coming.</summary>

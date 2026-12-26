@@ -14,6 +14,7 @@ namespace FlightSimulator.Flight
         [SerializeField, Range(-1f, 1f)] private float roll;
         [SerializeField, Range(-1f, 1f)] private float yaw;
         [SerializeField, Range(0f, 1f)] private float throttle;
+        [SerializeField, Range(0f, 1f)] private float airBrake;
         [SerializeField] private bool fireGun;
         [SerializeField] private bool fireMissile;
         [SerializeField] private bool dropFlares;
@@ -46,6 +47,13 @@ namespace FlightSimulator.Flight
             set => throttle = Mathf.Clamp01(value);
         }
 
+        /// <summary>Air brake, from closed (0) to fully open (1).</summary>
+        public float AirBrake
+        {
+            get => airBrake;
+            set => airBrake = Mathf.Clamp01(value);
+        }
+
         public bool FireGun
         {
             get => fireGun;
@@ -71,6 +79,7 @@ namespace FlightSimulator.Flight
             pitch = 0f;
             roll = 0f;
             yaw = 0f;
+            airBrake = 0f;
             fireGun = false;
             fireMissile = false;
             dropFlares = false;

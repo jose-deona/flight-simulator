@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FlightSimulator.Flight
 {
     /// <summary>
-    /// One moving surface of a plane (an aileron, an elevator, a rudder), turned around its hinge
+    /// One moving surface of a plane (an aileron, an elevator, a rudder, the air brake), turned around its hinge
     /// by one of the pilot's commands. The surface's mesh hangs from the hinge object, so turning
     /// the hinge swings the trailing edge up and down or left and right.
     /// </summary>
@@ -15,7 +15,8 @@ namespace FlightSimulator.Flight
         {
             Pitch,
             Roll,
-            Yaw
+            Yaw,
+            AirBrake
         }
 
         [Tooltip("Object placed on the hinge line; the surface's mesh is its child.")]
@@ -23,7 +24,7 @@ namespace FlightSimulator.Flight
 
         [SerializeField] private Command command;
 
-        [Tooltip("Local axis of the hinge: X (1, 0, 0) for ailerons and elevators, Y (0, 1, 0) for a rudder.")]
+        [Tooltip("Local axis of the hinge: X (1, 0, 0) for ailerons, elevators and the air brake, Y (0, 1, 0) for a rudder.")]
         [SerializeField] private Vector3 hingeAxis = Vector3.right;
 
         [Tooltip("Degrees the surface turns at full command. A negative value turns it the other way, as on the left aileron.")]
@@ -69,6 +70,8 @@ namespace FlightSimulator.Flight
                     return input.Pitch;
                 case Command.Roll:
                     return input.Roll;
+                case Command.AirBrake:
+                    return input.AirBrake;
                 default:
                     return input.Yaw;
             }
