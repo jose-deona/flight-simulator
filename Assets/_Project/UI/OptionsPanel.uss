@@ -91,4 +91,5 @@
     -unity-text-align: middle-center;
     font-size: 14px;
     color: rgba(120, 255, 170, 0.5);
+    white-space: pre-wrap;
 }

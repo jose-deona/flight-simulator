@@ -51,6 +51,7 @@
     font-size: 34px;
     -unity-font-style: bold;
     color: rgb(120, 255, 170);
+    white-space: pre-wrap;
 }
 
 .end-button {
@@ -81,4 +82,5 @@
     -unity-text-align: middle-center;
     font-size: 14px;
     color: rgba(120, 255, 170, 0.5);
+    white-space: pre-wrap;
 }

@@ -245,11 +245,11 @@ Still to come: the menus, the pause and the lives and score are only on the moni
 | Team battle | the player and two AI wingmen against three AI pilots | the other team |
 | Free for all | the player and five AI pilots | everyone |
 
-In every mode the player has three lives and the others one. The match is won when every enemy is down, whoever did it, and lost when the player's lives run out, even with wingmen still flying. Only the player's own kills give points.
+In every mode the player has three lives. In the mission the enemies have one. In the other two modes every AI pilot, wingmen included, has two: the first time it goes down it comes back where it started three seconds later, so the battles last longer. The enemies on the HUD count every life, so three rivals are `6/6`, and each time the player brings one down gives points. The match is won when every enemy is down for good, whoever did it, and lost when the player's lives run out, even with wingmen still flying. Only the player's own kills give points.
 
 - **Teams.** `Team` puts a number on a plane, and planes with the same number are allies: bullets and missiles do not hurt them and the target lock skips them. Crashing into one still hurts. A plane with no `Team`, as in the mission and in training, has no allies.
 - **Choosing a target.** The brain knows how to fight one plane at a time, so it did not need more training: `TargetPicker` gives it one. It takes the closest rival, prefers one that is aiming at it, and avoids one that an ally is already after. It looks again every second and as soon as the target goes down, and changes only to a clearly better one.
-- **Setting up the scene.** `MatchSetup`, on the `Match` object of `CityScene`, runs before anything else starts. In the mission it does nothing. In the other modes it takes the drones away, copies the pilots it needs and places them. How many planes there are and where they start are set there.
+- **Setting up the scene.** `MatchSetup`, on the `Match` object of `CityScene`, runs before anything else starts. In the mission it does nothing. In the other modes it takes the drones away, copies the pilots it needs and places them. How many planes there are, how many lives the pilots have (**Pilot Lives**) and where they start are set there. The lives are the same `PlaneLives` the player has, as `PlayerLives`.
 - **Telling them apart.** Wingmen carry a blue tag with their name and distance, in both views, and are blue on the minimap (`AlliesHud`, `MinimapHud`).
 
 ### Difficulty

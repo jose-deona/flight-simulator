@@ -11,7 +11,7 @@ namespace FlightSimulator.Modes
     /// Gets the scene ready for the chosen <see cref="GameMode"/>, before anything in it starts. The
     /// mission is the scene as it is, so there it does nothing. In the other modes it takes the target
     /// drones away, puts as many AI pilots as the mode needs, gives every plane its <see cref="Team"/>
-    /// and lets each pilot pick its own target.
+    /// and the pilots their lives, and lets each pilot pick its own target.
     ///
     /// The rest of the game does not know about modes: planes only know their team, and the match is
     /// still won by bringing down every <see cref="Enemy"/>, which the player's allies are not.
@@ -42,6 +42,9 @@ namespace FlightSimulator.Modes
 
         [Tooltip("AI pilots in a free for all.")]
         [SerializeField, Min(1)] private int freeForAllRivals = 5;
+
+        [Tooltip("Lives of each AI pilot, wingmen included. After going down it comes back where it started while it has any left.")]
+        [SerializeField, Min(1)] private int pilotLives = 2;
 
         [Header("Where they start")]
         [Tooltip("Distance (m) from the middle of the city at which the rivals start.")]
@@ -156,6 +159,9 @@ namespace FlightSimulator.Modes
             pilot.Target = null;
             pilot.gameObject.AddComponent<TargetPicker>();
             Join(pilot.gameObject, team);
+
+            // Once it is in its place, which is where it will come back.
+            pilot.gameObject.AddComponent<PlaneLives>().StartWith(pilotLives);
 
             if (pilot.TryGetComponent(out Enemy enemy))
             {
