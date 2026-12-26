@@ -4,7 +4,7 @@
     <ui:Template name="OptionsPanel" src="OptionsPanel.uxml" />
     <ui:VisualElement name="pause-screen" class="pause-screen">
         <ui:VisualElement name="pause-box" class="pause-box">
-            <ui:Label text="PAUSED" class="pause-title" />
+            <ui:Label name="pause-title" text="PAUSED" class="pause-title" />
             <ui:Label name="pause-status" text="" class="pause-status" />
             <ui:VisualElement name="pause-actions" class="pause-actions">
                 <ui:Button name="resume-button" text="RESUME" class="pause-button" />
@@ -16,7 +16,7 @@
             <!-- Shown in place of the buttons above when Restart or Main menu asks first. -->
             <ui:VisualElement name="pause-confirm" class="pause-confirm">
                 <ui:Label name="pause-confirm-question" text="" class="pause-confirm-question" />
-                <ui:Label text="PROGRESS IN THIS MISSION WILL BE LOST" class="pause-confirm-warning" />
+                <ui:Label name="pause-confirm-warning" text="PROGRESS IN THIS MISSION WILL BE LOST" class="pause-confirm-warning" />
                 <ui:Button name="confirm-no-button" text="NO" class="pause-button" />
                 <ui:Button name="confirm-yes-button" text="YES" class="pause-button" />
             </ui:VisualElement>

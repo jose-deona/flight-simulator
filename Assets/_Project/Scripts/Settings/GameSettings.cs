@@ -18,6 +18,7 @@ namespace FlightSimulator.Settings
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
         private const string DifficultyKey = "settings.difficulty";
         private const string GameModeKey = "settings.gameMode";
+        private const string NicknameKey = "settings.nickname";
 
         /// <summary>Raised after any setting changes.</summary>
         public static event Action Changed;
@@ -76,6 +77,20 @@ namespace FlightSimulator.Settings
             set
             {
                 PlayerPrefs.SetInt(GameModeKey, (int)value);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// The name the others see online, or empty when the player has not picked one. It is asked for
+        /// when going online and not in the Options, so <see cref="ResetToDefaults"/> leaves it alone.
+        /// </summary>
+        public static string Nickname
+        {
+            get => Settings.Nickname.Clean(PlayerPrefs.GetString(NicknameKey, ""));
+            set
+            {
+                PlayerPrefs.SetString(NicknameKey, Settings.Nickname.Clean(value));
                 Changed?.Invoke();
             }
         }

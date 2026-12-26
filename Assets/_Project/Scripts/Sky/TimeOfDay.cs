@@ -1,4 +1,5 @@
 using System;
+using FlightSimulator.Settings;
 using UnityEngine;
 
 namespace FlightSimulator.Sky
@@ -81,8 +82,20 @@ namespace FlightSimulator.Sky
                 looks = DefaultLooks();
             }
 
-            Look = randomTime ? looks[UnityEngine.Random.Range(0, looks.Length)] : Find(looks, time);
+            Look = PickLook();
             Apply(Look);
+        }
+
+        /// <summary>The look of the world picked from outside (<see cref="MatchWorld"/>), a random one, or the one set in the Inspector.</summary>
+        private SkyLook PickLook()
+        {
+            int? worldSeed = MatchWorld.SeedFor(WorldPart.TimeOfDay);
+            if (worldSeed.HasValue)
+            {
+                return looks[new System.Random(worldSeed.Value).Next(looks.Length)];
+            }
+
+            return randomTime ? looks[UnityEngine.Random.Range(0, looks.Length)] : Find(looks, time);
         }
 
         private void OnDestroy()

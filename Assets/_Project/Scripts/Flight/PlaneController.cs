@@ -8,7 +8,8 @@ namespace FlightSimulator.Flight
     /// and the plane's tuning from a <see cref="PlaneStats"/> asset, and turns them
     /// into forces and rotations on the Rigidbody.
     /// It does not know who the pilot is: the player and the AI fill the same input,
-    /// nor how the plane flies: the stats pick an <see cref="IFlightModel"/> that does (Strategy pattern).
+    /// nor how the plane flies: the stats pick an <see cref="IFlightModel"/> that does (Strategy pattern),
+    /// and <see cref="FlyWith"/> swaps it for another one.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class PlaneController : MonoBehaviour, IRespawnable
@@ -108,6 +109,15 @@ namespace FlightSimulator.Flight
             flight = stats.Model == FlightModelKind.Aerodynamic
                 ? new AerodynamicFlightModel(this, body, stats)
                 : new ArcadeFlightModel(this, body, stats);
+        }
+
+        /// <summary>
+        /// Flies the plane with another model instead of the one its stats pick, for example one that
+        /// follows a plane flown somewhere else. The effects and sounds that read the plane do not notice.
+        /// </summary>
+        public void FlyWith(IFlightModel model)
+        {
+            flight = model;
         }
 
         private void FixedUpdate()

@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace FlightSimulator.Online
+{
+    /// <summary>
+    /// What is added to the HUD online: the code to give to friends and how many players there are, a
+    /// message when someone comes or goes, the countdown at the start, and a tag with the name and the distance over each of the
+    /// other planes, which in a sky this big are hard to find otherwise.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class OnlineHud : MonoBehaviour
+    {
+        private const string TagClass = "online-tag";
+        private const string NewsVisibleClass = "online-news--visible";
+
+        [Tooltip("Metres above the plane where its tag is drawn.")]
+        [SerializeField, Min(0f)] private float tagHeight = 6f;
+
+        [Tooltip("Seconds the messages stay on screen.")]
+        [SerializeField, Min(0f)] private float newsTime = 4f;
+
+        private readonly Dictionary<OnlinePlane, Label> tags = new Dictionary<OnlinePlane, Label>();
+        private VisualElement tagLayer;
+        private Label status;
+        private Label news;
+        private Label countdown;
+        private OnlinePlane newsPlayer;
+        private string newsText;
+        private float hideNewsAt;
+        private int shownPlayers = -1;
+
+        private void OnEnable()
+        {
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            tagLayer = root?.Q<VisualElement>("online-tags");
+            status = root?.Q<Label>("online-status");
+            news = root?.Q<Label>("online-news");
+            countdown = root?.Q<Label>("online-countdown");
+
+            // Fail fast, like the other HUD parts: a renamed element would otherwise throw every frame.
+            if (tagLayer == null || status == null || news == null || countdown == null)
+            {
+                Debug.LogError($"{name}: OnlineHud needs the online-tags, online-status, online-news and online-countdown elements in the UXML.", this);
+                enabled = false;
+                return;
+            }
+
+            tagLayer.Clear();
+            tags.Clear();
+            shownPlayers = -1;
+            OnlinePlane.Joined += OnJoined;
+            OnlinePlane.Left += OnLeft;
+        }
+
+        private void OnDisable()
+        {
+            OnlinePlane.Joined -= OnJoined;
+            OnlinePlane.Left -= OnLeft;
+        }
+
+        private void LateUpdate()
+        {
+            OnlineSession session = OnlineSession.Current;
+            if (session == null)
+            {
+                return;
+            }
+
+            if (OnlinePlane.All.Count != shownPlayers)
+            {
+                shownPlayers = OnlinePlane.All.Count;
+                status.text = $"GAME CODE  {session.Code}      PLAYERS  {shownPlayers}/{session.MaxPlayers}";
+            }
+
+            countdown.text = CountdownText(OnlineMatch.Current);
+            UpdateNews();
+
+            Camera view = Camera.main;
+            foreach (OnlinePlane player in OnlinePlane.All)
+            {
+                if (player != OnlinePlane.Local)
+                {
+                    UpdateTag(player, view);
+                }
+            }
+        }
+
+        /// <summary>Nothing while flying; before that, who it is waiting for or the seconds left.</summary>
+        private static string CountdownText(OnlineMatch match)
+        {
+            double? left = match != null ? match.TimeToStart : null;
+            if (left == null)
+            {
+                return match != null ? "WAITING FOR THE OTHERS" : "";
+            }
+
+            return left > 0d ? Mathf.Min(match.Countdown, Mathf.CeilToInt((float)left)).ToString()
+                : left > -1d ? "GO!"
+                : "";
+        }
+
+        // The name of whoever has just joined arrives a moment after they do, so it is read every frame.
+        private void UpdateNews()
+        {
+            if (newsPlayer != null)
+            {
+                news.text = $"{newsPlayer.Name} {newsText}";
+            }
+
+            if (Time.unscaledTime >= hideNewsAt)
+            {
+                newsPlayer = null;
+                news.RemoveFromClassList(NewsVisibleClass);
+            }
+        }
+
+        private void UpdateTag(OnlinePlane player, Camera view)
+        {
+            if (!tags.TryGetValue(player, out Label tag))
+            {
+                tag = new Label { pickingMode = PickingMode.Ignore };
+                tag.AddToClassList(TagClass);
+                tagLayer.Add(tag);
+                tags.Add(player, tag);
+            }
+
+            RemotePlane plane = player.Remote;
+            bool visible = view != null && plane != null && !plane.HasCrashed && tag.panel != null;
+            Vector3 point = visible ? plane.transform.position + Vector3.up * tagHeight : Vector3.zero;
+            visible = visible && view.WorldToViewportPoint(point).z > 0f;
+            tag.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible)
+            {
+                return;
+            }
+
+            Vector2 place = RuntimePanelUtils.CameraTransformWorldToPanel(tag.panel, point, view);
+            tag.style.left = place.x;
+            tag.style.top = place.y;
+            tag.text = $"{player.Name}\n{DistanceText(Vector3.Distance(view.transform.position, point))}";
+        }
+
+        /// <summary>A distance in tens of metres, or in kilometres from one on.</summary>
+        public static string DistanceText(float metres)
+        {
+            return metres < 1000f
+                ? $"{Mathf.RoundToInt(metres / 10f) * 10} m"
+                : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} km", metres / 1000f);
+        }
+
+        private void OnJoined(OnlinePlane player)
+        {
+            Tell(player, "JOINED");
+        }
+
+        private void OnLeft(OnlinePlane player)
+        {
+            if (tags.TryGetValue(player, out Label tag))
+            {
+                tag.RemoveFromHierarchy();
+                tags.Remove(player);
+            }
+
+            Tell(player, "LEFT");
+        }
+
+        private void Tell(OnlinePlane player, string text)
+        {
+            newsPlayer = player;
+            newsText = text;
+            news.text = $"{player.Name} {text}";
+            news.AddToClassList(NewsVisibleClass);
+            hideNewsAt = Time.unscaledTime + newsTime;
+        }
+    }
+}

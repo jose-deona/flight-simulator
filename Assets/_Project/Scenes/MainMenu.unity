@@ -152,6 +152,7 @@ MonoBehaviour:
   gameScene: CityScene
   inputDelay: 0.3
   controls: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
+  onlineSession: {fileID: 6485699746648372986, guid: 5b7357a90345bca478313cfe954d4ef3, type: 3}
 --- !u!114 &116266891
 MonoBehaviour:
   m_ObjectHideFlags: 0
