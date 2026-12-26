@@ -20,6 +20,9 @@ namespace FlightSimulator.Flight
         /// <summary>Engine power, from 0 to 1. Follows the throttle with a lag.</summary>
         public float EnginePower;
 
+        /// <summary>How open the air brake is, from 0 to 1. Follows its control with a lag.</summary>
+        public float AirBrake;
+
         /// <summary>True while the wheels are on the runway: the flight computer is off and the stick moves the plane directly.</summary>
         public bool Grounded;
 
@@ -66,6 +69,9 @@ namespace FlightSimulator.Flight
 
         /// <summary>Engine power after this step, from 0 to 1.</summary>
         public float EnginePower;
+
+        /// <summary>How open the air brake is after this step, from 0 to 1.</summary>
+        public float AirBrake;
 
         /// <summary>Angle of attack, in radians: positive with the nose above the direction of travel.</summary>
         public float AngleOfAttack;
@@ -249,6 +255,7 @@ namespace FlightSimulator.Flight
             AirframeResponse response = new AirframeResponse();
 
             response.EnginePower = Mathf.Lerp(state.EnginePower, input.Throttle, 1f - Mathf.Exp(-deltaTime / airframe.SpoolTime));
+            response.AirBrake = Mathf.MoveTowards(state.AirBrake, input.AirBrake, deltaTime / airframe.AirBrakeTime);
             float density = AirDensity(state.Altitude);
             Vector3 force = Vector3.forward * (response.EnginePower * maxThrust * density / SeaLevelDensity);
 
@@ -270,7 +277,7 @@ namespace FlightSimulator.Flight
             float pressureArea = 0.5f * density * speed * speed * airframe.WingArea;
 
             float lift = LiftCoefficient(airframe, alpha);
-            float drag = DragCoefficient(airframe, lift, alpha, sideslip, speed / SpeedOfSound);
+            float drag = DragCoefficient(airframe, lift, alpha, sideslip, speed / SpeedOfSound) + airframe.AirBrakeDrag * response.AirBrake;
             Vector3 liftDirection = Vector3.ProjectOnPlane(Vector3.up, airflow).normalized;
             Vector3 sideDirection = Vector3.ProjectOnPlane(Vector3.right, airflow).normalized;
             force += pressureArea * (lift * liftDirection - drag * airflow - airframe.SideForceSlope * sideslip * sideDirection);

@@ -25,6 +25,7 @@ namespace FlightSimulator.Online
         public float Pitch;
         public float Roll;
         public float Yaw;
+        public float AirBrake;
 
         /// <summary>What is left of its health, from 0 to 1.</summary>
         public float Health;
@@ -55,6 +56,7 @@ namespace FlightSimulator.Online
             SerializeControl(serializer, ref Pitch);
             SerializeControl(serializer, ref Roll);
             SerializeControl(serializer, ref Yaw);
+            SerializeControl(serializer, ref AirBrake);
             SerializeHealth(serializer, ref Health);
             SerializeSwitches(serializer);
             serializer.SerializeValue(ref Life);

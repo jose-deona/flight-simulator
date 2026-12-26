@@ -32,6 +32,9 @@ namespace FlightSimulator.Flight
         [Tooltip("Drag force in newtons per (m/s)^2, against the direction of travel. Sets the top speed.")]
         [SerializeField, Min(0f)] private float dragCoefficient = 2f;
 
+        [Tooltip("Extra drag force in newtons per (m/s)^2 with the air brake fully open.")]
+        [SerializeField, Min(0f)] private float airBrakeDragCoefficient = 4.5f;
+
         [Tooltip("Below this forward speed (m/s) the wings stop producing enough lift: the plane stalls.")]
         [SerializeField, Min(0f)] private float stallSpeed = 45f;
 
@@ -59,6 +62,7 @@ namespace FlightSimulator.Flight
         public float MaxThrust => maxThrust;
         public float LiftCoefficient => liftCoefficient;
         public float DragCoefficient => dragCoefficient;
+        public float AirBrakeDragCoefficient => airBrakeDragCoefficient;
         public float StallSpeed => stallSpeed;
         public float PitchRate => pitchRate;
         public float RollRate => rollRate;

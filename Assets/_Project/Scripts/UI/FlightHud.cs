@@ -39,6 +39,7 @@ namespace FlightSimulator.UI
         private int shownHeading = int.MinValue;
         private int shownAngleOfAttack = int.MinValue;
         private int shownThrottle = int.MinValue;
+        private bool shownBrake;
 
         public PlaneController Plane
         {
@@ -128,10 +129,12 @@ namespace FlightSimulator.UI
             }
 
             int throttle = Mathf.RoundToInt(plane.Input.Throttle * 100f);
-            if (throttle != shownThrottle)
+            bool brake = plane.Input.AirBrake > 0f;
+            if (throttle != shownThrottle || brake != shownBrake)
             {
                 shownThrottle = throttle;
-                throttleValue.text = $"{throttle}%";
+                shownBrake = brake;
+                throttleValue.text = brake ? "BRK" : $"{throttle}%";
                 throttleFill.style.width = Length.Percent(throttle);
             }
 
