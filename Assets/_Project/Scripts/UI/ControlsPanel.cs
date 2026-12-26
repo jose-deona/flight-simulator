@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -23,7 +24,9 @@ namespace FlightSimulator.UI
         private const string BackButtonName = "controls-back-button";
         private const string VisibleClass = "controls-panel--visible";
         private const string SelectedClass = "controls-button--selected";
+        private const string EasyClass = "controls-panel--easy";
         private const string RowPrefix = "action-";
+        private const char ActionSeparator = '+';
         private const string GamepadKeyClass = "controls-key--gamepad";
         private const string KeyboardKeyClass = "controls-key--keyboard";
         private const string GamepadGroup = "Gamepad";
@@ -93,21 +96,23 @@ namespace FlightSimulator.UI
                     continue;
                 }
 
-                InputAction action = actions.FindAction(row.name.Substring(RowPrefix.Length));
-                if (action == null)
+                // A row can stand for several actions that do the same, such as the gun on the mouse and on the keyboard.
+                string[] names = row.name.Substring(RowPrefix.Length).Split(ActionSeparator);
+                InputAction[] found = names.Select(name => actions.FindAction(name)).ToArray();
+                if (found.Contains(null))
                 {
-                    Debug.LogWarning($"ControlsPanel: no action \"{row.name.Substring(RowPrefix.Length)}\" in {actions.name}; the row keeps its text.");
+                    Debug.LogWarning($"ControlsPanel: no action \"{names[Array.IndexOf(found, null)]}\" in {actions.name}; the row keeps its text.");
                     continue;
                 }
 
-                SetKeys(row.Q<Label>(className: GamepadKeyClass), action, GamepadGroup);
-                SetKeys(row.Q<Label>(className: KeyboardKeyClass), action, KeyboardGroup);
+                SetKeys(row.Q<Label>(className: GamepadKeyClass), found, GamepadGroup);
+                SetKeys(row.Q<Label>(className: KeyboardKeyClass), found, KeyboardGroup);
             }
         }
 
-        private static void SetKeys(Label label, InputAction action, string group)
+        private static void SetKeys(Label label, InputAction[] actions, string group)
         {
-            string keys = Keys(action, group);
+            string keys = string.Join(" / ", actions.Select(action => Keys(action, group)).Where(text => text.Length > 0));
             if (label != null && keys.Length > 0)
             {
                 label.text = keys;
@@ -170,6 +175,7 @@ namespace FlightSimulator.UI
         /// <summary>Shows the screen. Presses are ignored for <paramref name="inputDelay"/> seconds.</summary>
         public void Open(float inputDelay)
         {
+            panel.EnableInClassList(EasyClass, GameSettings.EasyControls);
             panel.AddToClassList(VisibleClass);
             menu.Open(inputDelay);
             cancel.Enable();

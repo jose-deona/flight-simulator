@@ -360,6 +360,74 @@
             ]
         },
         {
+            "name": "Aim",
+            "id": "aa5127fe-4288-4d89-aa5a-d3a2f49f47c0",
+            "actions": [
+                {
+                    "name": "Point",
+                    "type": "Value",
+                    "id": "b7a28840-2be1-4ee9-bfd3-7d8e2c84a92d",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PointerGun",
+                    "type": "Button",
+                    "id": "b0901dcf-680d-446f-ab73-ad55117d7bd5",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PointerMissile",
+                    "type": "Button",
+                    "id": "6a36802c-2c1d-47cc-b5e9-a030ef8c8fe1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "209792cb-b7b7-49ab-ad96-18716edaba6c",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "Point",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d99e1a23-03ab-4ff8-97d1-41f9440cd21b",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "PointerGun",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3ddead31-11e5-4597-9550-29726b9f5572",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard",
+                    "action": "PointerMissile",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
             "name": "Camera",
             "id": "0ea730b7-1458-42e1-a7d6-56337fb7042c",
             "actions": [

@@ -34,6 +34,8 @@ namespace FlightSimulator.Combat
         private float nextShotTime;
         private float overheatedUntil;
 
+        public WeaponStats Stats => stats;
+
         /// <summary>From 0 (cold) to 1 (overheated). Rises with every round and falls over time.</summary>
         public float Heat { get; private set; }
 

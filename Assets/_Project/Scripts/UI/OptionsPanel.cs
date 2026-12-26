@@ -34,6 +34,7 @@ namespace FlightSimulator.UI
         private readonly Action closed;
         private readonly Label volume;
         private readonly Label vibration;
+        private readonly Label easyControls;
         private readonly Label invertPitch;
         private readonly Label pauseOnFocusLoss;
         private readonly Label virtualReality;
@@ -46,6 +47,7 @@ namespace FlightSimulator.UI
 
             volume = panel.Q<Label>("option-volume-value");
             vibration = panel.Q<Label>("option-vibration-value");
+            easyControls = panel.Q<Label>("option-easy-controls-value");
             invertPitch = panel.Q<Label>("option-invert-pitch-value");
             pauseOnFocusLoss = panel.Q<Label>("option-pause-on-focus-loss-value");
             virtualReality = panel.Q<Label>("option-vr-value");
@@ -53,6 +55,7 @@ namespace FlightSimulator.UI
 
             menu = new MenuNavigator(SelectedClass);
             menu.Add(panel.Q<Button>("option-difficulty"), () => GameSettings.Difficulty = NextDifficulty(GameSettings.Difficulty), step => GameSettings.Difficulty = StepDifficulty(GameSettings.Difficulty, step));
+            menu.Add(panel.Q<Button>("option-easy-controls"), () => GameSettings.EasyControls = !GameSettings.EasyControls, _ => GameSettings.EasyControls = !GameSettings.EasyControls);
             menu.Add(panel.Q<Button>("option-volume"), () => SetVolume(NextVolume(GameSettings.Volume)), step => SetVolume(GameSettings.Volume + step * VolumeStep));
             menu.Add(panel.Q<Button>("option-vibration"), () => GameSettings.Vibration = !GameSettings.Vibration, _ => GameSettings.Vibration = !GameSettings.Vibration);
             menu.Add(panel.Q<Button>("option-invert-pitch"), () => GameSettings.InvertPitch = !GameSettings.InvertPitch, _ => GameSettings.InvertPitch = !GameSettings.InvertPitch);
@@ -80,8 +83,8 @@ namespace FlightSimulator.UI
             VisualElement panel = root?.Q<VisualElement>(PanelName);
             string[] needed =
             {
-                "option-difficulty", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "option-vr", "options-back-button",
-                "option-difficulty-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value", "option-vr-value",
+                "option-difficulty", "option-easy-controls", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "option-vr", "options-back-button",
+                "option-difficulty-value", "option-easy-controls-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value", "option-vr-value",
             };
 
             if (panel == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -178,6 +181,7 @@ namespace FlightSimulator.UI
         {
             volume.text = $"{Mathf.RoundToInt(GameSettings.Volume * 100f)} %";
             vibration.text = OnOff(GameSettings.Vibration);
+            easyControls.text = OnOff(GameSettings.EasyControls);
             invertPitch.text = OnOff(GameSettings.InvertPitch);
             pauseOnFocusLoss.text = OnOff(GameSettings.PauseOnFocusLoss);
 

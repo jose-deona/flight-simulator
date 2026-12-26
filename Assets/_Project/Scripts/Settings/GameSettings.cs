@@ -6,7 +6,7 @@ namespace FlightSimulator.Settings
     /// <summary>
     /// The player's settings, changed from the Options screen and kept between sessions in
     /// PlayerPrefs. A static class with no other game code under it, so any module can read it:
-    /// the player's input reads <see cref="InvertPitch"/>, the controller feedback
+    /// the player's input reads <see cref="EasyControls"/> and <see cref="InvertPitch"/>, the controller feedback
     /// <see cref="Vibration"/>, the match <see cref="PauseOnFocusLoss"/> and <see cref="Difficulty"/>, and the volume is set here
     /// on the AudioListener. Every change applies at once and raises <see cref="Changed"/>.
     /// </summary>
@@ -14,6 +14,7 @@ namespace FlightSimulator.Settings
     {
         private const string VolumeKey = "settings.volume";
         private const string VibrationKey = "settings.vibration";
+        private const string EasyControlsKey = "settings.easyControls";
         private const string InvertPitchKey = "settings.invertPitch";
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
         private const string DifficultyKey = "settings.difficulty";
@@ -43,7 +44,17 @@ namespace FlightSimulator.Settings
             set => SetBool(VibrationKey, value);
         }
 
-        /// <summary>Off: push the stick (or W) forward to lower the nose, like a real plane. On: forward raises it.</summary>
+        /// <summary>On: the player points and the plane flies there. Off: the stick moves the plane, as in a real one.</summary>
+        public static bool EasyControls
+        {
+            get => GetBool(EasyControlsKey, true);
+            set => SetBool(EasyControlsKey, value);
+        }
+
+        /// <summary>
+        /// Off: push the stick (or W) forward to lower the nose, like a real plane. On: forward raises it.
+        /// With the <see cref="EasyControls"/> forward points up, and this turns it over too.
+        /// </summary>
         public static bool InvertPitch
         {
             get => GetBool(InvertPitchKey, false);
@@ -112,11 +123,12 @@ namespace FlightSimulator.Settings
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, easy controls, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
             PlayerPrefs.DeleteKey(VibrationKey);
+            PlayerPrefs.DeleteKey(EasyControlsKey);
             PlayerPrefs.DeleteKey(InvertPitchKey);
             PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
             PlayerPrefs.DeleteKey(VirtualRealityKey);

@@ -10,6 +10,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 ## Highlights
 
+- **Easy to pick up.** Point with the mouse or the stick and the plane flies there, with two buttons to shoot. The controls of a real fighter are one option away. See [Easy controls](#easy-controls).
 - **A real flight model.** Lift, drag and the stall come from the angle of attack and the air density, and the fly-by-wire turns the stick into g, up to 9 g. A hard turn bleeds speed, and the fighter's energy-manoeuvrability diagram was checked by flying the model itself. See [Architecture](#architecture).
 - **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
 - **Three game modes.** A mission alone against everyone, a three against three team battle with AI wingmen, and a free for all where the AI pilots fight each other too. See [Game modes](#game-modes).
@@ -33,16 +34,18 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 | Action | PlayStation controller | Keyboard and mouse |
 |---|---|---|
-| Pitch and roll | Left stick | W / S and A / D |
+| Where to fly | Left stick | Mouse, or W / A / S / D |
+| Slower and faster | L2 / R2 | Ctrl / Shift |
+| Gun | Square | Left button, or Space |
+| Missile (once locked) | Circle | Right button, or F |
+| Flares (they also go off on their own) | Cross | X |
 | Rudder | L1 / R1 | Q / E |
-| Throttle | L2 / R2 | Ctrl / Shift |
-| Gun | Square | Space |
-| Missile (once locked) | Circle | F |
-| Flares | Cross | X |
-| Look around | Right stick | Arrows, or hold the right mouse button |
+| Look around | Right stick | Arrows |
 | Padlock the target (with a VR headset, recentre the view) | R3 | C |
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
+
+These are the [easy controls](#easy-controls), on by default. With **Easy controls** off in the Options, the left stick (or W / S and A / D) is the pitch and roll of a plane, L2 / R2 (or Ctrl / Shift) move the throttle lever, and the mouse only looks around in the cockpit, with the right button held.
 
 In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle or a free for all. To fly with friends, pick **Play online**.
 
@@ -146,7 +149,7 @@ Design patterns in use:
 | Pattern | Where |
 |---|---|
 | Observer | C# events between modules (crashes, shot-down enemies, lives, end of the match) |
-| Strategy | `PlaneController` flies with the `IFlightModel` its stats pick (`ArcadeFlightModel` or `AerodynamicFlightModel`), or with a `RemoteFlightModel` when another player is flying it; `OnlineSession` connects through an `IMatchConnector` (`RelayConnector` or `LocalConnector`); `MissileLauncher` gets its target from an `ITargetProvider` (`TargetLock` in the game); the plane takes its orders from either the player or the agent |
+| Strategy | `PlaneController` flies with the `IFlightModel` its stats pick (`ArcadeFlightModel` or `AerodynamicFlightModel`), or with a `RemoteFlightModel` when another player is flying it; `OnlineSession` connects through an `IMatchConnector` (`RelayConnector` or `LocalConnector`); `MissileLauncher` gets its target from an `ITargetProvider` (`TargetLock` in the game); the plane takes its orders from either the player or the agent; `PlayerPlaneInput` reads the controls through an `IControlScheme` (`AimControls` or `DirectControls`) |
 | Object Pool | `MachineGun` reuses its `Bullet`s through `ObjectPool<Bullet>` |
 | Factory Method | `Missile.Launch` builds a ready missile; `CityGenerator` creates each `Building` from a `BuildingTemplate` |
 | Flyweight | ScriptableObjects (`PlaneStats`, `WeaponStats`, `MissileStats`, `HealthStats`, `BuildingTemplate`) share the data common to many instances, and every plane shares the meshes `PlaneModel` builds once |
@@ -155,6 +158,17 @@ Design patterns in use:
 Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches. The exception is `Online`: a session has to outlive the menu scene it is created in, so `OnlineSession.Current` gives access to it, and it is destroyed when the player leaves the game.
 
 The `XR` module, for [VR headsets](#vr-headsets), sits on top of `Flight` and `Cameras` in the same way: the flight model, combat and match rules know nothing about it.
+
+### Easy controls
+
+With the easy controls the player points and the plane flies there. `PlayerPlaneInput` hands the controls to an `IControlScheme`: `DirectControls`, the stick of a plane, or `AimControls`. Both write into the same `PlaneInput`, so the plane flies under the same physics either way, also online.
+
+- **Pointing.** The aim is a direction in the world, drawn as a white ring. The mouse moves it along the screen. The stick (or W / A / S / D) turns and climbs while it is pushed, up for up, and let go it comes back to level flight. **Invert pitch** turns up and down over.
+- **Flying there.** `AimSteering` works out the lift that bends the flight path towards the aim and also holds the plane up, banks until the wings pull along it, and asks the flight computer for that many g, up to 7. The throttle holds 160 m/s, or 230 and 100 with the faster and slower buttons.
+- **Not crashing.** `SafeCourse` allows a dive only as steep as the height left to pull out of it, and a climb only as steep as the speed allows. It checks the curve the plane is about to fly, and with a building in the way it takes the nearest way past it. It makes a crash rare, not impossible.
+- **Help with the weapons.** With a target within 900 m and the aim within 7 degrees of where the gun has to point to hit it, the plane goes most of the way there. A missile closer than 700 m sets off the flares.
+
+The chase view keeps the horizon level (`ChaseHorizon`), so the plane leans and the world does not. All the numbers are on `PlayerPlaneInput` in the `PlayerPlane` prefab (`AimSettings`). With a VR headset the stick works the same, but the ring is not drawn yet.
 
 ## Playing a match
 
@@ -166,9 +180,9 @@ The player has 3 lives: after each crash the plane comes back at its starting po
 
 The match can be paused at any moment with Options (Start on other controllers) or Esc, the `Pause` action of the `Game` map in `PlaneControls`. Time and sound stop, the flight and camera controls are switched off so the buttons used on the menu do not move the plane, and the pause menu offers **Resume**, **Restart** and **Main menu**. Restart and Main menu throw the match away, so they ask first ("Restart the mission?") in the same box, with **No** selected: No, Circle, Esc or Options go back to the pause menu on the same button, and only **Yes** restarts or leaves. Pressing Pause again also resumes. When Resume is picked with Cross or Space, which also drop flares and fire the gun, the plane only gets its controls back once the button is let go. The pause screen also shows the mission status: time flown, enemies left, lives, score and the seed of the city. The match pauses on its own when the game window loses focus (an Alt+Tab, say), which the player can turn off in the Options (a scene can also turn it off with **Pause On Focus Loss** on `MatchManager`). The pause cannot be opened on top of the end screen. `MatchManager` owns the pause (`Pause`, `Resume`, `IsPaused` and the `Paused` and `Resumed` events) and `PauseMenu` only reads the button and shows the screen.
 
-The three menus share `MenuNavigator`, a plain C# class (not a component) that owns the navigate and submit actions and the selected button. It keeps its own selection instead of UI Toolkit's focus, so the stick, the d-pad, the arrows and the mouse move the same highlight, and it runs on unscaled time so it also works on the frozen pause and end screens. A new menu only adds its buttons with `Add` and calls `Open` and `Tick`. The Controls screen, also in the pause menu, is one template (`ControlsPanel.uxml`) placed in both menus with an `Instance`, driven by `ControlsPanel`, another plain class with its own `MenuNavigator`. While it is open the menu stops reading the buttons, and Back, Circle or Esc return to it. Each row of its table is named after an action (`action-FireGun`, say) and `ControlsPanel` fills in the keys from the bindings of `PlaneControls`, naming the controller's buttons as on a PlayStation pad, so the table follows any change of the controls. The text in the template is only a fallback for a menu with no actions asset.
+The three menus share `MenuNavigator`, a plain C# class (not a component) that owns the navigate and submit actions and the selected button. It keeps its own selection instead of UI Toolkit's focus, so the stick, the d-pad, the arrows and the mouse move the same highlight, and it runs on unscaled time so it also works on the frozen pause and end screens. A new menu only adds its buttons with `Add` and calls `Open` and `Tick`. The Controls screen, also in the pause menu, is one template (`ControlsPanel.uxml`) placed in both menus with an `Instance`, driven by `ControlsPanel`, another plain class with its own `MenuNavigator`. While it is open the menu stops reading the buttons, and Back, Circle or Esc return to it. Each row of its table is named after an action (`action-FireGun`, say) and `ControlsPanel` fills in the keys from the bindings of `PlaneControls`, naming the controller's buttons as on a PlayStation pad, so the table follows any change of the controls. Some rows show only with the easy controls and some only without them. The text in the template is only a fallback for a menu with no actions asset.
 
-The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch, pause when the window loses focus and [VR headset](#vr-headsets). Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty and the VR headset, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
+The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), [easy controls](#easy-controls), invert pitch, pause when the window loses focus and [VR headset](#vr-headsets). Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty and the VR headset, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
 
 ### Playing online
 
@@ -217,7 +231,7 @@ The HUD works like a fighter's: its symbols are focused at infinity and seen onl
 
 `CockpitHead` moves the pilot's head, which the cockpit camera follows:
 
-- **Look around.** The right stick (or the arrow keys) turns the head up to 160 degrees to each side, far enough to check the six over the shoulder, and it comes back to the front when released. With the keyboard, holding the right mouse button and moving the mouse does the same.
+- **Look around.** The right stick (or the arrow keys) turns the head up to 160 degrees to each side, far enough to check the six over the shoulder, and it comes back to the front when released. With the easy controls off, holding the right mouse button and moving the mouse does the same.
 - **Padlock.** R3 (or C) keeps the eyes on the plane the target lock is on, wherever it flies, until it is pressed again or the target is gone.
 - **The head feels the flight.** The acceleration the pilot feels pushes the head: it sinks when pulling g, slides sideways in a skid and goes back when the engine pushes. It lags behind a quick roll, and it shakes with the buffet near the stall (the same rule as the controller's rumble) and with every gun round.
 
