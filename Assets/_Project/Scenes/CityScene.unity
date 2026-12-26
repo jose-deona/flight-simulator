@@ -1601,6 +1601,7 @@ MonoBehaviour:
   wingmen: 2
   teamRivals: 3
   freeForAllRivals: 5
+  pilotLives: 2
   startDistance: 1500
   startHeight: 350
   spacing: 150

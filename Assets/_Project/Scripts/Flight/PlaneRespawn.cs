@@ -11,7 +11,7 @@ namespace FlightSimulator.Flight
     /// working. Every <see cref="IRespawnable"/> part of the plane resets itself, <see cref="AirStart"/>
     /// sends it off again, and for a few seconds it cannot be hurt, so it is not shot down on arrival.
     ///
-    /// It only knows how to respawn, not when: <c>PlayerLives</c> decides that.
+    /// It only knows how to respawn, not when: <c>PlaneLives</c> decides that.
     /// </summary>
     [RequireComponent(typeof(PlaneCrash), typeof(AirStart), typeof(Rigidbody))]
     public class PlaneRespawn : MonoBehaviour

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace FlightSimulator.Game
 {
     /// <summary>
-    /// Rules of a match: the player wins when every <see cref="Enemy"/> in the scene is down, whoever
+    /// Rules of a match: the player wins when every <see cref="Enemy"/> in the scene is down for good, whoever
     /// did it, and loses when <see cref="PlayerLives"/> runs out. A few seconds after the result is decided
     /// (so the last explosion can be watched) the match stops: time freezes, the sound pauses, the
     /// player's controls are switched off and <see cref="Ended"/> is raised for the end screen.
@@ -95,8 +95,10 @@ namespace FlightSimulator.Game
         /// <summary>The match can be paused at any moment until the end screen is up.</summary>
         public bool CanPause => !HasEnded && !IsPaused;
 
-        public int EnemyCount => enemies.Count;
+        /// <summary>Times an enemy has to be brought down to win: one for each life of each of them.</summary>
+        public int EnemyCount { get; private set; }
 
+        /// <summary>How many of those are still to be done.</summary>
         public int EnemiesLeft { get; private set; }
 
         /// <summary>The player's lives, or null when the scene has none.</summary>
@@ -140,10 +142,11 @@ namespace FlightSimulator.Game
                 if (enemy.enabled)
                 {
                     enemies.Add(enemy);
+                    EnemyCount += enemy.Lives;
                 }
             }
 
-            EnemiesLeft = enemies.Count;
+            EnemiesLeft = EnemyCount;
             if (enemies.Count == 0 && !IsShared)
             {
                 Debug.LogWarning($"{name}: no Enemy in the scene, so the match cannot be won.", this);
@@ -308,7 +311,7 @@ namespace FlightSimulator.Game
             }
         }
 
-        private void OnOutOfLives(PlayerLives lives)
+        private void OnOutOfLives(PlaneLives lives)
         {
             Decide(MatchResult.GameOver);
         }
