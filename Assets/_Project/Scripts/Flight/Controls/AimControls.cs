@@ -1,0 +1,234 @@
+using FlightSimulator.Combat;
+using FlightSimulator.Settings;
+using UnityEngine;
+
+namespace FlightSimulator.Flight
+{
+    /// <summary>
+    /// Easy controls: the player points and the plane flies there. The aim is a direction in the world, moved
+    /// by the mouse or set by the stick, which goes back to level flight when let go. The rest is on its own:
+    /// the bank and the g (<see cref="AimSteering"/>), staying clear of the ground and the buildings
+    /// (<see cref="SafeCourse"/>), the speed, a little help to hit a target close to the aim, and the flares
+    /// when a missile gets near.
+    ///
+    /// It writes the same <see cref="PlaneInput"/> as every other pilot, so the plane flies under the same physics.
+    /// </summary>
+    public sealed class AimControls : IControlScheme
+    {
+        /// <summary>Stick travel from the centre that counts as let go.</summary>
+        private const float StickCentre = 0.05f;
+
+        /// <summary>How far, in degrees, the stick points above or below where the plane is going, so it can turn and climb at once.</summary>
+        private const float StickClimbStep = 14f;
+
+        /// <summary>How fast it changes between flying the path and the nose to the aim, in 1/s.</summary>
+        private const float NoseRate = 4f;
+
+        /// <summary>How fast the help carries the aim of the mouse along with the target, in 1/s.</summary>
+        private const float CarryRate = 4f;
+
+        /// <summary>Throttle for each m/s under the speed to hold, over the throttle that more or less holds it.</summary>
+        private const float ThrottleGain = 0.05f;
+        private const float HoldThrottle = 0.35f;
+
+        /// <summary>Trigger travel that counts as pressed.</summary>
+        private const float SpeedButton = 0.2f;
+
+        /// <summary>Seconds between two salvoes of flares, and how long the button is held for each.</summary>
+        private const float FlareInterval = 1.6f;
+        private const float FlarePress = 0.2f;
+
+        private readonly PlaneController plane;
+        private readonly Rigidbody body;
+        private readonly FlightActions actions;
+        private readonly AimSettings settings;
+        private readonly DirectControls onTheGround;
+        private readonly SafeCourse course;
+        private readonly TargetLock targetLock;
+        private readonly MachineGun gun;
+        private readonly ThreatWarning threats;
+
+        private bool started;
+        private bool stickInUse;
+        private Vector2 stick;
+        private float noseShare;
+        private float nextFlares;
+
+        /// <summary>Where the player points, as a direction in the world. It means something while <see cref="IsPointing"/>.</summary>
+        public Vector3 Aim { get; private set; }
+
+        /// <summary>True while the plane flies after the aim: not on the runway, nor crashed.</summary>
+        public bool IsPointing => started && plane.enabled;
+
+        /// <param name="onTheGround">The controls until the plane takes off.</param>
+        public AimControls(PlaneController plane, FlightActions actions, AimSettings settings, DirectControls onTheGround)
+        {
+            this.plane = plane;
+            this.actions = actions;
+            this.settings = settings;
+            this.onTheGround = onTheGround;
+            course = new SafeCourse(settings);
+            body = plane.GetComponent<Rigidbody>();
+            targetLock = plane.GetComponent<TargetLock>();
+            gun = plane.GetComponent<MachineGun>();
+            threats = plane.GetComponent<ThreatWarning>();
+        }
+
+        public void Reset()
+        {
+            started = false;
+            stickInUse = false;
+            stick = Vector2.zero;
+            noseShare = 0f;
+            course.Reset();
+        }
+
+        public void Fly(PlaneInput input, float deltaTime)
+        {
+            if (!plane.enabled || plane.IsGrounded)
+            {
+                Reset();
+                onTheGround.Fly(input, deltaTime);
+                return;
+            }
+
+            // The countdown of an online game: the mouse does not pile up turns for the start.
+            if (deltaTime <= 0f)
+            {
+                return;
+            }
+
+            Vector3 velocity = body.linearVelocity;
+            Vector3 nose = plane.transform.forward;
+            Vector3 path = velocity.sqrMagnitude > 1f ? velocity.normalized : nose;
+            if (!started)
+            {
+                started = true;
+                Aim = LevelFlight(path);
+            }
+            else
+            {
+                Point(nose, path, deltaTime);
+            }
+
+            Vector3 wanted = Aim;
+            bool helped = HelpAim(velocity, ref wanted, deltaTime);
+            input.FireGun = actions.FireGun;
+            input.FireMissile = actions.FireMissile;
+            input.DropFlares = actions.DropFlares || WantsFlares();
+            input.Yaw = actions.Yaw;
+            input.Throttle = HoldThrottle + (WantedSpeed() - plane.ForwardSpeed) * ThrottleGain;
+
+            // The path goes to the aim, so pointing at the horizon is level flight. To shoot it has to be the
+            // nose, where the gun is, which flies a few degrees above the path.
+            noseShare = Mathf.MoveTowards(noseShare, helped || input.FireGun ? 1f : 0f, NoseRate * deltaTime);
+            Vector3 pointing = Vector3.Slerp(path, nose, noseShare);
+
+            float gravity = Physics.gravity.magnitude;
+            wanted = course.Find(plane.transform.position, velocity, wanted, plane.StallSpeed, gravity);
+            if (course.IsDetouring)
+            {
+                pointing = path;
+            }
+
+            Vector2 steer = AimSteering.Stick(plane.Stats.Airframe, settings, plane.transform.rotation, velocity, pointing, wanted, gravity);
+            input.Roll = steer.x;
+            input.Pitch = steer.y;
+        }
+
+        /// <summary>Moves the aim with the mouse or the stick.</summary>
+        private void Point(Vector3 nose, Vector3 path, float deltaTime)
+        {
+            // Up is up. Turning Invert pitch on gives the stick of a plane, where back is up.
+            float up = GameSettings.InvertPitch ? actions.Pitch : -actions.Pitch;
+            var pushed = new Vector2(actions.Roll, up);
+            stick = Vector2.MoveTowards(stick, pushed, settings.StickRate * deltaTime);
+            if (pushed.magnitude > StickCentre)
+            {
+                stickInUse = true;
+                float climb = AimSteering.Climb(path);
+                float wantedClimb = Mathf.Clamp(stick.y * settings.StickClimbAngle, climb - StickClimbStep, climb + StickClimbStep);
+                Aim = AimSteering.Direction(AimSteering.Heading(path) + stick.x * settings.StickTurnAngle, wantedClimb);
+                return;
+            }
+
+            if (stickInUse)
+            {
+                stickInUse = false;
+                Aim = LevelFlight(path);
+            }
+
+            Vector2 moved = actions.Point * (settings.MouseSensitivity * Mathf.Deg2Rad);
+            Camera view = Camera.main;
+            if (moved != Vector2.zero && view != null)
+            {
+                // Along the screen, whatever way up the camera is.
+                Aim = (Aim + view.transform.right * moved.x + view.transform.up * moved.y).normalized;
+            }
+
+            Aim = AimSteering.LimitClimb(Aim, -settings.MaxClimbAngle, settings.MaxClimbAngle);
+            Aim = Vector3.RotateTowards(nose, Aim, settings.MaxAimAngle * Mathf.Deg2Rad, 0f);
+        }
+
+        /// <summary>
+        /// With a target near the aim, moves <paramref name="wanted"/> most of the way to where the gun has to
+        /// point to hit it, less the further the aim is, so that pointing somewhere else always wins.
+        /// </summary>
+        private bool HelpAim(Vector3 velocity, ref Vector3 wanted, float deltaTime)
+        {
+            Health target = targetLock != null ? targetLock.Candidate : null;
+            if (target == null || gun == null || gun.Stats == null)
+            {
+                return false;
+            }
+
+            Vector3 toTarget = target.transform.position - plane.transform.position;
+            if (toTarget.magnitude > settings.HelpRange)
+            {
+                return false;
+            }
+
+            Vector3 targetVelocity = target.TryGetComponent(out Rigidbody targetBody) ? targetBody.linearVelocity : Vector3.zero;
+            Vector3 shot = AimSteering.LeadDirection(toTarget, targetVelocity - velocity, gun.Stats.BulletSpeed);
+            float angle = Vector3.Angle(Aim, shot);
+            if (angle >= settings.HelpAngle)
+            {
+                return false;
+            }
+
+            // In full over the first half of the angle, then less and less.
+            float share = settings.HelpStrength * Mathf.Clamp01(2f - 2f * angle / settings.HelpAngle);
+            wanted = Vector3.Slerp(Aim, shot, share);
+
+            // The target flies on while the mouse is still: the aim goes along with it.
+            if (!stickInUse)
+            {
+                Aim = Vector3.Slerp(Aim, wanted, 1f - Mathf.Exp(-CarryRate * deltaTime));
+            }
+
+            return true;
+        }
+
+        private float WantedSpeed()
+        {
+            float buttons = actions.Throttle;
+            return buttons > SpeedButton ? settings.FastSpeed : buttons < -SpeedButton ? settings.SlowSpeed : settings.CruiseSpeed;
+        }
+
+        /// <summary>Presses the flares button for a moment while a missile is close, and again if it is still coming.</summary>
+        private bool WantsFlares()
+        {
+            if (threats != null && threats.ClosestMissileDistance < settings.FlareDistance && Time.time >= nextFlares)
+            {
+                nextFlares = Time.time + FlareInterval;
+            }
+
+            return Time.time < nextFlares - FlareInterval + FlarePress;
+        }
+
+        private static Vector3 LevelFlight(Vector3 path)
+        {
+            return AimSteering.Direction(AimSteering.Heading(path), 0f);
+        }
+    }
+}

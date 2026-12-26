@@ -218,6 +218,7 @@ GameObject:
   - component: {fileID: 4100000000000000022}
   - component: {fileID: 4100000000000000023}
   - component: {fileID: 4100000000000000024}
+  - component: {fileID: 4100000000000000090}
   - component: {fileID: 4100000000000000025}
   - component: {fileID: 8201336887235760531}
   m_Layer: 0
@@ -317,6 +318,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineHardLookAt
   LookAtOffset: {x: 0, y: 0, z: 30}
+--- !u!114 &4100000000000000090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4100000000000000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e13900c2b1e34905bc66dc968f47a868, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Cameras.ChaseHorizon
 --- !u!114 &4100000000000000025
 MonoBehaviour:
   m_ObjectHideFlags: 0

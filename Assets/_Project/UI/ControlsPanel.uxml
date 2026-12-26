@@ -1,7 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <!-- Shared by MainMenu.uxml and PauseMenu.uxml. Each row is named after its action in PlaneControls
          (action-<Name>), and ControlsPanel fills in its keys from the bindings; the texts here are only
-         the fallback for a menu with no actions asset. -->
+         the fallback for a menu with no actions asset. The rows marked easy or direct show only with those
+         controls, as the Options have them. -->
     <Style src="ControlsPanel.uss" />
     <ui:VisualElement name="controls-panel" class="controls-panel">
         <ui:VisualElement class="controls-box">
@@ -11,12 +12,17 @@
                 <ui:Label text="CONTROLLER" class="controls-key" />
                 <ui:Label text="KEYBOARD" class="controls-key" />
             </ui:VisualElement>
-            <ui:VisualElement name="action-Pitch" class="controls-row">
+            <ui:VisualElement class="controls-row controls-row--easy">
+                <ui:Label text="POINT WHERE TO FLY" class="controls-action" />
+                <ui:Label text="LEFT STICK" class="controls-key controls-key--gamepad" />
+                <ui:Label text="MOUSE, OR W / A / S / D" class="controls-key controls-key--keyboard" />
+            </ui:VisualElement>
+            <ui:VisualElement name="action-Pitch" class="controls-row controls-row--direct">
                 <ui:Label text="PITCH" class="controls-action" />
                 <ui:Label text="LEFT STICK UP / DOWN" class="controls-key controls-key--gamepad" />
                 <ui:Label text="W / S" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement name="action-Roll" class="controls-row">
+            <ui:VisualElement name="action-Roll" class="controls-row controls-row--direct">
                 <ui:Label text="ROLL" class="controls-action" />
                 <ui:Label text="LEFT STICK LEFT / RIGHT" class="controls-key controls-key--gamepad" />
                 <ui:Label text="A / D" class="controls-key controls-key--keyboard" />
@@ -26,17 +32,32 @@
                 <ui:Label text="L1 / R1" class="controls-key controls-key--gamepad" />
                 <ui:Label text="Q / E" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement name="action-Throttle" class="controls-row">
+            <ui:VisualElement name="action-Throttle" class="controls-row controls-row--easy">
+                <ui:Label text="SLOWER / FASTER" class="controls-action" />
+                <ui:Label text="L2 / R2" class="controls-key controls-key--gamepad" />
+                <ui:Label text="CTRL / SHIFT" class="controls-key controls-key--keyboard" />
+            </ui:VisualElement>
+            <ui:VisualElement name="action-Throttle" class="controls-row controls-row--direct">
                 <ui:Label text="THROTTLE DOWN / UP" class="controls-action" />
                 <ui:Label text="L2 / R2" class="controls-key controls-key--gamepad" />
                 <ui:Label text="CTRL / SHIFT" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement name="action-FireGun" class="controls-row">
+            <ui:VisualElement name="action-PointerGun+FireGun" class="controls-row controls-row--easy">
+                <ui:Label text="MACHINE GUN" class="controls-action" />
+                <ui:Label text="SQUARE" class="controls-key controls-key--gamepad" />
+                <ui:Label text="LEFT BUTTON / SPACE" class="controls-key controls-key--keyboard" />
+            </ui:VisualElement>
+            <ui:VisualElement name="action-PointerMissile+FireMissile" class="controls-row controls-row--easy">
+                <ui:Label text="MISSILE" class="controls-action" />
+                <ui:Label text="CIRCLE" class="controls-key controls-key--gamepad" />
+                <ui:Label text="RIGHT BUTTON / F" class="controls-key controls-key--keyboard" />
+            </ui:VisualElement>
+            <ui:VisualElement name="action-FireGun" class="controls-row controls-row--direct">
                 <ui:Label text="MACHINE GUN" class="controls-action" />
                 <ui:Label text="SQUARE" class="controls-key controls-key--gamepad" />
                 <ui:Label text="SPACE" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
-            <ui:VisualElement name="action-FireMissile" class="controls-row">
+            <ui:VisualElement name="action-FireMissile" class="controls-row controls-row--direct">
                 <ui:Label text="MISSILE" class="controls-action" />
                 <ui:Label text="CIRCLE" class="controls-key controls-key--gamepad" />
                 <ui:Label text="F" class="controls-key controls-key--keyboard" />

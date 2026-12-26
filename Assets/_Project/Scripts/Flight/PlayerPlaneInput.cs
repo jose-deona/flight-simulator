@@ -5,21 +5,21 @@ using UnityEngine.InputSystem;
 namespace FlightSimulator.Flight
 {
     /// <summary>
-    /// Human pilot: reads the "Flight" action map of an Input System actions asset
-    /// and fills the PlaneController's input every frame.
-    /// Works with a PlayStation controller (or any gamepad) and with the keyboard,
-    /// because both are bound to the same actions in the asset.
+    /// Human pilot: fills the PlaneController's input every frame from an Input System actions asset.
+    /// Works with a PlayStation controller (or any gamepad) and with the keyboard and the mouse,
+    /// because they are bound to the same actions in the asset.
     ///
-    /// Gamepad: left stick pitch and roll (push forward for nose down, unless Invert pitch is on in the Options), L1 / R1 yaw,
-    /// R2 / L2 throttle up / down, Square gun, Circle missile, Cross flares.
-    /// Keyboard: W / S pitch, A / D roll, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile, X flares.
+    /// What the stick means depends on the Options. With Easy controls on, the player points and the plane
+    /// flies there (<see cref="AimControls"/>); with them off, the stick is that of a plane (<see cref="DirectControls"/>).
+    ///
+    /// Gamepad: left stick to fly, L1 / R1 yaw, R2 / L2 throttle up / down, Square gun, Circle missile, Cross flares.
+    /// Keyboard: W / S and A / D to fly, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile, X flares.
+    /// Mouse, with Easy controls: move it to point, left button gun, right button missile.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
-    public class PlayerPlaneInput : MonoBehaviour
+    public class PlayerPlaneInput : MonoBehaviour, IRespawnable
     {
-        private const string FlightMapName = "Flight";
-
-        [Tooltip("Actions asset with a \"Flight\" map (Assets/_Project/Input/PlaneControls).")]
+        [Tooltip("Actions asset with the \"Flight\" and \"Aim\" maps (Assets/_Project/Input/PlaneControls).")]
         [SerializeField] private InputActionAsset actions;
 
         [Tooltip("How fast the throttle lever moves with the triggers fully pressed, in throttle units per second.")]
@@ -28,15 +28,17 @@ namespace FlightSimulator.Flight
         [Tooltip("Throttle when the scene starts, so the plane can roll down the runway straight away.")]
         [SerializeField, Range(0f, 1f)] private float startThrottle = 0f;
 
+        [Tooltip("How the easy controls fly.")]
+        [SerializeField] private AimSettings easyControls = new AimSettings();
+
         private PlaneController plane;
-        private InputActionMap flightMap;
-        private InputAction pitch;
-        private InputAction roll;
-        private InputAction yaw;
-        private InputAction throttle;
-        private InputAction fireGun;
-        private InputAction fireMissile;
-        private InputAction dropFlares;
+        private FlightActions controls;
+        private DirectControls direct;
+        private AimControls aim;
+        private IControlScheme scheme;
+
+        /// <summary>The easy controls while they are flying the plane, or null.</summary>
+        public AimControls Aim => isActiveAndEnabled && scheme == aim && aim != null && aim.IsPointing ? aim : null;
 
         private void Awake()
         {
@@ -49,26 +51,26 @@ namespace FlightSimulator.Flight
                 return;
             }
 
-            flightMap = actions.FindActionMap(FlightMapName, throwIfNotFound: true);
-            pitch = flightMap.FindAction("Pitch", throwIfNotFound: true);
-            roll = flightMap.FindAction("Roll", throwIfNotFound: true);
-            yaw = flightMap.FindAction("Yaw", throwIfNotFound: true);
-            throttle = flightMap.FindAction("Throttle", throwIfNotFound: true);
-            fireGun = flightMap.FindAction("FireGun", throwIfNotFound: true);
-            fireMissile = flightMap.FindAction("FireMissile", throwIfNotFound: true);
-            dropFlares = flightMap.FindAction("Flares", throwIfNotFound: true);
-
+            controls = new FlightActions(actions);
+            direct = new DirectControls(controls, throttleChangeRate);
+            aim = new AimControls(plane, controls, easyControls, direct);
             plane.Input.Throttle = startThrottle;
         }
 
         private void OnEnable()
         {
-            flightMap?.Enable();
+            if (controls != null)
+            {
+                PickScheme();
+                GameSettings.Changed += PickScheme;
+            }
         }
 
         private void OnDisable()
         {
-            flightMap?.Disable();
+            GameSettings.Changed -= PickScheme;
+            controls?.Disable();
+            Cursor.lockState = CursorLockMode.None;
 
             // Do not leave the stick or the trigger stuck in the last position read.
             if (plane != null)
@@ -79,19 +81,27 @@ namespace FlightSimulator.Flight
 
         private void Update()
         {
-            PlaneInput input = plane.Input;
-            float pitchValue = pitch.ReadValue<float>();
-            input.Pitch = GameSettings.InvertPitch ? -pitchValue : pitchValue;
-            input.Roll = roll.ReadValue<float>();
-            input.Yaw = yaw.ReadValue<float>();
+            scheme.Fly(plane.Input, Time.deltaTime);
+        }
 
-            // The triggers move the throttle lever instead of setting it, so it stays
-            // where it was left when they are released (like the keyboard).
-            input.Throttle += throttle.ReadValue<float>() * throttleChangeRate * Time.deltaTime;
+        public void OnRespawn()
+        {
+            scheme?.Reset();
+        }
 
-            input.FireGun = fireGun.IsPressed();
-            input.FireMissile = fireMissile.IsPressed();
-            input.DropFlares = dropFlares.IsPressed();
+        /// <summary>Takes the controls the Options ask for. The mouse flies the plane only with the easy ones, and then its cursor hides.</summary>
+        private void PickScheme()
+        {
+            bool easy = GameSettings.EasyControls;
+            IControlScheme wanted = easy ? aim : direct;
+            if (scheme != wanted)
+            {
+                scheme = wanted;
+                scheme.Reset();
+            }
+
+            controls.Enable(easy);
+            Cursor.lockState = easy ? CursorLockMode.Locked : CursorLockMode.None;
         }
     }
 }

@@ -134,6 +134,21 @@
     display: flex;
 }
 
+/* Where the player points with the easy controls. White, to tell it from the crosshair it leads. */
+.aim-mark {
+    display: none;
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-width: 3px;
+    border-radius: 14px;
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+.aim-mark--visible {
+    display: flex;
+}
+
 /* Square around the plane being locked. Its size shrinks from code while locking. */
 .target-marker {
     display: none;

@@ -43,6 +43,16 @@
     border-color: rgba(120, 255, 170, 0.12);
 }
 
+/* Added from code when the easy controls are on: some keys do something else then. */
+.controls-row--easy,
+.controls-panel--easy .controls-row--direct {
+    display: none;
+}
+
+.controls-panel--easy .controls-row--easy {
+    display: flex;
+}
+
 .controls-row--header .controls-key {
     font-size: 14px;
     color: rgba(120, 255, 170, 0.5);

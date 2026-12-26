@@ -130,7 +130,7 @@ namespace FlightSimulator.UI
         private void UpdateCrosshair(PlaneController plane, Camera view, bool flying)
         {
             Vector3 aimPoint = plane.transform.position + plane.transform.forward * aimDistance;
-            bool visible = flying && PlaceOnScreen(crosshair, aimPoint, view, CrosshairSize);
+            bool visible = flying && ScreenMark.Place(crosshair, aimPoint, view, CrosshairSize);
             crosshair.EnableInClassList(CrosshairVisibleClass, visible);
         }
 
@@ -148,7 +148,7 @@ namespace FlightSimulator.UI
             targetMarker.style.width = size;
             targetMarker.style.height = size;
 
-            bool visible = PlaceOnScreen(targetMarker, candidate.transform.position, view, size);
+            bool visible = ScreenMark.Place(targetMarker, candidate.transform.position, view, size);
             targetMarker.EnableInClassList(MarkerVisibleClass, visible);
             targetMarker.EnableInClassList(MarkerLockedClass, targetLock.IsLocked);
         }
@@ -205,24 +205,6 @@ namespace FlightSimulator.UI
             bool missileIncoming = flying && threats != null && threats.IncomingMissiles > 0;
             bool flashOn = Mathf.Repeat(Time.time * missileWarningFlashRate, 1f) < 0.5f;
             missileWarning.EnableInClassList(MissileWarningVisibleClass, missileIncoming && flashOn);
-        }
-
-        /// <summary>
-        /// Centres <paramref name="element"/>, a square of <paramref name="size"/> pixels, on the
-        /// screen position of a world point. Returns false when the point is behind the camera,
-        /// where it cannot be drawn.
-        /// </summary>
-        private static bool PlaceOnScreen(VisualElement element, Vector3 worldPoint, Camera view, float size)
-        {
-            if (view.WorldToViewportPoint(worldPoint).z <= 0f || element.panel == null)
-            {
-                return false;
-            }
-
-            Vector2 panelPoint = RuntimePanelUtils.CameraTransformWorldToPanel(element.panel, worldPoint, view);
-            element.style.left = panelPoint.x - size / 2f;
-            element.style.top = panelPoint.y - size / 2f;
-            return true;
         }
     }
 }
