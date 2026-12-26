@@ -6,7 +6,7 @@ namespace FlightSimulator.Online
 {
     /// <summary>
     /// Gets the city ready for an online game, before anything in it starts. Playing alone it does
-    /// nothing. Online, for now, is free flight: there are no enemies, the weapons are off, crashing
+    /// nothing. Online, for now, the players only fight each other: there are no AI enemies, going down
     /// costs no lives, the menu does not stop time, and each player starts from a different side of the city,
     /// all at the same moment.
     ///
@@ -24,7 +24,7 @@ namespace FlightSimulator.Online
         [Tooltip("Objects that are only there when playing alone: the enemies.")]
         [SerializeField] private GameObject[] soloObjects = new GameObject[0];
 
-        [Tooltip("Components that are only on when playing alone: the weapons, the enemies' brains and the setup of the game modes.")]
+        [Tooltip("Components that are only on when playing alone: the score, the enemies' brains and the setup of the game modes.")]
         [SerializeField] private Behaviour[] soloComponents = new Behaviour[0];
 
         [Tooltip("Objects that are only there online: the online HUD.")]

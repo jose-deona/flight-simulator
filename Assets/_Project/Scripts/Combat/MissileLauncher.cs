@@ -69,8 +69,9 @@ namespace FlightSimulator.Combat
             stock.Tick(Time.deltaTime);
 
             // Fire on the press, not while held, so holding Circle does not empty the stock at once.
+            // With time stopped, as in the countdown of an online game, the missile would hang in the air.
             bool firePressed = plane.Input.FireMissile;
-            if (firePressed && !firePressedLastFrame)
+            if (firePressed && !firePressedLastFrame && Time.timeScale > 0f)
             {
                 TryFire();
             }
@@ -102,6 +103,17 @@ namespace FlightSimulator.Combat
             Missile missile = Missile.Launch(stats, position, transform.rotation, target, transform);
             Fired?.Invoke(missile);
             return true;
+        }
+
+        /// <summary>
+        /// Fires a harmless copy of a missile that this plane fired on another computer, <paramref name="age"/>
+        /// seconds ago, from where it left there. It takes none from the stock.
+        /// </summary>
+        public Missile FireCopy(Vector3 position, Quaternion rotation, Transform target, float age)
+        {
+            Missile missile = Missile.LaunchCopy(stats, position, rotation, target, transform, age);
+            Fired?.Invoke(missile);
+            return missile;
         }
     }
 }

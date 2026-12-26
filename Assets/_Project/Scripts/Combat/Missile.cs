@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,6 +12,10 @@ namespace FlightSimulator.Combat
     /// The explosion damages everything in the blast radius through <see cref="IDamageable"/>,
     /// so the same missile hurts planes and brings buildings down.
     /// It never hits or damages the plane that fired it.
+    ///
+    /// Online, the missile of another player is a copy (<see cref="LaunchCopy"/>): it flies the same way,
+    /// so it can be seen, heard and warned about, but it hits and hurts nothing and no flare fools it on
+    /// its own. The real one decides all that, on the computer of whoever fired it.
     /// </summary>
     public class Missile : MonoBehaviour
     {
@@ -33,9 +38,16 @@ namespace FlightSimulator.Combat
         private TrailRenderer trail;
         private float age;
         private bool exploded;
+        private bool isCopy;
 
         // Decoys already rolled for, so each flare gets one chance, not one every step.
         private readonly HashSet<IDecoy> decoysSeen = new HashSet<IDecoy>();
+
+        /// <summary>Raised when a decoy has drawn the missile away. <see cref="Target"/> is already the decoy.</summary>
+        public event Action<Missile> Decoyed;
+
+        /// <summary>Raised once, when the missile explodes, where its transform is.</summary>
+        public event Action<Missile> Exploded;
 
         /// <summary>What the missile is chasing, or null if it flies straight.</summary>
         public Transform Target => target;
@@ -54,6 +66,31 @@ namespace FlightSimulator.Combat
             missile.launcher = launcher;
             missile.BuildLook();
             return missile;
+        }
+
+        /// <summary>Creates a copy of a missile fired on another computer, already <paramref name="age"/> seconds into its flight.</summary>
+        public static Missile LaunchCopy(MissileStats stats, Vector3 position, Quaternion rotation, Transform target, Transform launcher, float age)
+        {
+            Vector3 flown = rotation * Vector3.forward * (stats.Speed * age);
+            Missile missile = Launch(stats, position + flown, rotation, target, launcher);
+            missile.isCopy = true;
+            missile.age = age;
+            return missile;
+        }
+
+        /// <summary>Changes what the missile chases; null to fly straight on. For a copy, when the real one has been fooled.</summary>
+        public void Chase(Transform newTarget)
+        {
+            target = newTarget;
+        }
+
+        /// <summary>Explodes at a point. For a copy, when the real one has exploded there. Does nothing if it already has.</summary>
+        public void ExplodeAt(Vector3 point)
+        {
+            if (!exploded)
+            {
+                Explode(point);
+            }
         }
 
         private void OnEnable()
@@ -133,9 +170,8 @@ namespace FlightSimulator.Combat
             // At 320 m/s the missile moves several metres per step, so look ahead with a ray instead
             // of relying on colliders touching, or it would pass straight through thin walls.
             float step = stats.Speed * deltaTime;
-            if (FindHit(step, out RaycastHit hit))
+            if (!isCopy && FindHit(step, out RaycastHit hit))
             {
-                transform.position = hit.point;
                 Explode(hit.point);
                 return;
             }
@@ -144,7 +180,7 @@ namespace FlightSimulator.Combat
 
             // Hitting a small, fast plane dead on is unlikely: go off when passing close to it.
             float fuseDistance = stats.BlastRadius * ProximityFuseFraction;
-            if (target != null && (target.position - transform.position).sqrMagnitude <= fuseDistance * fuseDistance)
+            if (!isCopy && target != null && (target.position - transform.position).sqrMagnitude <= fuseDistance * fuseDistance)
             {
                 Explode(transform.position);
             }
@@ -158,7 +194,7 @@ namespace FlightSimulator.Combat
         /// </summary>
         private void CheckDecoys()
         {
-            if (target == null || stats.DecoyChance <= 0f)
+            if (isCopy || target == null || stats.DecoyChance <= 0f)
             {
                 return;
             }
@@ -178,9 +214,10 @@ namespace FlightSimulator.Combat
                 }
 
                 decoysSeen.Add(decoy);
-                if (Random.value < stats.DecoyChance)
+                if (UnityEngine.Random.value < stats.DecoyChance)
                 {
                     target = decoy.Lure;
+                    Decoyed?.Invoke(this);
                     return;
                 }
             }
@@ -224,14 +261,37 @@ namespace FlightSimulator.Combat
             return found;
         }
 
-        /// <summary>
-        /// Damages every IDamageable in the blast radius once, except allies of the launcher (full damage at the centre, half at the
-        /// edge), plays the explosion and removes the missile, letting its trail fade out.
-        /// </summary>
+        /// <summary>Damages what is around, plays the explosion and removes the missile, letting its trail fade out.</summary>
         private void Explode(Vector3 point)
         {
             exploded = true;
+            transform.position = point;
             inFlight.Remove(this);
+            if (!isCopy)
+            {
+                DamageAround(point);
+            }
+
+            Exploded?.Invoke(this);
+            ExplosionEffect.Spawn(point, stats.ParticleMaterial, stats.ExplosionScale, FlashColour, 6f, 0.4f);
+
+            // Keep the trail in the air until it fades, instead of cutting it off with the missile.
+            if (trail != null)
+            {
+                trail.transform.SetParent(null, worldPositionStays: true);
+                trail.emitting = false;
+                Destroy(trail.gameObject, trail.time);
+            }
+
+            Destroy(gameObject);
+        }
+
+        /// <summary>
+        /// Damages every IDamageable in the blast radius once, except allies of the launcher: full damage at
+        /// the centre, half at the edge.
+        /// </summary>
+        private void DamageAround(Vector3 point)
+        {
             GameObject source = launcher != null ? launcher.gameObject : null;
 
             var damaged = new HashSet<IDamageable>();
@@ -253,18 +313,6 @@ namespace FlightSimulator.Combat
                 float falloff = Mathf.Lerp(1f, 0.5f, distance / stats.BlastRadius);
                 damageable.TakeDamage(stats.Damage * falloff, point, source);
             }
-
-            ExplosionEffect.Spawn(point, stats.ParticleMaterial, stats.ExplosionScale, FlashColour, 6f, 0.4f);
-
-            // Keep the trail in the air until it fades, instead of cutting it off with the missile.
-            if (trail != null)
-            {
-                trail.transform.SetParent(null, worldPositionStays: true);
-                trail.emitting = false;
-                Destroy(trail.gameObject, trail.time);
-            }
-
-            Destroy(gameObject);
         }
 
         private bool IsLauncher(Collider other)

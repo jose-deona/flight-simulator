@@ -19,6 +19,9 @@ namespace FlightSimulator.Combat
 
         public Transform Lure => transform;
 
+        /// <summary>How it moves right now, in m/s.</summary>
+        public Vector3 Velocity => velocity;
+
         public bool IsActive => age < settings.BurnTime;
 
         /// <summary>Creates a burning flare at <paramref name="position"/> moving at <paramref name="startVelocity"/>.</summary>

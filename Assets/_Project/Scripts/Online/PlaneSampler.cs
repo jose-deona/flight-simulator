@@ -1,3 +1,4 @@
+using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using UnityEngine;
 
@@ -16,23 +17,30 @@ namespace FlightSimulator.Online
         private readonly PlaneController plane;
         private readonly PlaneCrash crash;
         private readonly Rigidbody body;
+        private readonly Health health;
+        private readonly MachineGun gun;
 
         private Vector3 lastVelocity;
         private Vector3 acceleration;
         private bool hasVelocity;
-        private byte life;
+        private bool hasFired;
 
         public PlaneSampler(PlaneController plane)
         {
             this.plane = plane;
             crash = plane.GetComponent<PlaneCrash>();
             body = plane.GetComponent<Rigidbody>();
+            health = plane.GetComponent<Health>();
+            gun = plane.GetComponent<MachineGun>();
         }
+
+        /// <summary>Goes up by one on every respawn. See <see cref="PlaneState.Life"/>.</summary>
+        public byte Life { get; private set; }
 
         /// <summary>The plane is back at its start: the next state is the first one of a new life.</summary>
         public void OnRespawned()
         {
-            life++;
+            Life++;
             hasVelocity = false;
             acceleration = Vector3.zero;
         }
@@ -53,11 +61,16 @@ namespace FlightSimulator.Online
             }
 
             lastVelocity = velocity;
+
+            // Kept until it is sent, so a quick pull of the trigger is not lost between two states.
+            hasFired |= gun.IsFiring;
         }
 
-        /// <summary>The plane as it is in this physics step.</summary>
+        /// <summary>The plane as it is in this physics step, to be sent.</summary>
         public PlaneState Read()
         {
+            bool firing = hasFired;
+            hasFired = false;
             return new PlaneState
             {
                 Time = OnlineClock.PhysicsTime,
@@ -70,8 +83,11 @@ namespace FlightSimulator.Online
                 Pitch = plane.Input.Pitch,
                 Roll = plane.Input.Roll,
                 Yaw = plane.Input.Yaw,
+                Health = crash.HasCrashed ? 0f : health.Fraction,
                 Crashed = crash.HasCrashed,
-                Life = life,
+                Firing = firing,
+                Protected = health.IsInvulnerable,
+                Life = Life,
             };
         }
     }
