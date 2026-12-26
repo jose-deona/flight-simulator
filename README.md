@@ -12,6 +12,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 - **A real flight model.** Lift, drag and the stall come from the angle of attack and the air density, and the fly-by-wire turns the stick into g, up to 9 g. A hard turn bleeds speed, and the fighter's energy-manoeuvrability diagram was checked by flying the model itself. See [Architecture](#architecture).
 - **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
+- **Three game modes.** A mission alone against everyone, a three against three team battle with AI wingmen, and a free for all where the AI pilots fight each other too. See [Game modes](#game-modes).
 - **A procedural, destructible city.** Every match and every retry builds a different city from a random seed, at a random time of day, and a crash or a missile brings a building down. See [Playing a match](#playing-a-match).
 - **A fighter cockpit with a head-up display at infinity.** The flight path marker, pitch ladder and target box are projected on the glass and stay on the world behind it, and the pilot can look around and padlock a target. See [The cockpit view](#the-cockpit-view).
 - **Made for the DualSense.** Rumble, lightbar, player LEDs and adaptive triggers, written straight to the controller's output report. See [Architecture](#architecture).
@@ -42,7 +43,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
 
-Shoot down the two trained pilots and the five drones before your three lives run out.
+In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle or a free for all.
 
 ## Requirements
 
@@ -75,6 +76,7 @@ Assets/
       City/      city generator and destructible buildings
       Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
+      Modes/     gets the scene ready for each game mode: which planes there are, their teams and where they start
       Game/      match rules: the player's lives, the enemies and the end of the match
       UI/        HUD (flight data, combat, minimap) and menus
       Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
@@ -107,7 +109,7 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 
 ![UML class diagram](Docs/UML/uml-clases.png)
 
-The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Haptics` reads `Flight`, `Combat` and `Game`, `Model` only draws the planes and reads nothing, `Effects` reads `Flight` and `Combat`, `Sky` reads nothing, `Settings` reads nothing and is read by `UI`, `Flight`, `Haptics` and `Game`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Haptics` reads `Flight`, `Combat` and `Game`, `Model` only draws the planes and reads nothing, `Effects` reads `Flight` and `Combat`, `Sky` reads nothing, `Settings` reads nothing and is read by `UI`, `Flight`, `Haptics` and `Game`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), `Modes` sits on top of `AI`, `Combat`, `Game` and `Settings` and nothing knows about it, and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces through a flight model, an `IFlightModel` picked by the plane's `PlaneStats`. There are two:
 
@@ -191,9 +193,26 @@ The HUD works like a fighter's: its symbols are focused at infinity and seen onl
 
 ![Holding 9 g: the view greys out, closes into a tunnel and then blacks out](Docs/cockpit-g-effects.png)
 
+### Game modes
+
+**Mode**, under **Play** in the main menu, picks who fights whom. It is remembered, and each mode keeps its own best score for each difficulty.
+
+| Mode | Planes | Who is an enemy |
+| --- | --- | --- |
+| Mission | the player, two trained pilots and five target drones | everyone, for the player; the pilots only go after the player |
+| Team battle | the player and two AI wingmen against three AI pilots | the other team |
+| Free for all | the player and five AI pilots | everyone |
+
+In every mode the player has three lives and the others one. The match is won when every enemy is down, whoever did it, and lost when the player's lives run out, even with wingmen still flying. Only the player's own kills give points.
+
+- **Teams.** `Team` puts a number on a plane, and planes with the same number are allies: bullets and missiles do not hurt them and the target lock skips them. Crashing into one still hurts. A plane with no `Team`, as in the mission and in training, has no allies.
+- **Choosing a target.** The brain knows how to fight one plane at a time, so it did not need more training: `TargetPicker` gives it one. It takes the closest rival, prefers one that is aiming at it, and avoids one that an ally is already after. It looks again every second and as soon as the target goes down, and changes only to a clearly better one.
+- **Setting up the scene.** `MatchSetup`, on the `Match` object of `CityScene`, runs before anything else starts. In the mission it does nothing. In the other modes it takes the drones away, copies the pilots it needs and places them. How many planes there are and where they start are set there.
+- **Telling them apart.** Wingmen carry a blue tag with their name and distance, in both views, and are blue on the minimap (`AlliesHud`, `MinimapHud`).
+
 ### Difficulty
 
-The difficulty picks how good the two enemy pilots are. They do not cheat at any level: there are no extra lives or damage, the same planes and weapons fly by the same physics. Each level is the same network taken from a different point of its training, an ONNX model in `Assets/_Project/ML` that `EnemyBrains`, on the `Match` object of `CityScene`, gives every agent when the match starts:
+The difficulty picks how good the AI pilots are, wingmen included. They do not cheat at any level: there are no extra lives or damage, the same planes and weapons fly by the same physics. Each level is the same network taken from a different point of its training, an ONNX model in `Assets/_Project/ML` that `EnemyBrains`, on the `Match` object of `CityScene`, gives every agent when the match starts:
 
 | Level | Brain | Training it had |
 | --- | --- | --- |
