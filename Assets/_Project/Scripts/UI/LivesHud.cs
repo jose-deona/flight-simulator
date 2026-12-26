@@ -1,5 +1,6 @@
 using FlightSimulator.Flight;
 using FlightSimulator.Game;
+using FlightSimulator.Online;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -73,6 +74,13 @@ namespace FlightSimulator.UI
                 shownLives = left;
                 livesValue.text = left >= 0 ? left.ToString() : "-";
                 livesValue.EnableInClassList(LivesLowClass, left == 1 || left == 0);
+            }
+
+            if (lives != null && lives.TryGetComponent(out OnlineSpectator spectator) && spectator.Watched != null)
+            {
+                // Online, out of lives: OnlineHud says who is being watched, and this would cover their plane.
+                crashMessage.text = "";
+                return;
             }
 
             int seconds = lives != null && lives.IsWaitingToRespawn ? Mathf.CeilToInt(lives.RespawnTimeLeft) : -1;

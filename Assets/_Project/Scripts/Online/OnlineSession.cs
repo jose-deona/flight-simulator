@@ -77,6 +77,9 @@ namespace FlightSimulator.Online
 
         public int MaxPlayers => maxPlayers;
 
+        /// <summary>True once the game has a result. From then on it does not matter if the host leaves.</summary>
+        public bool IsOver { get; set; }
+
         /// <summary>Creates a game and waits in it for the others. It throws an <see cref="OnlineException"/> when it cannot.</summary>
         public static async Task HostAsync(OnlineSession prefab, string playerName)
         {
@@ -201,7 +204,8 @@ namespace FlightSimulator.Online
             stopped = true;
             if (entered)
             {
-                End(LostNotice);
+                // With the game over there is nothing to lose, and the player may be looking at the result.
+                End(IsOver ? null : LostNotice);
             }
         }
 

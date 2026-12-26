@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using FlightSimulator.Settings;
 using Unity.Collections;
@@ -262,6 +263,12 @@ namespace FlightSimulator.Online
         {
             Plane = plane;
             crash = plane.GetComponent<PlaneCrash>();
+            if (OnlineRules.Current != null)
+            {
+                Team side = plane.TryGetComponent(out Team own) ? own : plane.AddComponent<Team>();
+                side.Number = OnlineRules.Current.SideOf(this);
+            }
+
             GotPlane?.Invoke(this);
         }
 

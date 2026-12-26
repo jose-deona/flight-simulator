@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using FlightSimulator.Combat;
 using FlightSimulator.Flight;
+using FlightSimulator.Online;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,7 +10,8 @@ namespace FlightSimulator.UI
     /// <summary>
     /// Allies part of the HUD: a blue tag with the name and the distance over every living plane on
     /// the same <see cref="Team"/> as the player's, in both views, so nobody chases a friend. With no
-    /// allies it shows nothing. It shows the same plane as <see cref="FlightHud"/>.
+    /// allies it shows nothing, and online neither, as every plane there has its tag (<see cref="OnlineHud"/>).
+    /// It shows the same plane as <see cref="FlightHud"/>.
     /// </summary>
     [RequireComponent(typeof(UIDocument), typeof(FlightHud))]
     public class AlliesHud : MonoBehaviour
@@ -54,7 +56,7 @@ namespace FlightSimulator.UI
             PlaneController plane = flightHud.Plane;
             Camera view = Camera.main;
             int used = 0;
-            if (plane != null && view != null && hud.panel != null)
+            if (plane != null && view != null && hud.panel != null && OnlineArena.Current == null)
             {
                 foreach (Health other in Health.Active)
                 {

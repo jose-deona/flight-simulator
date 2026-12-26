@@ -27,6 +27,7 @@ namespace FlightSimulator.UI
         private Label title;
         private Label detail;
         private Label scoreLine;
+        private Button retryButton;
         private Button menuButton;
         private MenuNavigator menu;
 
@@ -58,6 +59,7 @@ namespace FlightSimulator.UI
                 return;
             }
 
+            retryButton = retry;
             menuButton = mainMenu;
             menu.Clear();
             menu.Add(retry, match.Retry);
@@ -98,6 +100,14 @@ namespace FlightSimulator.UI
                 : $"{mode} - No lives left - {downed} of {endedMatch.EnemyCount} enemies down";
             screen.EnableInClassList(GameOverClass, !won);
             scoreLine.text = ScoreLine(endedMatch);
+            if (endedMatch.IsShared)
+            {
+                detail.text = endedMatch.SharedResult;
+            }
+
+            // The navigator skips disabled buttons, so a hidden Retry cannot be picked either.
+            retryButton.SetEnabled(endedMatch.CanRetry);
+            retryButton.style.display = endedMatch.CanRetry ? DisplayStyle.Flex : DisplayStyle.None;
 
             // Main menu stays visible but greyed out until there is a menu scene to go to.
             menuButton.SetEnabled(endedMatch.CanGoToMainMenu);
@@ -112,6 +122,12 @@ namespace FlightSimulator.UI
             int seconds = Mathf.FloorToInt(endedMatch.MatchTime);
             string time = $"TIME {seconds / 60}:{seconds % 60:00}";
             string level = endedMatch.Difficulty.ToString().ToUpperInvariant();
+            if (endedMatch.IsShared)
+            {
+                // The difficulty is the host's, and the kills are on the scoreboard.
+                return time;
+            }
+
             ScoreManager score = endedMatch.GetComponent<ScoreManager>();
             if (score == null)
             {

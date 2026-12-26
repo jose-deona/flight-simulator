@@ -8,8 +8,8 @@ namespace FlightSimulator.Online
     /// <summary>
     /// Gets the city ready for an online game, before anything in it starts. Playing alone it does
     /// nothing. Online the enemies of the mission are taken away, as the AIs are up to
-    /// <see cref="OnlineBots"/>, going down costs no lives, the menu does not stop time, and each player
-    /// starts from a different side of the city, all at the same moment.
+    /// <see cref="OnlineBots"/>, the lives and the result are up to <see cref="OnlineRules"/>, the menu does
+    /// not stop time, and each player starts from a different side of the city, all at the same moment.
     ///
     /// The rest of the game does not know that there is a network: this is the only object in the scene
     /// that does, and it only uses what the others already offer.
@@ -38,7 +38,10 @@ namespace FlightSimulator.Online
         [SerializeField] private Transform cityCentre;
 
         /// <summary>Degrees around the city each player starts at: the first two face to face, and the next ones in the widest gap left.</summary>
-        private static readonly float[] StartAngles = { 0f, 180f, 90f, 270f, 45f, 225f, 135f, 315f, 22.5f, 202.5f };
+        private static readonly float[] StartAngles =
+        {
+            0f, 180f, 90f, 270f, 45f, 225f, 135f, 315f, 22.5f, 202.5f, 112.5f, 292.5f, 67.5f, 247.5f, 157.5f, 337.5f,
+        };
 
         private Pose sceneStart;
 
@@ -47,6 +50,9 @@ namespace FlightSimulator.Online
 
         /// <summary>The plane flown at this computer.</summary>
         public PlaneController Player => player;
+
+        /// <summary>True once the end screen is up.</summary>
+        public bool HasEnded => match.HasEnded;
 
         /// <summary>Middle of the city.</summary>
         public Transform CityCentre => cityCentre;
@@ -76,7 +82,12 @@ namespace FlightSimulator.Online
             }
 
             match.IsShared = true;
-            player.GetComponent<PlayerLives>().IsUnlimited = true;
+            if (OnlineRules.Current != null)
+            {
+                player.GetComponent<PlayerLives>().StartWith(OnlineRules.Current.PlayerLives);
+            }
+
+            player.gameObject.AddComponent<OnlineSpectator>();
 
             // PlaneRespawn has not looked at where the plane is yet, so it will come back here too.
             sceneStart = new Pose(player.transform.position, player.transform.rotation);
@@ -118,6 +129,17 @@ namespace FlightSimulator.Online
             {
                 OnlineSession.Current.Leave();
             }
+        }
+
+        /// <summary>Ends the game on this computer with the result for this player. Only the first call counts.</summary>
+        public void End(MatchResult result, string description)
+        {
+            if (OnlineSession.Current != null)
+            {
+                OnlineSession.Current.IsOver = true;
+            }
+
+            match.EndShared(result, description);
         }
 
         /// <summary>Where a pilot starts: where the plane is in the scene, turned around the city by their number.</summary>
