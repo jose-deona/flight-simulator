@@ -1587,7 +1587,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a98f81daa8a48d78118c1b1d559ba8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Modes.MatchSetup
-  player: {fileID: 1300000107}
+  player: {fileID: 1300000120}
   pilots:
   - {fileID: 1700000001}
   - {fileID: 1600000001}
@@ -1604,7 +1604,7 @@ MonoBehaviour:
   startDistance: 1500
   startHeight: 350
   spacing: 150
---- !u!114 &1300000107 stripped
+--- !u!114 &1300000120 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 516192367, guid: efd2a61cf89546d4bd79f442a1789b91, type: 3}
   m_PrefabInstance: {fileID: 1300000102}
