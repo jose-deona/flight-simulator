@@ -31,6 +31,12 @@ namespace FlightSimulator.Game
         /// <summary>Raised once, when the last life is lost.</summary>
         public event Action<PlayerLives> OutOfLives;
 
+        /// <summary>
+        /// True when crashing costs no lives: the plane always respawns and <see cref="OutOfLives"/> is
+        /// never raised. For flying without a mission, such as an online free flight.
+        /// </summary>
+        public bool IsUnlimited { get; set; }
+
         /// <summary>Lives left, counting the plane flying now. 0 once the match is lost.</summary>
         public int Lives { get; private set; }
 
@@ -72,13 +78,16 @@ namespace FlightSimulator.Game
 
         private void OnCrashed(PlaneCrash crashedPlane)
         {
-            Lives = Mathf.Max(0, Lives - 1);
-            LivesChanged?.Invoke(this);
-
-            if (IsOutOfLives)
+            if (!IsUnlimited)
             {
-                OutOfLives?.Invoke(this);
-                return;
+                Lives = Mathf.Max(0, Lives - 1);
+                LivesChanged?.Invoke(this);
+
+                if (IsOutOfLives)
+                {
+                    OutOfLives?.Invoke(this);
+                    return;
+                }
             }
 
             respawnTime = Time.time + respawnDelay;

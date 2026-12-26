@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Drawn over the flight HUD in online games only. OnlineHud adds a tag for each of the other planes. -->
+    <Style src="OnlineHud.uss" />
+    <ui:VisualElement name="online-hud" picking-mode="Ignore" class="online-hud">
+        <ui:VisualElement name="online-tags" picking-mode="Ignore" class="online-tags" />
+        <ui:Label name="online-status" text="" picking-mode="Ignore" class="online-status" />
+        <ui:Label name="online-news" text="" picking-mode="Ignore" class="online-news" />
+        <ui:Label name="online-countdown" text="" picking-mode="Ignore" class="online-countdown" />
+    </ui:VisualElement>
+</ui:UXML>

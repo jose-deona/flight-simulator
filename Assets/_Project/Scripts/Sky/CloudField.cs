@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FlightSimulator.Settings;
 using UnityEngine;
 
 namespace FlightSimulator.Sky
@@ -86,7 +87,7 @@ namespace FlightSimulator.Sky
                 : RenderSettings.sun != null ? -RenderSettings.sun.transform.forward : Vector3.up;
             cloudFogColor = Color.Lerp(shadow, light, 0.6f);
 
-            int skySeed = randomSeed ? Random.Range(int.MinValue, int.MaxValue) : seed;
+            int skySeed = MatchWorld.SeedFor(WorldPart.Clouds) ?? (randomSeed ? Random.Range(int.MinValue, int.MaxValue) : seed);
             clouds.Clear();
             clouds.AddRange(CloudShape.Scatter(skySeed, cloudCount, areaSize, baseAltitude, cloudRadius));
 

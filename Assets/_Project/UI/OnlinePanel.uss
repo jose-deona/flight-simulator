@@ -1,0 +1,162 @@
+/* Online screen of the main menu: create or join a game, write its code and a nickname, and wait for
+   the others, over the menu that opened it, in the same green as the HUD and the Options screen. */
+
+.online-panel {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Added from code while the screen is open. */
+.online-panel--visible {
+    display: flex;
+}
+
+.online-box {
+    align-items: stretch;
+    width: 860px;
+    padding: 32px 48px;
+    background-color: rgba(8, 16, 24, 0.95);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.35);
+    border-radius: 8px;
+}
+
+.online-title {
+    margin-bottom: 8px;
+    -unity-text-align: middle-center;
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+}
+
+/* What it is doing, what went wrong or what to write. It keeps its place when it is empty. */
+.online-message {
+    min-height: 56px;
+    margin-bottom: 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    font-size: 20px;
+    color: rgba(120, 255, 170, 0.9);
+}
+
+.online-button {
+    height: 56px;
+    margin: 6px 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.7);
+    background-color: rgba(120, 255, 170, 0.08);
+    border-width: 1px;
+    border-color: rgba(120, 255, 170, 0.25);
+    border-radius: 6px;
+}
+
+/* The button the controller or the keyboard would press. */
+.online-button--selected {
+    color: rgb(8, 16, 24);
+    background-color: rgb(120, 255, 170);
+    border-color: rgb(120, 255, 170);
+}
+
+/* It takes no presses for now, like the start button until there is someone to play with. */
+.online-button:disabled {
+    opacity: 0.4;
+}
+
+/* The code or the nickname takes the place of the buttons while it is being written. */
+.online-letters {
+    display: none;
+    flex-direction: row;
+    justify-content: center;
+    margin: 12px 0 24px 0;
+}
+
+.online-box--writing .online-letters,
+.online-box--lobby .online-letters {
+    display: flex;
+}
+
+.online-box--writing .online-choices,
+.online-box--busy .online-choices,
+.online-box--lobby .online-choices {
+    display: none;
+}
+
+.online-letter {
+    width: 84px;
+    height: 104px;
+    margin: 0 6px;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 60px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+    background-color: rgba(120, 255, 170, 0.08);
+    border-width: 2px;
+    border-color: rgba(120, 255, 170, 0.25);
+    border-radius: 6px;
+}
+
+/* A nickname has more letters than a code. */
+.online-letter--small {
+    width: 62px;
+    height: 80px;
+    margin: 0 5px;
+    font-size: 44px;
+}
+
+/* The place the next letter goes to. */
+.online-letter--selected {
+    border-color: rgb(120, 255, 170);
+    background-color: rgba(120, 255, 170, 0.22);
+}
+
+/* The players waiting for the game to start. */
+.online-lobby {
+    display: none;
+}
+
+.online-box--lobby .online-lobby {
+    display: flex;
+}
+
+/* Two in each row, with room for the eight from the start so that nothing moves when someone joins. */
+.online-players {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    height: 176px;
+    margin-bottom: 18px;
+}
+
+.online-player {
+    width: 370px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(150, 215, 255);
+}
+
+/* The one at this computer. */
+.online-player--me {
+    color: rgb(120, 255, 170);
+}
+
+.online-hint {
+    margin-top: 18px;
+    -unity-text-align: middle-center;
+    font-size: 14px;
+    color: rgba(120, 255, 170, 0.5);
+    white-space: pre-wrap;
+}

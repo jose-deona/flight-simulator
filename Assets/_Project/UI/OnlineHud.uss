@@ -1,0 +1,66 @@
+/* Online part of the HUD: the game code at the top, messages under it and a tag over each plane,
+   in the same green as the rest of the HUD. */
+
+.online-hud,
+.online-tags {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.online-status {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    -unity-text-align: middle-center;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgba(120, 255, 170, 0.85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    white-space: pre-wrap;
+}
+
+.online-news {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 22%;
+    -unity-text-align: middle-center;
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* Added from code while there is something to tell. */
+.online-news--visible {
+    display: flex;
+}
+
+/* The countdown at the start, in the middle of the screen. */
+.online-countdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 30%;
+    -unity-text-align: middle-center;
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: rgb(120, 255, 170);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* Its bottom centre sits on the point over the plane. */
+.online-tag {
+    position: absolute;
+    translate: -50% -100%;
+    -unity-text-align: lower-center;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(150, 215, 255);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}

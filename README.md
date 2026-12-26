@@ -14,6 +14,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 - **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
 - **A procedural, destructible city.** Every match and every retry builds a different city from a random seed, at a random time of day, and a crash or a missile brings a building down. See [Playing a match](#playing-a-match).
 - **A fighter cockpit with a head-up display at infinity.** The flight path marker, pitch ladder and target box are projected on the glass and stay on the world behind it, and the pilot can look around and padlock a target. See [The cockpit view](#the-cockpit-view).
+- **Online from home.** One player creates a game, the others join with a six-character code and a nickname, and everyone takes off at once over the same city. There is no server to rent and no port to open. For now it is free flight; combat comes next. See [Playing online](#playing-online).
 - **Made for the DualSense.** Rumble, lightbar, player LEDs and adaptive triggers, written straight to the controller's output report. See [Architecture](#architecture).
 - **No asset files.** The planes are generated in code and every sound is synthesized, with 3D Doppler and sound delayed by its distance.
 
@@ -42,7 +43,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
 
-Shoot down the two trained pilots and the five drones before your three lives run out.
+Shoot down the two trained pilots and the five drones before your three lives run out. To fly with friends, pick **Play online**.
 
 ## Requirements
 
@@ -59,6 +60,9 @@ Installed through the Unity Package Manager and listed in `Packages/manifest.jso
 | Input System (`com.unity.inputsystem`) | 1.20.1 | Keyboard and PlayStation controller input |
 | Cinemachine (`com.unity.cinemachine`) | 6.6.0 | Chase and cockpit cameras |
 | ML-Agents (`com.unity.ml-agents`) | 4.2.0 | Training and running the enemy AI |
+| Netcode for GameObjects (`com.unity.netcode.gameobjects`) | 2.14.0 | Online play: the players and their planes (3.x needs Unity 6000.7) |
+| Multiplayer Services (`com.unity.services.multiplayer`) | 2.6.0 | Online play: the game codes and Unity Relay |
+| Multiplayer Play Mode (`com.unity.multiplayer.playmode`) | 3.0.0 | Testing several players on one PC |
 | Universal RP (`com.unity.render-pipelines.universal`) | 17.6.0 | Rendering pipeline |
 
 Active Input Handling is set to the new Input System in Project Settings → Player.
@@ -76,15 +80,16 @@ Assets/
       Combat/    health, weapons, missiles and flares
       AI/        scripted pilots (target drones) and ML-Agents agents
       Game/      match rules: the player's lives, the enemies and the end of the match
+      Online/    online play: the session, the shared world and the other players' planes
       UI/        HUD (flight data, combat, minimap) and menus
       Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
       Haptics/   controller rumble, lightbar and DualSense adaptive triggers
       Model/     the fighter's meshes, generated in code
       Effects/   afterburner, wing vapour and damage smoke
       Sky/       time of day and clouds
-      Settings/  the player's options, kept between sessions
+      Settings/  the player's options, kept between sessions, and the seed of the next match's world
     Scenes/
-    Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera) and HUD
+    Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera), HUD, and for online play OnlineSession, OnlineMatch, OnlinePlane and RemotePlane
     Materials/
     Shaders/            HudProjection, which draws the head-up display at infinity through its glass
     Models/
@@ -93,7 +98,7 @@ Assets/
     ML/                 trained ML-Agents models (ONNX, stored with Git LFS)
     UI/                 HUD layout (UXML), style (USS) and panel settings
     ScriptableObjects/  building templates and plane stats
-    Settings/           URP pipeline asset, renderer and global volume profile
+    Settings/           URP pipeline asset, renderer, global volume profile and the list of network prefabs
   ThirdParty/   external assets
 Training/       ML-Agents YAML configs
 Docs/           architecture design document (PDF + Word) and UML class diagram (draw.io + PNG)
@@ -107,7 +112,7 @@ The design is described in the **[architecture design document (PDF)](Docs/Prime
 
 ![UML class diagram](Docs/UML/uml-clases.png)
 
-The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Haptics` reads `Flight`, `Combat` and `Game`, `Model` only draws the planes and reads nothing, `Effects` reads `Flight` and `Combat`, `Sky` reads nothing, `Settings` reads nothing and is read by `UI`, `Flight`, `Haptics` and `Game`, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
+The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Haptics` reads `Flight`, `Combat` and `Game`, `Model` only draws the planes and reads nothing, `Effects` reads `Flight` and `Combat`, `Sky` and `City` read only `Settings`, `Settings` reads nothing and is read by `UI`, `Flight`, `Haptics` and `Game` too, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. `Online` sits on top of `Flight`, `Combat`, `Game` and `Settings`, and only `UI`, for the main menu, knows that it exists. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
 The player (`PlayerPlaneInput`) and the AI (`PlaneAgent`) both write into the same `PlaneInput`, which `PlaneController` turns into forces through a flight model, an `IFlightModel` picked by the plane's `PlaneStats`. There are two:
 
@@ -135,19 +140,19 @@ Design patterns in use:
 | Pattern | Where |
 |---|---|
 | Observer | C# events between modules (crashes, shot-down enemies, lives, end of the match) |
-| Strategy | `PlaneController` flies with the `IFlightModel` its stats pick (`ArcadeFlightModel` or `AerodynamicFlightModel`); `MissileLauncher` gets its target from an `ITargetProvider` (`TargetLock` in the game); the plane takes its orders from either the player or the agent |
+| Strategy | `PlaneController` flies with the `IFlightModel` its stats pick (`ArcadeFlightModel` or `AerodynamicFlightModel`), or with a `RemoteFlightModel` when another player is flying it; `OnlineSession` connects through an `IMatchConnector` (`RelayConnector` or `LocalConnector`); `MissileLauncher` gets its target from an `ITargetProvider` (`TargetLock` in the game); the plane takes its orders from either the player or the agent |
 | Object Pool | `MachineGun` reuses its `Bullet`s through `ObjectPool<Bullet>` |
 | Factory Method | `Missile.Launch` builds a ready missile; `CityGenerator` creates each `Building` from a `BuildingTemplate` |
 | Flyweight | ScriptableObjects (`PlaneStats`, `WeaponStats`, `MissileStats`, `HealthStats`, `BuildingTemplate`) share the data common to many instances, and every plane shares the meshes `PlaneModel` builds once |
 | State | `MatchManager` moves between playing, victory and game over (`MatchResult`) |
 
-Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches.
+Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches. The exception is `Online`: a session has to outlive the menu scene it is created in, so `OnlineSession.Current` gives access to it, and it is destroyed when the player leaves the game.
 
 Another module, `XR`, may be added to play with VR headsets. It would use OpenXR and the XR Interaction Toolkit, put the headset rig in the existing cockpit and add a `VRPlaneInput` that writes into the same `PlaneInput`, with the HUD and menus drawn in world space. Thanks to the layering it would sit on top of `Flight` without changing the flight model, combat or match rules.
 
 ## Playing a match
 
-The game starts on the `MainMenu` scene, the first one in the Build Settings, followed by `CityScene` and `FlightTest`. Its **Play** button loads `CityScene`, **Controls** shows every action for the controller and the keyboard, and **Quit** closes the game (or stops Play mode in the editor). It works with the controller alone, the keyboard or the mouse. To jump straight into a match while developing, open `CityScene` and press Play.
+The game starts on the `MainMenu` scene, the first one in the Build Settings, followed by `CityScene` and `FlightTest`. Its **Play** button loads `CityScene`, **Play online** opens the [online screen](#playing-online), **Controls** shows every action for the controller and the keyboard, and **Quit** closes the game (or stops Play mode in the editor). It works with the controller alone, the keyboard or the mouse. To jump straight into a match while developing, open `CityScene` and press Play.
 
 Every match, and every **Retry**, is flown over a different city. `CityGenerator` (on the `City` object) picks a new random seed each time it builds the city and writes it to the Console (`City: building the city from seed 1234567.`). The streets are always in the same place, so the spawn points and the drone routes still work; only the lots, the buildings and the parks change. To build one city again, for example to look into a problem, turn off **Random Seed** and type that number in **Seed**.
 
@@ -158,6 +163,25 @@ The match can be paused at any moment with Options (Start on other controllers) 
 The three menus share `MenuNavigator`, a plain C# class (not a component) that owns the navigate and submit actions and the selected button. It keeps its own selection instead of UI Toolkit's focus, so the stick, the d-pad, the arrows and the mouse move the same highlight, and it runs on unscaled time so it also works on the frozen pause and end screens. A new menu only adds its buttons with `Add` and calls `Open` and `Tick`. The Controls screen, also in the pause menu, is one template (`ControlsPanel.uxml`) placed in both menus with an `Instance`, driven by `ControlsPanel`, another plain class with its own `MenuNavigator`. While it is open the menu stops reading the buttons, and Back, Circle or Esc return to it. Each row of its table is named after an action (`action-FireGun`, say) and `ControlsPanel` fills in the keys from the bindings of `PlaneControls`, naming the controller's buttons as on a PlayStation pad, so the table follows any change of the controls. The text in the template is only a fallback for a menu with no actions asset.
 
 The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch and pause when the window loses focus. Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
+
+### Playing online
+
+**Play online**, on the main menu, creates a game or joins one, and asks for a nickname, which is remembered. **Create game** gives a six-character code to share with friends, and **Join game** asks for it. Code and nickname can be typed, pasted with Ctrl+V, or chosen with the controller, up and down for the letter and left and right for the place.
+
+Everyone then waits in the same lobby, which lists the players as they come in, up to 8. With at least two, the host presses **Start game** when they want. Each computer builds the city and waits for the slowest one (20 seconds at most), and after a countdown of three all the planes start flying at the same moment, each from a different side of the city and towards the middle. Whoever joins after that goes straight in: the code stays at the bottom of the screen. When someone joins or leaves the HUD says so, and when the host leaves, the game is over and everyone goes back to the menu, which tells them why.
+
+Online is free flight for now: there are no enemies, the weapons are off and crashing costs no lives. Each of the other planes carries a tag with the player's nickname and distance, and shows on the minimap. The menu (Options or Esc) does not stop time, because the others keep flying, and has no Restart. Planes do not collide with each other yet, and a building brought down on one computer still stands on the others.
+
+One of the players is the host and their computer runs the game, so there is no server to rent. Everyone connects through Unity Relay, so nobody has to open ports on their router. How it works:
+
+- **The same world without sending it.** The host picks one seed and sends that number. `MatchWorld` holds it, and `CityGenerator`, `CloudField` and `TimeOfDay` build the same city, sky and time of day from it on each computer. When there is no seed there, each picks its own, as when playing alone.
+- **Each player flies their own plane.** The controls answer at once however far the host is. `OnlinePlane`, one per player, sends the plane's `PlaneState` 25 times a second: place, speed, acceleration, turn rate and controls. A lost one is never sent again, because the next is newer.
+- **The others are drawn where they are now, not where they were.** At 300 m/s, 100 ms of delay is 30 m. `OnlineClock` keeps a time shared by all, so whoever receives a state knows how old it is, and `RemoteMotion` carries it on from there (dead reckoning). When the guess was a bit off, the difference fades out instead of being a jump.
+- **They are normal planes.** `RemotePlane` is a variant of `PlayerPlane` without the pilot, the weapons and the cockpit. Its `RemoteFlightModel` moves the body at the speed the plane really has, so the engine sound, the Doppler effect, the afterburner, the control surfaces and the vapour trails work without knowing about the network.
+- **Everyone starts at the same moment.** `OnlineMatch` holds what the players share. The host presses start and it sends the seed; each computer says when its city is built, and then the host sets the shared time at which the planes start flying. Until then `MatchManager` holds the match with time stopped (`WaitToStart` and `Begin`).
+- **The city does not know either.** `OnlineArena`, on the `Online` object of `CityScene`, gets the scene ready before anything else starts: it turns off the enemies and the weapons, puts the plane on its side of the city, and tells `MatchManager` that the match is shared. Playing alone it does nothing.
+
+To play over the internet the project has to be linked to a Unity Cloud project, once: **Edit → Project Settings → Services**. The link is stored in `ProjectSettings.asset`, so only one of us has to do it. To test on one computer, without internet or Unity Cloud, set **Connection** to **This Computer** on the `OnlineSession` prefab (do not commit it) and add a second editor in **Window → Play Mode → Scenarios**. One creates a game and the other joins with any code.
 
 ### The cockpit view
 
@@ -345,7 +369,8 @@ GitHub protects `develop` and `main`: a Pull Request needs one approval before i
 3. Combat (machine gun and missiles)
 4. Enemy AI with ML-Agents trained through a curriculum
 5. Full game loop (main menu, lives and respawn, end screens, pause and score)
-6. Optional: local multiplayer (split screen) and VR headset support
+6. Online play, against the AI together or against each other (started: free flight)
+7. VR headset support
 
 ## License
 

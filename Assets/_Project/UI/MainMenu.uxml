@@ -2,11 +2,13 @@
     <Style src="MainMenu.uss" />
     <ui:Template name="ControlsPanel" src="ControlsPanel.uxml" />
     <ui:Template name="OptionsPanel" src="OptionsPanel.uxml" />
+    <ui:Template name="OnlinePanel" src="OnlinePanel.uxml" />
     <ui:VisualElement name="main-menu" class="main-menu">
         <ui:VisualElement class="menu-box">
             <ui:Label text="FLIGHT SIMULATOR" class="menu-title" />
             <ui:Label text="Shoot down every enemy over the city before you run out of lives" class="menu-subtitle" />
             <ui:Button name="play-button" text="PLAY" class="menu-button" />
+            <ui:Button name="online-button" text="PLAY ONLINE" class="menu-button" />
             <ui:Button name="controls-button" text="CONTROLS" class="menu-button" />
             <ui:Button name="options-button" text="OPTIONS" class="menu-button" />
             <ui:Button name="quit-button" text="QUIT" class="menu-button" />
@@ -14,5 +16,6 @@
         </ui:VisualElement>
         <ui:Instance template="ControlsPanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
         <ui:Instance template="OptionsPanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
+        <ui:Instance template="OnlinePanel" picking-mode="Ignore" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0;" />
     </ui:VisualElement>
 </ui:UXML>
