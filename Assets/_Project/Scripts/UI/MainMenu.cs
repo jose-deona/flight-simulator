@@ -1,3 +1,4 @@
+using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -6,7 +7,8 @@ using UnityEngine.UIElements;
 namespace FlightSimulator.UI
 {
     /// <summary>
-    /// Start menu, the first scene of the build. Play loads the match, Controls shows the
+    /// Start menu, the first scene of the build. Play loads the match, Mode changes the
+    /// <see cref="GameMode"/> it is played in, with left and right or a press, Controls shows the
     /// <see cref="ControlsPanel"/>, Options the <see cref="OptionsPanel"/> and Quit closes the game (or stops Play mode in the editor). The buttons are read by a <see cref="MenuNavigator"/>, so the
     /// menu works with the controller alone, the keyboard or the mouse.
     /// </summary>
@@ -14,8 +16,8 @@ namespace FlightSimulator.UI
     public class MainMenu : MonoBehaviour
     {
         private const string SelectedClass = "menu-button--selected";
-        private const int ControlsIndex = 1;
-        private const int OptionsIndex = 2;
+        private const int ControlsIndex = 2;
+        private const int OptionsIndex = 3;
 
         [Tooltip("Scene loaded by Play. It has to be in the Build Settings.")]
         [SerializeField] private string gameScene = "CityScene";
@@ -29,6 +31,8 @@ namespace FlightSimulator.UI
         private MenuNavigator menu;
         private ControlsPanel controlsPanel;
         private OptionsPanel optionsPanel;
+        private Button modeButton;
+        private Label summary;
 
         private void Awake()
         {
@@ -43,6 +47,8 @@ namespace FlightSimulator.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             Button play = root?.Q<Button>("play-button");
+            modeButton = root?.Q<Button>("mode-button");
+            summary = root?.Q<Label>("mode-summary");
             Button controlsButton = root?.Q<Button>("controls-button");
             Button optionsButton = root?.Q<Button>("options-button");
             Button quit = root?.Q<Button>("quit-button");
@@ -52,18 +58,20 @@ namespace FlightSimulator.UI
             optionsPanel = OptionsPanel.Find(root, OnOptionsClosed);
 
             // Fail fast, like the HUD: a renamed element would otherwise leave a menu that does nothing.
-            if (play == null || controlsButton == null || optionsButton == null || quit == null || controlsPanel == null || optionsPanel == null)
+            if (play == null || modeButton == null || summary == null || controlsButton == null || optionsButton == null || quit == null || controlsPanel == null || optionsPanel == null)
             {
-                Debug.LogError($"{name}: MainMenu needs the play-button, controls-button, options-button and quit-button elements and the ControlsPanel and OptionsPanel templates in the UXML.", this);
+                Debug.LogError($"{name}: MainMenu needs the play-button, mode-button, mode-summary, controls-button, options-button and quit-button elements and the ControlsPanel and OptionsPanel templates in the UXML.", this);
                 enabled = false;
                 return;
             }
 
             menu.Clear();
             menu.Add(play, Play);
+            menu.Add(modeButton, () => ChangeMode(1), ChangeMode);
             menu.Add(controlsButton, ShowControls);
             menu.Add(optionsButton, ShowOptions);
             menu.Add(quit, Quit);
+            ShowMode();
             menu.Open(inputDelay);
         }
 
@@ -110,6 +118,21 @@ namespace FlightSimulator.UI
         {
             menu.Close();
             optionsPanel.Open(inputDelay);
+        }
+
+        /// <summary>Goes to the next mode (+1) or the one before (-1), round and round.</summary>
+        private void ChangeMode(int step)
+        {
+            const int modes = (int)GameMode.FreeForAll + 1;
+            GameSettings.GameMode = (GameMode)(((int)GameSettings.GameMode + step + modes) % modes);
+            GameSettings.Save();
+            ShowMode();
+        }
+
+        private void ShowMode()
+        {
+            modeButton.text = $"MODE   < {GameModeText.Title(GameSettings.GameMode)} >";
+            summary.text = GameModeText.Summary(GameSettings.GameMode);
         }
 
         /// <summary>Starts a match. Does nothing while the game scene is not in the build.</summary>

@@ -291,7 +291,7 @@ namespace FlightSimulator.UI
             Hide();
         }
 
-        /// <summary>Two lines: time, enemies and lives, then the difficulty, and the score and city seed when the scene has them.</summary>
+        /// <summary>Two lines: time, enemies and lives, then the mode and the difficulty, and the score and city seed when the scene has them.</summary>
         private string StatusText(MatchManager pausedMatch)
         {
             int seconds = Mathf.FloorToInt(pausedMatch.MatchTime);
@@ -301,7 +301,7 @@ namespace FlightSimulator.UI
                 line += $"      LIVES {pausedMatch.Player.Lives}/{pausedMatch.Player.StartingLives}";
             }
 
-            string second = pausedMatch.Difficulty.ToString().ToUpperInvariant();
+            string second = $"{GameModeText.Title(pausedMatch.Mode)}      {pausedMatch.Difficulty.ToString().ToUpperInvariant()}";
             if (score != null)
             {
                 second += $"      SCORE {score.Score}";
