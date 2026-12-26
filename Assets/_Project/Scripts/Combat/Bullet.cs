@@ -22,6 +22,7 @@ namespace FlightSimulator.Combat
         private float timeLeft;
         private float distanceFlown;
         private bool flying;
+        private bool harmless;
 
         /// <summary>Sets up the tracer once, when the pool creates the bullet.</summary>
         public void Init(WeaponStats weaponStats)
@@ -41,12 +42,14 @@ namespace FlightSimulator.Combat
         /// <summary>Fires the bullet from <paramref name="position"/>.</summary>
         /// <param name="shooterRoot">Plane that fired it: the bullet never hits or damages it.</param>
         /// <param name="onFinished">Called once when the bullet is done, to give it back to the pool.</param>
-        public void Launch(Vector3 position, Vector3 startVelocity, Transform shooterRoot, Action<Bullet> onFinished)
+        /// <param name="isHarmless">True to only draw it: it stops where it hits, but does no damage.</param>
+        public void Launch(Vector3 position, Vector3 startVelocity, Transform shooterRoot, Action<Bullet> onFinished, bool isHarmless = false)
         {
             transform.position = position;
             velocity = startVelocity;
             shooter = shooterRoot;
             release = onFinished;
+            harmless = isHarmless;
             timeLeft = stats.Lifetime;
             distanceFlown = 0f;
             flying = true;
@@ -66,7 +69,7 @@ namespace FlightSimulator.Combat
                 && !hit.collider.transform.IsChildOf(shooter))
             {
                 IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-                if (target != null && !Team.AreAllies(shooter, target as Component))
+                if (!harmless && target != null && !Team.AreAllies(shooter, target as Component))
                 {
                     target.TakeDamage(stats.Damage, hit.point, shooter.gameObject);
                 }

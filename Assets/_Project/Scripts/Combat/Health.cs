@@ -43,6 +43,13 @@ namespace FlightSimulator.Combat
         /// <summary>While true every hit is ignored, for example for a moment after respawning.</summary>
         public bool IsInvulnerable { get; set; }
 
+        /// <summary>
+        /// Who to tell about a hit (damage, point and source) when the health of this plane is kept
+        /// somewhere else, as with the planes of the other players online. Then a hit takes nothing away
+        /// here, and what is left arrives through <see cref="Show"/>. Null for a plane that keeps its own.
+        /// </summary>
+        public Action<float, Vector3, GameObject> KeptElsewhere { get; set; }
+
         /// <summary>What dealt the last damage, or null. Lets listeners of <see cref="Died"/> know who caused it.</summary>
         public GameObject LastDamageSource { get; private set; }
 
@@ -82,10 +89,27 @@ namespace FlightSimulator.Combat
             LastDamageSource = null;
         }
 
+        /// <summary>
+        /// Sets the health of a plane that is <see cref="KeptElsewhere"/>, as a fraction of the maximum. It
+        /// raises no events: whoever keeps the health also says when the plane goes down.
+        /// </summary>
+        public void Show(float fraction)
+        {
+            CurrentHealth = MaxHealth * Mathf.Clamp01(fraction);
+        }
+
         public void TakeDamage(float amount, Vector3 point, GameObject source)
         {
-            if (!enabled || IsDead || IsInvulnerable || amount <= 0f)
+            // Written this way round it also leaves out a damage that is not a number.
+            if (!enabled || IsDead || IsInvulnerable || !(amount > 0f))
             {
+                return;
+            }
+
+            if (KeptElsewhere != null)
+            {
+                KeptElsewhere(amount, point, source);
+                Damaged?.Invoke(this, amount);
                 return;
             }
 
