@@ -34,6 +34,7 @@ namespace FlightSimulator.Cameras
 
         private InputAction switchView;
         private bool inCockpit;
+        private bool stayInCockpit;
 
         /// <summary>True while the cockpit camera is the one in use.</summary>
         public bool InCockpit => inCockpit;
@@ -86,9 +87,19 @@ namespace FlightSimulator.Cameras
             switchView.Disable();
         }
 
+        /// <summary>Goes into the cockpit and leaves the button without effect: with a VR headset there is no other view.</summary>
+        public void StayInCockpit()
+        {
+            stayInCockpit = true;
+            SetView(true);
+        }
+
         private void OnSwitchView(InputAction.CallbackContext context)
         {
-            SetView(!inCockpit);
+            if (!stayInCockpit)
+            {
+                SetView(!inCockpit);
+            }
         }
 
         private void SetView(bool cockpit)
