@@ -7,10 +7,11 @@ using UnityEngine;
 namespace FlightSimulator.Online
 {
     /// <summary>
-    /// The damage the players do to each other, and who shot down whom. Whoever fires decides whether they
+    /// The damage the pilots do to each other, and who shot down whom. Whoever fires decides whether they
     /// hit, on what they see, because aiming at a plane that is not where it is drawn would be hopeless.
-    /// The hit is sent to whoever flies the plane, and only that computer takes the health away and says when
-    /// the plane goes down, so all the others see the same.
+    /// The hit is sent to the computer where the plane is flown, and only that one takes the health away and
+    /// says when the plane goes down, so all the others see the same. Between two planes flown on the same
+    /// computer, as the host's and the AIs', nothing has to be sent.
     /// </summary>
     [RequireComponent(typeof(OnlinePlane))]
     public class OnlineDamage : NetworkBehaviour
@@ -31,13 +32,13 @@ namespace FlightSimulator.Online
         private OnlinePlane lastShooter;
         private float lastHitTime;
 
-        /// <summary>Raised on every computer when a player goes down, with who shot them down, or null when nobody did.</summary>
+        /// <summary>Raised on every computer when a pilot goes down, with who shot them down, or null when nobody did.</summary>
         public static event Action<OnlinePlane, OnlinePlane> WentDown;
 
-        /// <summary>Players this one has shot down.</summary>
+        /// <summary>Pilots this one has shot down.</summary>
         public int Kills => kills.Value;
 
-        /// <summary>Times this player has gone down, shot or not.</summary>
+        /// <summary>Times this pilot has gone down, shot or not.</summary>
         public int Losses => losses.Value;
 
         private void Awake()
@@ -56,6 +57,7 @@ namespace FlightSimulator.Online
             if (crash != null)
             {
                 crash.Crashed -= OnCrashed;
+                health.Damaged -= OnDamaged;
             }
         }
 
@@ -66,6 +68,7 @@ namespace FlightSimulator.Online
             {
                 crash = owner.Plane.GetComponent<PlaneCrash>();
                 crash.Crashed += OnCrashed;
+                health.Damaged += OnDamaged;
             }
             else
             {
@@ -73,29 +76,44 @@ namespace FlightSimulator.Online
             }
         }
 
-        /// <summary>Another player's plane has been hit on this computer.</summary>
+        /// <summary>A plane flown on another computer has been hit on this one.</summary>
         private void SendHit(float amount, Vector3 point, GameObject source)
         {
-            // Everyone answers for their own shots only.
-            if (IsSpawned && OnlinePlane.Local != null && source == OnlinePlane.Local.Plane)
+            // Every computer answers only for the shots of the planes flown on it.
+            OnlinePlane shooter = OnlinePlane.Find(source);
+            if (IsSpawned && shooter != null && shooter.IsOwner)
             {
-                HitRpc(amount, player.Life);
+                HitRpc(amount, player.Life, (byte)shooter.Number);
             }
         }
 
         /// <param name="life">The life the shooter saw, so a late hit does not hurt a plane that has just respawned.</param>
+        /// <param name="shooterNumber">Number of the pilot who hit it, who has to be flown on the computer that sends this.</param>
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Everyone)]
-        private void HitRpc(float amount, byte life, RpcParams rpcParams = default)
+        private void HitRpc(float amount, byte life, byte shooterNumber, RpcParams rpcParams = default)
         {
-            OnlinePlane shooter = OnlinePlane.FindByClient(rpcParams.Receive.SenderClientId);
-            if (health == null || shooter == null || shooter == player || life != player.Life || health.IsInvulnerable)
+            OnlinePlane shooter = OnlinePlane.Find(shooterNumber);
+            if (health == null || shooter == null || shooter == player || life != player.Life
+                || shooter.OwnerClientId != rpcParams.Receive.SenderClientId)
             {
                 return;
             }
 
-            lastShooter = shooter;
-            lastHitTime = Time.time;
             health.TakeDamage(amount, health.transform.position, shooter.Plane);
+        }
+
+        /// <summary>
+        /// A plane flown here has lost health, whether the hit came from another computer or not. A hit on the
+        /// wreck does not count, or its shooter could be credited with the next life too.
+        /// </summary>
+        private void OnDamaged(Health damaged, float amount)
+        {
+            OnlinePlane shooter = OnlinePlane.Find(damaged.LastDamageSource);
+            if (shooter != null && shooter != player && !crash.HasCrashed)
+            {
+                lastShooter = shooter;
+                lastHitTime = Time.time;
+            }
         }
 
         private void OnCrashed(PlaneCrash crashed)
@@ -105,7 +123,7 @@ namespace FlightSimulator.Online
             lastShooter = null;
         }
 
-        /// <param name="shooterNumber">Number of the player who did it, or 0 when nobody did.</param>
+        /// <param name="shooterNumber">Number of the pilot who did it, or 0 when nobody did.</param>
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Owner)]
         private void DownRpc(byte shooterNumber)
         {

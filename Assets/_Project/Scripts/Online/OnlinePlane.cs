@@ -9,9 +9,10 @@ using UnityEngine;
 namespace FlightSimulator.Online
 {
     /// <summary>
-    /// One player of an online game. There is one per player on every computer. On the player's own, it
-    /// sends the state of the plane they are flying, which is the normal one of the scene, many times a
-    /// second. On the others, it creates a <see cref="RemotePlane"/> and moves it with what arrives.
+    /// One pilot of an online game, a player or an AI. There is one per pilot on every computer. On the
+    /// pilot's own, it sends the state of the plane they are flying many times a second: the normal one of
+    /// the scene for the player, and the ones of <see cref="OnlineBots"/> for the AIs, which all fly on the
+    /// host's computer. On the others, it creates a <see cref="RemotePlane"/> and moves it with what arrives.
     ///
     /// What the planes do to each other is up to <see cref="OnlineDamage"/> and <see cref="OnlineWeapons"/>,
     /// which are on the same object.
@@ -26,6 +27,15 @@ namespace FlightSimulator.Online
 
         [Tooltip("Times a second the plane is sent to the others.")]
         [SerializeField, Range(5f, 50f)] private float sendsPerSecond = 25f;
+
+        [Tooltip("On for the planes flown by the AI on the host's computer (OnlineBot prefab).")]
+        [SerializeField] private bool isBot;
+
+        /// <summary>What the AIs are called, by number. With the AI in front, none is longer than a nickname.</summary>
+        private static readonly string[] BotNames =
+        {
+            "VIPER", "COBRA", "FALCON", "RAVEN", "HAWK", "PHANTOM", "MANTIS", "SHARK", "WOLF", "DRAGON", "LYNX", "EAGLE",
+        };
 
         private static readonly List<OnlinePlane> all = new List<OnlinePlane>();
 
@@ -42,33 +52,45 @@ namespace FlightSimulator.Online
         private string cleanName = "";
         private PlaneSampler sampler;
         private PlaneRespawn respawn;
+        private PlaneCrash crash;
         private float sinceSent;
 
-        /// <summary>Every player in the game, this one too.</summary>
+        /// <summary>Every pilot in the game, this player and the AIs too.</summary>
         public static IReadOnlyList<OnlinePlane> All => all;
+
+        /// <summary>How many of them are people.</summary>
+        public static int PlayerCount { get; private set; }
 
         /// <summary>The player at this computer, or null while there is none.</summary>
         public static OnlinePlane Local { get; private set; }
 
         /// <summary>True when every player has their city built.</summary>
-        public static bool AreAllInCity => all.TrueForAll(player => player.inCity.Value);
+        public static bool AreAllInCity => all.TrueForAll(pilot => pilot.isBot || pilot.inCity.Value);
 
-        /// <summary>Raised when a player comes into the game, and when one leaves.</summary>
+        /// <summary>Raised when a pilot comes into the game, and when one leaves.</summary>
         public static event Action<OnlinePlane> Joined;
 
         public static event Action<OnlinePlane> Left;
 
-        /// <summary>Raised when the player has a plane on this computer: <see cref="Plane"/>.</summary>
+        /// <summary>Raised when the pilot has a plane on this computer: <see cref="Plane"/>.</summary>
         public event Action<OnlinePlane> GotPlane;
 
-        /// <summary>The player's number, from 1. Nobody else in the game has it.</summary>
+        /// <summary>The pilot's number, from 1. Nobody else in the game has it.</summary>
         public int Number => number.Value;
 
-        /// <summary>What to call the player: their nickname or, when they have none, their number.</summary>
+        /// <summary>True when the AI flies it, on the host's computer.</summary>
+        public bool IsBot => isBot;
+
+        /// <summary>What to call the pilot: their nickname or, when they have none, their number.</summary>
         public string Name
         {
             get
             {
+                if (isBot)
+                {
+                    return $"AI {BotNames[Number % BotNames.Length]}";
+                }
+
                 if (!nickname.Value.Equals(cleanedFrom))
                 {
                     cleanedFrom = nickname.Value;
@@ -80,33 +102,30 @@ namespace FlightSimulator.Online
         }
 
         /// <summary>True for the player whose computer runs the game.</summary>
-        public bool IsHostPlayer => OwnerClientId == NetworkManager.ServerClientId;
+        public bool IsHostPlayer => !isBot && OwnerClientId == NetworkManager.ServerClientId;
 
-        /// <summary>The other player's plane on this computer. Null for the local player and until it is first heard from.</summary>
+        /// <summary>The plane on this computer when it is flown on another one. Null when it is flown here and until it is first heard from.</summary>
         public RemotePlane Remote { get; private set; }
 
-        /// <summary>The player's plane on this computer: the one of the scene for the local player, and <see cref="Remote"/> for the others. Null while there is none.</summary>
+        /// <summary>The pilot's plane on this computer: the real one when it is flown here, and <see cref="Remote"/> when it is not. Null while there is none.</summary>
         public GameObject Plane { get; private set; }
 
-        /// <summary>Which life the player is on. See <see cref="PlaneState.Life"/>.</summary>
+        /// <summary>True while the pilot has a plane on this computer and it has not crashed.</summary>
+        public bool IsFlying => Plane != null && !crash.HasCrashed;
+
+        /// <summary>Which life the pilot is on. See <see cref="PlaneState.Life"/>.</summary>
         public byte Life => Remote != null ? Remote.Life : sampler != null ? sampler.Life : (byte)0;
 
-        /// <summary>The player with that number, or null.</summary>
+        /// <summary>The pilot with that number, or null.</summary>
         public static OnlinePlane Find(int number)
         {
-            return all.Find(player => player.Number == number);
+            return all.Find(pilot => pilot.Number == number);
         }
 
-        /// <summary>The player at that computer of the network, or null.</summary>
-        public static OnlinePlane FindByClient(ulong clientId)
-        {
-            return all.Find(player => player.OwnerClientId == clientId);
-        }
-
-        /// <summary>The player who flies that plane, or null when nobody does.</summary>
+        /// <summary>The pilot who flies that plane, or null when nobody does.</summary>
         public static OnlinePlane Find(GameObject plane)
         {
-            return plane != null ? all.Find(player => player.Plane == plane) : null;
+            return plane != null ? all.Find(pilot => pilot.Plane == plane) : null;
         }
 
         public override void OnNetworkSpawn()
@@ -120,7 +139,12 @@ namespace FlightSimulator.Online
             }
 
             all.Add(this);
-            if (IsOwner)
+            if (!isBot)
+            {
+                PlayerCount++;
+            }
+
+            if (IsOwner && !isBot)
             {
                 Local = this;
                 nickname.Value = OnlineSession.Current != null ? OnlineSession.Current.PlayerName : "";
@@ -132,6 +156,11 @@ namespace FlightSimulator.Online
         public override void OnNetworkDespawn()
         {
             all.Remove(this);
+            if (!isBot)
+            {
+                PlayerCount--;
+            }
+
             if (Local == this)
             {
                 Local = null;
@@ -141,6 +170,10 @@ namespace FlightSimulator.Online
             if (Remote != null)
             {
                 Destroy(Remote.gameObject);
+            }
+            else if (isBot && Plane != null)
+            {
+                Destroy(Plane);
             }
 
             Left?.Invoke(this);
@@ -167,7 +200,13 @@ namespace FlightSimulator.Online
 
             if (respawn == null)
             {
-                TakePlane(OnlineArena.Current.Player);
+                if (isBot)
+                {
+                    // OnlineBots has not given it a plane yet.
+                    return;
+                }
+
+                Fly(OnlineArena.Current.Player);
             }
 
             sampler.Step(Time.fixedDeltaTime);
@@ -200,7 +239,7 @@ namespace FlightSimulator.Online
                 }
 
                 Remote = Instantiate(remotePlanePrefab, state.Position, state.Rotation);
-                Remote.name = $"Player {Number}";
+                Remote.name = Name;
                 Remote.TakeOver();
                 Remote.Receive(state);
                 GetPlane(Remote.gameObject);
@@ -210,7 +249,8 @@ namespace FlightSimulator.Online
             Remote.Receive(state);
         }
 
-        private void TakePlane(PlaneController plane)
+        /// <summary>Gives the pilot a plane that is flown on this computer, to be sent to the others.</summary>
+        public void Fly(PlaneController plane)
         {
             sampler = new PlaneSampler(plane);
             respawn = plane.GetComponent<PlaneRespawn>();
@@ -221,6 +261,7 @@ namespace FlightSimulator.Online
         private void GetPlane(GameObject plane)
         {
             Plane = plane;
+            crash = plane.GetComponent<PlaneCrash>();
             GotPlane?.Invoke(this);
         }
 
@@ -242,7 +283,7 @@ namespace FlightSimulator.Online
         private static byte FreeNumber()
         {
             byte free = 1;
-            while (all.Exists(player => player.Number == free))
+            while (all.Exists(pilot => pilot.Number == free))
             {
                 free++;
             }
@@ -255,6 +296,7 @@ namespace FlightSimulator.Online
         private static void Forget()
         {
             all.Clear();
+            PlayerCount = 0;
             Local = null;
             Joined = null;
             Left = null;

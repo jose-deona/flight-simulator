@@ -1774,6 +1774,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1558811861}
   - component: {fileID: 1558811860}
+  - component: {fileID: 1558811862}
   m_Layer: 0
   m_Name: Online
   m_TagString: Untagged
@@ -1811,6 +1812,23 @@ MonoBehaviour:
   onlineObjects:
   - {fileID: 1590790742}
   cityCentre: {fileID: 1300000211}
+--- !u!114 &1558811862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558811859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56b7e22d01a041d7bbc5a0598c57fd64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineBots
+  pilotPrefab: {fileID: 5943008259244199134, guid: 6fee040d85129be498e913e7ce24e992, type: 3}
+  planePrefab: {fileID: 516192400, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
+  brains: {fileID: 1800000104}
+  planes: 6
+  respawnDelay: 4
 --- !u!4 &1558811861
 Transform:
   m_ObjectHideFlags: 0

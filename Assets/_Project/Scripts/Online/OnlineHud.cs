@@ -71,9 +71,9 @@ namespace FlightSimulator.Online
                 return;
             }
 
-            if (OnlinePlane.All.Count != shownPlayers)
+            if (OnlinePlane.PlayerCount != shownPlayers)
             {
-                shownPlayers = OnlinePlane.All.Count;
+                shownPlayers = OnlinePlane.PlayerCount;
                 status.text = $"GAME CODE  {session.Code}      PLAYERS  {shownPlayers}/{session.MaxPlayers}";
             }
 
@@ -135,9 +135,8 @@ namespace FlightSimulator.Online
                 tags.Add(player, tag);
             }
 
-            RemotePlane plane = player.Remote;
-            bool visible = view != null && plane != null && !plane.HasCrashed && tag.panel != null;
-            Vector3 point = visible ? plane.transform.position + Vector3.up * tagHeight : Vector3.zero;
+            bool visible = view != null && player.IsFlying && tag.panel != null;
+            Vector3 point = visible ? player.Plane.transform.position + Vector3.up * tagHeight : Vector3.zero;
             visible = visible && view.WorldToViewportPoint(point).z > 0f;
             tag.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible)
@@ -159,9 +158,13 @@ namespace FlightSimulator.Online
                 : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} km", metres / 1000f);
         }
 
+        // The AIs come and go to make up the numbers, which is no news.
         private void OnJoined(OnlinePlane player)
         {
-            Tell(player, "JOINED");
+            if (!player.IsBot)
+            {
+                Tell(player, "JOINED");
+            }
         }
 
         private void OnLeft(OnlinePlane player)
@@ -172,7 +175,10 @@ namespace FlightSimulator.Online
                 tags.Remove(player);
             }
 
-            Tell(player, "LEFT");
+            if (!player.IsBot)
+            {
+                Tell(player, "LEFT");
+            }
         }
 
         private void OnWentDown(OnlinePlane player, OnlinePlane shooter)
