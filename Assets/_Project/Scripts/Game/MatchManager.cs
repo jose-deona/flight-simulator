@@ -9,8 +9,8 @@ using UnityEngine.SceneManagement;
 namespace FlightSimulator.Game
 {
     /// <summary>
-    /// Rules of a match: the player wins by shooting down every <see cref="Enemy"/> in the scene
-    /// and loses when <see cref="PlayerLives"/> runs out. A few seconds after the result is decided
+    /// Rules of a match: the player wins when every <see cref="Enemy"/> in the scene is down, whoever
+    /// did it, and loses when <see cref="PlayerLives"/> runs out. A few seconds after the result is decided
     /// (so the last explosion can be watched) the match stops: time freezes, the sound pauses, the
     /// player's controls are switched off and <see cref="Ended"/> is raised for the end screen.
     ///
@@ -94,6 +94,9 @@ namespace FlightSimulator.Game
         /// </summary>
         public Difficulty Difficulty { get; private set; }
 
+        /// <summary>The mode this match is played in, read from <see cref="GameSettings"/> when it starts.</summary>
+        public GameMode Mode { get; private set; }
+
         /// <summary>Seconds played, stopping when the result is decided.</summary>
         public float MatchTime => (IsDecided ? decidedTime : Time.time) - startTime;
 
@@ -105,6 +108,7 @@ namespace FlightSimulator.Game
             ResumeTime();
             startTime = Time.time;
             Difficulty = GameSettings.Difficulty;
+            Mode = GameSettings.GameMode;
 
             if (player == null)
             {
@@ -116,7 +120,15 @@ namespace FlightSimulator.Game
                 Debug.LogError($"{name}: MatchManager found no PlayerLives in the scene.", this);
             }
 
-            enemies.AddRange(FindObjectsByType<Enemy>());
+            // A plane whose Enemy is switched off is on the player's side.
+            foreach (Enemy enemy in FindObjectsByType<Enemy>())
+            {
+                if (enemy.enabled)
+                {
+                    enemies.Add(enemy);
+                }
+            }
+
             EnemiesLeft = enemies.Count;
             if (enemies.Count == 0)
             {

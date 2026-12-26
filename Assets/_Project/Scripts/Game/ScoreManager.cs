@@ -14,7 +14,7 @@ namespace FlightSimulator.Game
     ///
     /// When the result is decided a victory adds a bonus for every life left and for finishing fast,
     /// and the score is saved as the new best if it beats it (<see cref="PlayerPrefs"/>). Each
-    /// difficulty keeps its own best score.
+    /// difficulty of each mode keeps its own best score.
     /// </summary>
     [RequireComponent(typeof(MatchManager))]
     public class ScoreManager : MonoBehaviour
@@ -76,8 +76,8 @@ namespace FlightSimulator.Game
         // The city builds itself in Awake, so its buildings are only there from Start on.
         private void Start()
         {
-            // The match reads its difficulty in Awake, so it is known from here on.
-            HighScore = PlayerPrefs.GetInt(HighScoreKeyFor(match.Difficulty), 0);
+            // The match reads its difficulty and mode in Awake, so they are known from here on.
+            HighScore = PlayerPrefs.GetInt(HighScoreKeyFor(match.Difficulty, match.Mode), 0);
             match.EnemyShotDown += OnEnemyShotDown;
             match.Decided += OnMatchDecided;
 
@@ -110,10 +110,11 @@ namespace FlightSimulator.Game
             }
         }
 
-        /// <summary>The PlayerPrefs key of the best score at one difficulty.</summary>
-        public static string HighScoreKeyFor(Difficulty difficulty)
+        /// <summary>The PlayerPrefs key of the best score at one difficulty of one mode. The mission has the keys from before there were modes.</summary>
+        public static string HighScoreKeyFor(Difficulty difficulty, GameMode mode = GameMode.Mission)
         {
-            return difficulty == Difficulty.Normal ? HighScoreKey : $"{HighScoreKey}.{difficulty}";
+            string key = mode == GameMode.Mission ? HighScoreKey : $"{HighScoreKey}.{mode}";
+            return difficulty == Difficulty.Normal ? key : $"{key}.{difficulty}";
         }
 
         /// <summary>Saves the score as the best one if it beats it. Called when the match is decided.</summary>
@@ -126,7 +127,7 @@ namespace FlightSimulator.Game
 
             HighScore = Score;
             IsNewHighScore = true;
-            PlayerPrefs.SetInt(HighScoreKeyFor(match.Difficulty), HighScore);
+            PlayerPrefs.SetInt(HighScoreKeyFor(match.Difficulty, match.Mode), HighScore);
             PlayerPrefs.Save();
         }
 

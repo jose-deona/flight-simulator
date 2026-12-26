@@ -17,6 +17,7 @@ namespace FlightSimulator.Settings
         private const string InvertPitchKey = "settings.invertPitch";
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
         private const string DifficultyKey = "settings.difficulty";
+        private const string GameModeKey = "settings.gameMode";
 
         /// <summary>Raised after any setting changes.</summary>
         public static event Action Changed;
@@ -68,13 +69,24 @@ namespace FlightSimulator.Settings
             }
         }
 
+        /// <summary>Who fights whom. Chosen in the main menu and read by a match when it starts.</summary>
+        public static GameMode GameMode
+        {
+            get => (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(GameModeKey, (int)GameMode.Mission), (int)GameMode.Mission, (int)GameMode.FreeForAll);
+            set
+            {
+                PlayerPrefs.SetInt(GameModeKey, (int)value);
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Writes the settings to disk. PlayerPrefs also saves on quit; this makes it safe against a crash.</summary>
         public static void Save()
         {
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty, mission).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
@@ -82,6 +94,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.DeleteKey(InvertPitchKey);
             PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
             PlayerPrefs.DeleteKey(DifficultyKey);
+            PlayerPrefs.DeleteKey(GameModeKey);
             AudioListener.volume = Volume;
             Changed?.Invoke();
         }
