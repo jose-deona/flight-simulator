@@ -351,6 +351,8 @@ namespace FlightSimulator.Game
 
         private void StopMatch()
         {
+            // A shared match can end with the menu open, which would cover the end screen.
+            Resume();
             HasEnded = true;
             Freeze();
             SetPlayerControls(false);
