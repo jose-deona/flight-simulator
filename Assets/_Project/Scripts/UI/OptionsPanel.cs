@@ -1,6 +1,7 @@
 using System;
 using FlightSimulator.Game;
 using FlightSimulator.Settings;
+using FlightSimulator.XR;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -13,8 +14,8 @@ namespace FlightSimulator.UI
     /// Each row shows one of the <see cref="GameSettings"/>: up and down move between them, left
     /// and right change the selected one, and Cross / Enter or a click changes it too (the volume
     /// goes up a step and wraps round to 0, the difficulty to the next level). Every change applies at
-    /// once, except the difficulty, which a match reads when it starts: changed from the pause menu,
-    /// it says it counts from the next mission. The settings are written
+    /// once, except the difficulty and the VR headset, which a match reads when it starts: changed from
+    /// the pause menu, they say they count from the next mission. The settings are written
     /// to disk when the screen closes. Back, Circle or Esc close it and hand control back to the menu.
     ///
     /// Not a component: the menu that owns it creates it with <see cref="Find"/>, opens it from a
@@ -35,6 +36,7 @@ namespace FlightSimulator.UI
         private readonly Label vibration;
         private readonly Label invertPitch;
         private readonly Label pauseOnFocusLoss;
+        private readonly Label virtualReality;
         private readonly Label difficulty;
 
         private OptionsPanel(VisualElement panel, Action closed)
@@ -46,6 +48,7 @@ namespace FlightSimulator.UI
             vibration = panel.Q<Label>("option-vibration-value");
             invertPitch = panel.Q<Label>("option-invert-pitch-value");
             pauseOnFocusLoss = panel.Q<Label>("option-pause-on-focus-loss-value");
+            virtualReality = panel.Q<Label>("option-vr-value");
             difficulty = panel.Q<Label>("option-difficulty-value");
 
             menu = new MenuNavigator(SelectedClass);
@@ -54,6 +57,7 @@ namespace FlightSimulator.UI
             menu.Add(panel.Q<Button>("option-vibration"), () => GameSettings.Vibration = !GameSettings.Vibration, _ => GameSettings.Vibration = !GameSettings.Vibration);
             menu.Add(panel.Q<Button>("option-invert-pitch"), () => GameSettings.InvertPitch = !GameSettings.InvertPitch, _ => GameSettings.InvertPitch = !GameSettings.InvertPitch);
             menu.Add(panel.Q<Button>("option-pause-on-focus-loss"), () => GameSettings.PauseOnFocusLoss = !GameSettings.PauseOnFocusLoss, _ => GameSettings.PauseOnFocusLoss = !GameSettings.PauseOnFocusLoss);
+            menu.Add(panel.Q<Button>("option-vr"), () => GameSettings.VirtualReality = !GameSettings.VirtualReality, _ => GameSettings.VirtualReality = !GameSettings.VirtualReality);
             menu.Add(panel.Q<Button>("options-back-button"), Close);
 
             cancel = new InputAction("Cancel", InputActionType.Button);
@@ -76,8 +80,8 @@ namespace FlightSimulator.UI
             VisualElement panel = root?.Q<VisualElement>(PanelName);
             string[] needed =
             {
-                "option-difficulty", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "options-back-button",
-                "option-difficulty-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value",
+                "option-difficulty", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "option-vr", "options-back-button",
+                "option-difficulty-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value", "option-vr-value",
             };
 
             if (panel == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -181,6 +185,18 @@ namespace FlightSimulator.UI
             MatchManager match = UnityEngine.Object.FindAnyObjectByType<MatchManager>();
             string level = GameSettings.Difficulty.ToString().ToUpperInvariant();
             difficulty.text = match != null && match.Difficulty != GameSettings.Difficulty ? $"{level} (NEXT MISSION)" : level;
+            virtualReality.text = VrText(GameSettings.VirtualReality, VrHeadset.Status, match != null);
+        }
+
+        /// <summary>The headset setting, with what the player should know about it: nothing was found, or it has to wait.</summary>
+        private static string VrText(bool on, VrStatus status, bool inMatch)
+        {
+            if (on && status == VrStatus.NotFound)
+            {
+                return "ON (NONE FOUND)";
+            }
+
+            return inMatch && on != (status == VrStatus.Running) ? $"{OnOff(on)} (NEXT MISSION)" : OnOff(on);
         }
 
         private static string OnOff(bool value) => value ? "ON" : "OFF";

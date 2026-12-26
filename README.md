@@ -40,7 +40,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Missile (once locked) | Circle | F |
 | Flares | Cross | X |
 | Look around | Right stick | Arrows, or hold the right mouse button |
-| Padlock the target | R3 | C |
+| Padlock the target (with a VR headset, recentre the view) | R3 | C |
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
 
@@ -64,6 +64,8 @@ Installed through the Unity Package Manager and listed in `Packages/manifest.jso
 | Netcode for GameObjects (`com.unity.netcode.gameobjects`) | 2.14.0 | Online play: the players and their planes (3.x needs Unity 6000.7) |
 | Multiplayer Services (`com.unity.services.multiplayer`) | 2.6.0 | Online play: the game codes and Unity Relay |
 | Multiplayer Play Mode (`com.unity.multiplayer.playmode`) | 3.0.0 | Testing several players on one PC |
+| XR Plug-in Management (`com.unity.xr.management`) | 4.7.0 | Starting and stopping the VR headset |
+| OpenXR Plugin (`com.unity.xr.openxr`) | 1.18.0 | Playing with a VR headset, whatever its maker |
 | Universal RP (`com.unity.render-pipelines.universal`) | 17.6.0 | Rendering pipeline |
 
 Active Input Handling is set to the new Input System in Project Settings → Player.
@@ -83,6 +85,7 @@ Assets/
       Modes/     gets the scene ready for each game mode: which planes there are, their teams and where they start
       Game/      match rules: the player's lives, the enemies and the end of the match
       Online/    online play: the session, the shared world and the other players' planes
+      XR/        VR headsets: starting them and sitting the player in the cockpit
       UI/        HUD (flight data, combat, minimap) and menus
       Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
       Haptics/   controller rumble, lightbar and DualSense adaptive triggers
@@ -102,6 +105,7 @@ Assets/
     ScriptableObjects/  building templates and plane stats
     Settings/           URP pipeline asset, renderer, global volume profile and the list of network prefabs
   ThirdParty/   external assets
+  XR/           settings of the OpenXR plugin, in the place Unity expects them
 Training/       ML-Agents YAML configs
 Docs/           architecture design document (PDF + Word) and UML class diagram (draw.io + PNG)
 ```
@@ -150,7 +154,7 @@ Design patterns in use:
 
 Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches. The exception is `Online`: a session has to outlive the menu scene it is created in, so `OnlineSession.Current` gives access to it, and it is destroyed when the player leaves the game.
 
-Another module, `XR`, may be added to play with VR headsets. It would use OpenXR and the XR Interaction Toolkit, put the headset rig in the existing cockpit and add a `VRPlaneInput` that writes into the same `PlaneInput`, with the HUD and menus drawn in world space. Thanks to the layering it would sit on top of `Flight` without changing the flight model, combat or match rules.
+The `XR` module, for [VR headsets](#vr-headsets), sits on top of `Flight` and `Cameras` in the same way: the flight model, combat and match rules know nothing about it.
 
 ## Playing a match
 
@@ -164,7 +168,7 @@ The match can be paused at any moment with Options (Start on other controllers) 
 
 The three menus share `MenuNavigator`, a plain C# class (not a component) that owns the navigate and submit actions and the selected button. It keeps its own selection instead of UI Toolkit's focus, so the stick, the d-pad, the arrows and the mouse move the same highlight, and it runs on unscaled time so it also works on the frozen pause and end screens. A new menu only adds its buttons with `Add` and calls `Open` and `Tick`. The Controls screen, also in the pause menu, is one template (`ControlsPanel.uxml`) placed in both menus with an `Instance`, driven by `ControlsPanel`, another plain class with its own `MenuNavigator`. While it is open the menu stops reading the buttons, and Back, Circle or Esc return to it. Each row of its table is named after an action (`action-FireGun`, say) and `ControlsPanel` fills in the keys from the bindings of `PlaneControls`, naming the controller's buttons as on a PlayStation pad, so the table follows any change of the controls. The text in the template is only a fallback for a menu with no actions asset.
 
-The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch and pause when the window loses focus. Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
+The Options screen, in both menus too, is built the same way (`OptionsPanel.uxml` and `OptionsPanel`). It has the difficulty (Easy, Normal or Hard, see [Difficulty](#difficulty)), the master volume, from 0 to 100 % in steps of 10, controller vibration (rumble and adaptive triggers, while the lightbar stays), invert pitch, pause when the window loses focus and [VR headset](#vr-headsets). Up and down move between them, left and right change the selected one (through the optional `adjust` callback of `MenuNavigator.Add`), and Cross, Enter or a click change it too. The values live in `GameSettings`, a static class in its own `Settings` module with nothing under it, so the input, the controller feedback and the match read it without depending on the UI. It keeps them in `PlayerPrefs` between sessions, applies each change at once (also in a paused match), except the difficulty and the VR headset, which a match reads when it starts, and sets the saved volume on the `AudioListener` before the first scene loads.
 
 ### Playing online
 
@@ -218,6 +222,16 @@ The HUD works like a fighter's: its symbols are focused at infinity and seen onl
 `GForceVision` shows what high g does to the pilot's eyes, in the cockpit only. Above 6 g the blood slowly drains from the head: the colours fade, the view closes into a tunnel and then goes black. Held at 9 g, the view greys out after about 3 seconds, is a tunnel at 5 and black at 8. Below −1.5 g the view turns red instead (redout). Both clear in about 3 seconds once the g goes away. It is a URP post-processing volume (vignette and colour adjustments) that the script makes and drives.
 
 ![Holding 9 g: the view greys out, closes into a tunnel and then blacks out](Docs/cockpit-g-effects.png)
+
+### VR headsets
+
+First step, tried only with OpenXR's simulated headset and never with a real one. With **VR headset** on in the Options, a match looks for a headset when it starts. If there is one, the player sits in the cockpit, looks around with their own head and flies with the controller or the keyboard as always. If there is none, the match goes on on the screen and the Options say that none was found.
+
+The game talks to OpenXR and not to one brand, so the same Windows build is meant for any headset connected to a PC with an OpenXR runtime (the Meta Quest Link app or SteamVR, for example), which has to be the active one on that PC. Headsets that run the game on their own need an Android build, which does not exist yet.
+
+`VrHeadset` starts and stops the headset by hand, only when the option is on. `VrCockpit`, on the `PlayerCamera` prefab, puts the main camera inside two objects: Cinemachine moves the outer one, a rig that stays at the pilot's eyes, the headset moves the camera, and a seat between the two is shifted so that the player starts in the pilot's place looking at the nose. R3 (or C) does that again at any moment of the flight. There is only the cockpit view, and the head does not sway or shake with the flight, because a view that moves on its own makes people sick.
+
+Still to come: the menus, the pause and the lives and score are only on the monitor, the frame rate has not been measured in a headset, and the motion controllers do nothing. A `VRPlaneInput` for them would write into the same `PlaneInput`.
 
 ### Game modes
 
@@ -391,7 +405,7 @@ GitHub protects `develop` and `main`: a Pull Request needs one approval before i
 4. Enemy AI with ML-Agents trained through a curriculum
 5. Full game loop (main menu, lives and respawn, end screens, pause and score)
 6. Online play, against the AI together or against each other (started: the players fight each other)
-7. VR headset support
+7. VR headset support, for every kind of headset (started: the cockpit view, through OpenXR)
 
 ## License
 

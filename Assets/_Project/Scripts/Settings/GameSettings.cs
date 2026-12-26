@@ -18,6 +18,7 @@ namespace FlightSimulator.Settings
         private const string PauseOnFocusLossKey = "settings.pauseOnFocusLoss";
         private const string DifficultyKey = "settings.difficulty";
         private const string GameModeKey = "settings.gameMode";
+        private const string VirtualRealityKey = "settings.virtualReality";
         private const string NicknameKey = "settings.nickname";
 
         /// <summary>Raised after any setting changes.</summary>
@@ -54,6 +55,16 @@ namespace FlightSimulator.Settings
         {
             get => GetBool(PauseOnFocusLossKey, true);
             set => SetBool(PauseOnFocusLossKey, value);
+        }
+
+        /// <summary>
+        /// Play in a VR headset when there is one. A match reads it when it starts, like the
+        /// <see cref="Difficulty"/>.
+        /// </summary>
+        public static bool VirtualReality
+        {
+            get => GetBool(VirtualRealityKey, false);
+            set => SetBool(VirtualRealityKey, value);
         }
 
         /// <summary>
@@ -101,13 +112,14 @@ namespace FlightSimulator.Settings
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, normal difficulty, mission).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
             PlayerPrefs.DeleteKey(VibrationKey);
             PlayerPrefs.DeleteKey(InvertPitchKey);
             PlayerPrefs.DeleteKey(PauseOnFocusLossKey);
+            PlayerPrefs.DeleteKey(VirtualRealityKey);
             PlayerPrefs.DeleteKey(DifficultyKey);
             PlayerPrefs.DeleteKey(GameModeKey);
             AudioListener.volume = Volume;

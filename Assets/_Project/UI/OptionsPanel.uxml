@@ -25,6 +25,10 @@
                 <ui:Label text="PAUSE WHEN THE WINDOW LOSES FOCUS" picking-mode="Ignore" class="options-name" />
                 <ui:Label name="option-pause-on-focus-loss-value" text="ON" picking-mode="Ignore" class="options-value" />
             </ui:Button>
+            <ui:Button name="option-vr" class="options-row">
+                <ui:Label text="VR HEADSET" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-vr-value" text="OFF" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
             <ui:Button name="options-back-button" text="BACK" class="options-button" />
             <ui:Label text="STICK / ARROWS: MOVE AND CHANGE      CROSS / ENTER: CHANGE      CIRCLE / ESC: BACK" class="options-hint" />
         </ui:VisualElement>
