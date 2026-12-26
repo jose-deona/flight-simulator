@@ -6,14 +6,20 @@ namespace FlightSimulator.Online
 {
     /// <summary>
     /// What is added to the HUD online: the code to give to friends and how many players there are, a
-    /// message when someone comes, goes or is shot down, the countdown at the start, and a tag with the name
+    /// message when someone comes, goes or is shot down, the countdown at the start, the kills and lives of
+    /// everyone (<see cref="OnlineScoreboard"/>), and a tag with the name
     /// and the distance over each of the other planes, which in a sky this big are hard to find otherwise.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class OnlineHud : MonoBehaviour
     {
         private const string TagClass = "online-tag";
+        private const string RivalTagClass = "online-tag--rival";
+        private const string EndedClass = "online-hud--ended";
         private const string NewsVisibleClass = "online-news--visible";
+
+        /// <summary>Puts the scoreboard over the end screen, which darkens everything under it.</summary>
+        private const float EndedSortingOrder = 1.5f;
 
         [Tooltip("Metres above the plane where its tag is drawn.")]
         [SerializeField, Min(0f)] private float tagHeight = 6f;
@@ -26,6 +32,10 @@ namespace FlightSimulator.Online
         private Label status;
         private Label news;
         private Label countdown;
+        private Label watching;
+        private VisualElement hud;
+        private OnlineSpectator spectator;
+        private OnlineScoreboard scores;
         private OnlinePlane newsPlayer;
         private string newsText;
         private OnlinePlane newsOther;
@@ -40,15 +50,20 @@ namespace FlightSimulator.Online
             status = root?.Q<Label>("online-status");
             news = root?.Q<Label>("online-news");
             countdown = root?.Q<Label>("online-countdown");
+            watching = root?.Q<Label>("online-watching");
+            hud = root?.Q<VisualElement>("online-hud");
+            VisualElement scoreList = root?.Q<VisualElement>("online-scores");
 
             // Fail fast, like the other HUD parts: a renamed element would otherwise throw every frame.
-            if (tagLayer == null || status == null || news == null || countdown == null)
+            if (tagLayer == null || status == null || news == null || countdown == null || watching == null
+                || hud == null || scoreList == null)
             {
-                Debug.LogError($"{name}: OnlineHud needs the online-tags, online-status, online-news and online-countdown elements in the UXML.", this);
+                Debug.LogError($"{name}: OnlineHud needs the online-tags, online-status, online-news, online-countdown, online-watching, online-hud and online-scores elements in the UXML.", this);
                 enabled = false;
                 return;
             }
 
+            scores = new OnlineScoreboard(scoreList);
             tagLayer.Clear();
             tags.Clear();
             shownPlayers = -1;
@@ -66,6 +81,13 @@ namespace FlightSimulator.Online
 
         private void LateUpdate()
         {
+            if (OnlineArena.Current != null && OnlineArena.Current.HasEnded && !hud.ClassListContains(EndedClass))
+            {
+                // Only the scoreboard is left.
+                hud.AddToClassList(EndedClass);
+                GetComponent<UIDocument>().sortingOrder = EndedSortingOrder;
+            }
+
             OnlineSession session = OnlineSession.Current;
             if (session == null)
             {
@@ -80,6 +102,8 @@ namespace FlightSimulator.Online
 
             countdown.text = CountdownText(OnlineMatch.Current);
             UpdateNews();
+            UpdateWatching();
+            scores.Tick(OnlineRules.Current);
 
             Camera view = Camera.main;
             foreach (OnlinePlane player in OnlinePlane.All)
@@ -103,6 +127,20 @@ namespace FlightSimulator.Online
             return left > 0d ? Mathf.Min(match.Countdown, Mathf.CeilToInt((float)left)).ToString()
                 : left > -1d ? "GO!"
                 : "";
+        }
+
+        private void UpdateWatching()
+        {
+            if (spectator == null && (OnlineArena.Current == null || !OnlineArena.Current.Player.TryGetComponent(out spectator)))
+            {
+                return;
+            }
+
+            string text = spectator.Watched != null ? $"OUT OF LIVES. WATCHING {spectator.Watched.Name}" : "";
+            if (watching.text != text)
+            {
+                watching.text = text;
+            }
         }
 
         // The name of whoever has just joined arrives a moment after they do, so it is read every frame.
@@ -150,6 +188,9 @@ namespace FlightSimulator.Online
             Vector2 place = RuntimePanelUtils.CameraTransformWorldToPanel(tag.panel, point, view);
             tag.style.left = place.x;
             tag.style.top = place.y;
+            OnlineRules rules = OnlineRules.Current;
+            tag.EnableInClassList(RivalTagClass, rules != null && rules.HasTeams && OnlinePlane.Local != null
+                && rules.SideOf(player) != rules.SideOf(OnlinePlane.Local));
             tag.text = $"{player.Name}\n{DistanceText(Vector3.Distance(view.transform.position, point))}";
         }
 

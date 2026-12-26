@@ -17,7 +17,8 @@ namespace FlightSimulator.Game
     /// It also owns pausing (<see cref="Pause"/>, <see cref="Resume"/>) and leaving the match
     /// (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every screen that offers those buttons
     /// puts time back to normal before the scene changes. In a match shared with other players
-    /// (<see cref="IsShared"/>) pausing only opens the menu: time belongs to everyone.
+    /// (<see cref="IsShared"/>) pausing only opens the menu, as time belongs to everyone, and the result
+    /// comes from outside (<see cref="EndShared"/>).
     /// </summary>
     public class MatchManager : MonoBehaviour
     {
@@ -88,6 +89,9 @@ namespace FlightSimulator.Game
         /// here. Set it before the match starts.
         /// </summary>
         public bool IsShared { get; set; }
+
+        /// <summary>How a shared match ended, in words, or null. Whoever decided it says so.</summary>
+        public string SharedResult { get; private set; }
 
         /// <summary>False when restarting would leave the other players behind.</summary>
         public bool CanRetry => !IsShared;
@@ -313,7 +317,22 @@ namespace FlightSimulator.Game
 
         private void OnOutOfLives(PlaneLives lives)
         {
-            Decide(MatchResult.GameOver);
+            // The others may still be flying.
+            if (!IsShared)
+            {
+                Decide(MatchResult.GameOver);
+            }
+        }
+
+        /// <summary>Ends a shared match with the result for this player. Only the first call counts.</summary>
+        /// <param name="description">Who won, for the end screen.</param>
+        public void EndShared(MatchResult result, string description)
+        {
+            if (IsShared && !IsDecided)
+            {
+                SharedResult = description;
+                Decide(result);
+            }
         }
 
         /// <summary>The first result wins: shooting down the last enemy while going down counts as a victory, and the other way round.</summary>
@@ -332,6 +351,8 @@ namespace FlightSimulator.Game
 
         private void StopMatch()
         {
+            // A shared match can end with the menu open, which would cover the end screen.
+            Resume();
             HasEnded = true;
             Freeze();
             SetPlayerControls(false);

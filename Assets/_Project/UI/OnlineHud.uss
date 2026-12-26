@@ -64,3 +64,81 @@
     color: rgb(150, 215, 255);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
+
+/* A plane of the other side, when there are sides. */
+.online-tag--rival {
+    color: rgb(255, 170, 90);
+}
+
+/* Kills and lives of everyone, at the top right. */
+.online-scores {
+    position: absolute;
+    top: 32px;
+    right: 32px;
+    padding: 10px 16px;
+    background-color: rgba(8, 16, 24, 0.55);
+    border-radius: 6px;
+}
+
+.online-score {
+    flex-direction: row;
+}
+
+.online-score-name,
+.online-score-number {
+    margin: 0;
+    padding: 1px 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(150, 215, 255);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.online-score-name {
+    width: 150px;
+}
+
+.online-score-number {
+    width: 58px;
+    -unity-text-align: middle-right;
+}
+
+.online-score--rival > Label {
+    color: rgb(255, 170, 90);
+}
+
+/* The player at this computer. */
+.online-score--me > Label {
+    color: rgb(120, 255, 170);
+}
+
+/* No lives left. */
+.online-score--out {
+    opacity: 0.4;
+}
+
+/* Whose plane a player with no lives left is looking at. */
+.online-watching {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 56px;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(255, 90, 70);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* With the end screen up there is only the scoreboard, readable for everyone. */
+.online-hud--ended > * {
+    display: none;
+}
+
+.online-hud--ended > .online-scores {
+    display: flex;
+}
+
+.online-hud--ended .online-score--out {
+    opacity: 0.7;
+}

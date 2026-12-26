@@ -3,8 +3,10 @@
     <Style src="OnlineHud.uss" />
     <ui:VisualElement name="online-hud" picking-mode="Ignore" class="online-hud">
         <ui:VisualElement name="online-tags" picking-mode="Ignore" class="online-tags" />
+        <ui:VisualElement name="online-scores" picking-mode="Ignore" class="online-scores" />
         <ui:Label name="online-status" text="" picking-mode="Ignore" class="online-status" />
         <ui:Label name="online-news" text="" picking-mode="Ignore" class="online-news" />
+        <ui:Label name="online-watching" text="" picking-mode="Ignore" class="online-watching" />
         <ui:Label name="online-countdown" text="" picking-mode="Ignore" class="online-countdown" />
     </ui:VisualElement>
 </ui:UXML>

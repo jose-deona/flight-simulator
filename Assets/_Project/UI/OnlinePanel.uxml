@@ -14,6 +14,7 @@
             <ui:VisualElement name="online-lobby" class="online-lobby">
                 <ui:VisualElement name="online-players" class="online-players" />
                 <ui:Button name="online-start-button" text="START GAME" class="online-button" />
+                <ui:Button name="online-mode-button" text="MODE" class="online-button" />
                 <ui:Button name="online-copy-button" text="COPY CODE" class="online-button" />
                 <ui:Button name="online-leave-button" text="LEAVE" class="online-button" />
             </ui:VisualElement>

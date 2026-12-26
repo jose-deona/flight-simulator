@@ -1829,6 +1829,8 @@ MonoBehaviour:
   planePrefab: {fileID: 516192400, guid: c379de22dfb749dba096f0ab32c5994f, type: 3}
   brains: {fileID: 1800000104}
   planes: 6
+  extraRivals: 2
+  mostRivals: 8
   respawnDelay: 4
 --- !u!4 &1558811861
 Transform:

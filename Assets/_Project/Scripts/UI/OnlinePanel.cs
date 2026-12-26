@@ -15,7 +15,7 @@ namespace FlightSimulator.UI
     /// and nickname are typed, pasted with Ctrl+V or chosen with the controller, up and down for the
     /// letter and left and right for the place (<see cref="TextEntry"/>). While it connects it says so and
     /// can be cancelled, and when something fails it says what. Once in the game, everyone sees who is
-    /// in, and the host starts it when they want.
+    /// in, and the host chooses who fights whom and starts it when they want.
     ///
     /// Not a component: like the <see cref="OptionsPanel"/>, the menu creates it with <see cref="Find"/>,
     /// opens it from a button and calls <see cref="Tick"/> while it is open.
@@ -39,7 +39,7 @@ namespace FlightSimulator.UI
         private const string CodeHint = "TYPE IT, PASTE IT WITH CTRL+V, OR USE THE STICK      CROSS / ENTER: JOIN      CIRCLE / ESC: BACK";
         private const string NameHint = "TYPE IT, OR USE THE STICK      CROSS / ENTER: DONE      CIRCLE / ESC: BACK";
         private const string BusyHint = "CIRCLE / ESC: CANCEL";
-        private const string LobbyHint = "STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      CIRCLE / ESC: LEAVE";
+        private const string LobbyHint = "STICK / ARROWS: MOVE AND CHANGE      CROSS / ENTER: SELECT      CIRCLE / ESC: LEAVE";
 
         /// <summary>How far the stick has to be pushed to count.</summary>
         private const float StickThreshold = 0.5f;
@@ -71,6 +71,7 @@ namespace FlightSimulator.UI
         private readonly VisualElement letterRow;
         private readonly VisualElement playerList;
         private readonly Button startButton;
+        private readonly Button modeButton;
         private readonly List<OnlinePlane> players = new List<OnlinePlane>();
         private readonly TextEntry code = new TextEntry(CodeLength, CodeLetters, true);
         private readonly TextEntry nickname = new TextEntry(Nickname.LongestLength, Nickname.Letters, false);
@@ -104,6 +105,7 @@ namespace FlightSimulator.UI
             letterRow = panel.Q<VisualElement>("online-letters");
             playerList = panel.Q<VisualElement>("online-players");
             startButton = panel.Q<Button>("online-start-button");
+            modeButton = panel.Q<Button>("online-mode-button");
             letterRow.Clear();
             playerList.Clear();
 
@@ -114,6 +116,7 @@ namespace FlightSimulator.UI
 
             lobbyMenu = new MenuNavigator(SelectedClass);
             lobbyMenu.Add(startButton, () => OnlineMatch.Current?.StartGame());
+            lobbyMenu.Add(modeButton, () => ChangeMode(1), ChangeMode);
             lobbyMenu.Add(panel.Q<Button>("online-copy-button"), CopyCode);
             lobbyMenu.Add(panel.Q<Button>("online-leave-button"), GoBack);
 
@@ -153,7 +156,7 @@ namespace FlightSimulator.UI
             string[] needed =
             {
                 "online-box", "online-create-button", "online-join-button", "online-back-button", "online-letters", "online-message", "online-hint",
-                "online-players", "online-start-button", "online-copy-button", "online-leave-button",
+                "online-players", "online-start-button", "online-mode-button", "online-copy-button", "online-leave-button",
             };
 
             if (panel == null || sessionPrefab == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -380,11 +383,41 @@ namespace FlightSimulator.UI
 
             startButton.style.display = match.IsServer ? DisplayStyle.Flex : DisplayStyle.None;
             startButton.SetEnabled(match.CanStart);
+            if (OnlineRules.Current != null)
+            {
+                // The others see the mode but only the host can change it.
+                modeButton.SetEnabled(match.IsServer && !match.HasStarted);
+                string mode = ModeText(OnlineRules.Current.Mode);
+                string text = match.IsServer ? $"MODE   < {mode} >" : $"MODE   {mode}";
+                if (modeButton.text != text)
+                {
+                    modeButton.text = text;
+                }
+            }
+
             SetText(message, match.HasStarted ? "STARTING..."
                 : Time.unscaledTime < copiedUntil ? "CODE COPIED"
                 : !match.IsServer ? "WAITING FOR THE HOST TO START"
                 : match.CanStart ? "START WHEN EVERYONE IS IN"
                 : "GIVE THIS CODE TO YOUR FRIENDS");
+        }
+
+        private static void ChangeMode(int step)
+        {
+            if (OnlineRules.Current != null)
+            {
+                OnlineRules.Current.ChangeMode(step);
+            }
+        }
+
+        private static string ModeText(OnlineMode mode)
+        {
+            return mode switch
+            {
+                OnlineMode.PlayersAgainstAI => "PLAYERS VS AI",
+                OnlineMode.Teams => "TEAM BATTLE",
+                _ => "FREE FOR ALL",
+            };
         }
 
         private void CopyCode()

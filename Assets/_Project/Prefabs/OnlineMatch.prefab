@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4706501421294052803}
   - component: {fileID: 6856342365666895976}
   - component: {fileID: 6856342365666895977}
+  - component: {fileID: 7120260012264128001}
   m_Layer: 0
   m_Name: OnlineMatch
   m_TagString: Untagged
@@ -88,3 +89,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineCity
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7120260012264128001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809261918342394633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3cfceda14494dc18569e21dbafccd99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Online.OnlineRules
+  ShowTopMostFoldoutHeaderGroup: 1
+  playerLives: 3
+  botLives: 2

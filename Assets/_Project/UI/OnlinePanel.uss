@@ -51,6 +51,7 @@
     margin: 6px 0;
     font-size: 26px;
     -unity-font-style: bold;
+    white-space: pre-wrap;
     color: rgba(120, 255, 170, 0.7);
     background-color: rgba(120, 255, 170, 0.08);
     border-width: 1px;
