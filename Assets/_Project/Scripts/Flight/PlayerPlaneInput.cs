@@ -1,4 +1,5 @@
 using FlightSimulator.Settings;
+using FlightSimulator.Web;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,7 +14,7 @@ namespace FlightSimulator.Flight
     /// flies there (<see cref="AimControls"/>); with them off, the stick is that of a plane (<see cref="DirectControls"/>).
     ///
     /// Gamepad: left stick to fly, L1 / R1 yaw, R2 / L2 throttle up / down, Square gun, Circle missile, Cross flares.
-    /// Keyboard: W / S and A / D to fly, Q / E yaw, Shift / Ctrl throttle, Space gun, F missile, X flares.
+    /// Keyboard: W / S and A / D to fly, Q / E yaw, Shift / Z throttle, Space gun, F missile, X flares.
     /// Mouse, with Easy controls: move it to point, left button gun, right button missile.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
@@ -39,6 +40,9 @@ namespace FlightSimulator.Flight
 
         /// <summary>The easy controls while they are flying the plane, or null.</summary>
         public AimControls Aim => isActiveAndEnabled && scheme == aim && aim != null && aim.IsPointing ? aim : null;
+
+        /// <summary>True when the browser has given the mouse back to the player, as it does with Esc, so nobody is flying the plane. Always false out of one.</summary>
+        public bool HasLostMouse => Browser.IsPage && isActiveAndEnabled && controls != null && scheme == aim && Cursor.lockState != CursorLockMode.Locked;
 
         private void Awake()
         {
@@ -82,6 +86,11 @@ namespace FlightSimulator.Flight
         private void Update()
         {
             scheme.Fly(plane.Input, Time.deltaTime);
+
+            if (Browser.IsPage && scheme == aim && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                Browser.AskForMouseAgain();
+            }
         }
 
         public void OnRespawn()

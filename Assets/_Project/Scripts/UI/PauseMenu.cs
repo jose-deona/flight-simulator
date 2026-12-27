@@ -62,6 +62,9 @@ namespace FlightSimulator.UI
         private System.Action confirmed;
         private int confirmFrom;
 
+        /// <summary>Unscaled time until which Pause does not resume: in a browser one Esc can both give the mouse back, which pauses, and arrive as a key.</summary>
+        private float resumeFrom;
+
         /// <summary>Resume was picked with a button that is still held down.</summary>
         private bool resumePending;
 
@@ -189,7 +192,10 @@ namespace FlightSimulator.UI
                 }
                 else if (match.IsPaused)
                 {
-                    match.Resume();
+                    if (Time.unscaledTime >= resumeFrom)
+                    {
+                        match.Resume();
+                    }
                 }
                 else
                 {
@@ -296,6 +302,7 @@ namespace FlightSimulator.UI
             status.text = StatusText(pausedMatch);
             screen.AddToClassList(VisibleClass);
             resumePending = false;
+            resumeFrom = Time.unscaledTime + inputDelay;
             menu.Open(inputDelay);
         }
 
