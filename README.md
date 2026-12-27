@@ -276,7 +276,7 @@ To build it, install the **Web Build Support** module of Unity `6000.6.7f1`, pic
 
 - **Emscripten arguments**, `-lembind -sERROR_ON_UNDEFINED_SYMBOLS=0`. One of the packages ML-Agents brings with it, App UI, has a library that does not link without them. The game does not use that library.
 - **Decompression fallback**, on, so the page works on any web server, also on those that cannot be told how the files are compressed.
-- **Template**, `FlightSimulator`, our own page: the game fills the window, and on a phone it says that it needs a computer before downloading anything.
+- **Template**, `FlightSimulator`, our own page: the game fills the window, and on a phone it says that it needs a computer before downloading anything. While it loads it shows the main keys, and tells anyone new to flying about the [easy controls](#easy-controls).
 
 A web page has to be opened from a web server, not from the folder. **Build And Run** starts one.
 
