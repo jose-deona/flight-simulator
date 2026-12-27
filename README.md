@@ -89,7 +89,7 @@ Assets/
       Modes/     gets the scene ready for each game mode: which planes there are, their teams and where they start
       Game/      match rules: the player's lives, the enemies and the end of the match
       Online/    online play: the session, the shared world and the other players' planes
-      XR/        VR headsets: starting them and sitting the player in the cockpit
+      XR/        VR headsets: starting them, the seat in the cockpit and the screen with the menus and the HUD
       Web/       what is different when the game is a web page
       UI/        HUD (flight data, combat, minimap) and menus
       Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
@@ -163,7 +163,7 @@ Design patterns in use:
 
 Small interfaces (`IDamageable`, `IRespawnable`, `ITargetProvider`, `IDecoy`) let a bullet damage a plane and a building the same way and let `PlaneRespawn` reset every part of the plane without knowing them. There is no Singleton on purpose: references are set in the inspector, which keeps dependencies visible and leaves no global state behind between matches. The exception is `Online`: a session has to outlive the menu scene it is created in, so `OnlineSession.Current` gives access to it, and it is destroyed when the player leaves the game.
 
-The `XR` module, for [VR headsets](#vr-headsets), sits on top of `Flight` and `Cameras` in the same way: the flight model, combat and match rules know nothing about it.
+The `XR` module, for [VR headsets](#vr-headsets), sits on top of `Flight`, `Cameras`, `Game` and the panel of the UI in the same way: the flight model, combat, the match rules and the screens know nothing about it. The one thing the UI uses from it is `VrHeadset`, for the Options to say whether there is a headset.
 
 ### Easy controls
 
@@ -174,7 +174,7 @@ The easy controls are off until the player turns them on in the Options, which k
 - **Not crashing.** `SafeCourse` allows a dive only as steep as the height left to pull out of it, and a climb only as steep as the speed allows. It checks the curve the plane is about to fly, and with a building in the way it takes the nearest way past it. It makes a crash rare, not impossible.
 - **Help with the weapons.** With a target within 900 m and the aim within 7 degrees of where the gun has to point to hit it, the plane goes most of the way there. A missile closer than 700 m sets off the flares.
 
-The chase view keeps the horizon level (`ChaseHorizon`), so the plane leans and the world does not. All the numbers are on `PlayerPlaneInput` in the `PlayerPlane` prefab (`AimSettings`). With a VR headset the stick works the same, but the ring is not drawn yet.
+The chase view keeps the horizon level (`ChaseHorizon`), so the plane leans and the world does not. All the numbers are on `PlayerPlaneInput` in the `PlayerPlane` prefab (`AimSettings`). With a VR headset the stick works the same, and the ring is on the [screen in front of the pilot](#vr-headsets).
 
 ## Playing a match
 
@@ -260,13 +260,19 @@ The HUD works like a fighter's: its symbols are focused at infinity and seen onl
 
 ### VR headsets
 
-First step, tried only with OpenXR's simulated headset and never with a real one. With **VR headset** on in the Options, a match looks for a headset when it starts. If there is one, the player sits in the cockpit, looks around with their own head and flies with the controller or the keyboard as always. If there is none, the match goes on on the screen and the Options say that none was found.
+Tried only with OpenXR's simulated headset, never with a real one. With **VR headset** on in the Options, the main menu looks for a headset. If there is one, it goes on right there and stays on for the matches, so the player can start a mission, pause it, finish it and go back to the menu without taking it off. In a match they sit in the cockpit, look around with their own head and fly with the controller or the keyboard as always. If there is none, the game goes on on the monitor and the Options say that none was found.
 
 The game talks to OpenXR and not to one brand, so the same Windows build is meant for any headset connected to a PC with an OpenXR runtime (the Meta Quest Link app or SteamVR, for example), which has to be the active one on that PC. Headsets that run the game on their own need an Android build, which does not exist yet.
 
-`VrHeadset` starts and stops the headset by hand, only when the option is on. `VrCockpit`, on the `PlayerCamera` prefab, puts the main camera inside two objects: Cinemachine moves the outer one, a rig that stays at the pilot's eyes, the headset moves the camera, and a seat between the two is shifted so that the player starts in the pilot's place looking at the nose. R3 (or C) does that again at any moment of the flight. There is only the cockpit view, and the head does not sway or shake with the flight, because a view that moves on its own makes people sick.
+`VrHeadset` starts and stops the headset by hand, only when the option is on. `VrCockpit`, on the `PlayerCamera` prefab, puts the main camera inside two objects: Cinemachine moves the outer one, a rig that stays at the pilot's eyes, the headset moves the camera, and a seat between the two (`VrSeat`) is shifted so that the player starts in the pilot's place looking at the nose. R3 (or C) does that again at any moment, in the main menu too, where `VrMenu` does the same without a plane. There is only the cockpit view, and the head does not sway or shake with the flight, because a view that moves on its own makes people sick.
 
-Still to come: the menus, the pause and the lives and score are only on the monitor, the frame rate has not been measured in a headset, and the motion controllers do nothing. A `VRPlaneInput` for them would write into the same `PlaneInput`.
+What is drawn flat over a monitor cannot be seen in a headset, so `VrScreen` puts it in the world. All the menus and the HUD share one panel: it is drawn on a texture, and the texture on a screen 70 degrees wide in front of the player, fixed to the plane and not to their head. The screens themselves do not change; a `headset` class on the panel lets the style sheets make the small letters bigger and move what the instruments would cover.
+
+- **Flying**, the screen is 60 m away, so both eyes see the names of the other planes and the ring of the easy controls out where the planes are, and not double. The cockpit still covers it, but a building closer than that does not: the `HeadsetScreen` shader counts the screen as 5 m away when it compares depths.
+- **Paused, and at the end**, it comes to 0.6 m, in front of the glass of the head-up display.
+- **The marks** over the planes are measured from `HudView`: the main camera on a monitor, and with a headset an eye that sees just what the screen covers, because the player's head turns and the screen does not.
+
+Still to come: the frame rate has not been measured in a headset, the menus are moved with the controller or the keyboard and not by pointing, and the motion controllers do nothing. A `VRPlaneInput` for them would write into the same `PlaneInput`.
 
 ### Playing in a browser
 
@@ -459,7 +465,7 @@ GitHub protects `develop` and `main`: a Pull Request needs one approval before i
 4. Enemy AI with ML-Agents trained through a curriculum
 5. Full game loop (main menu, lives and respawn, end screens, pause and score)
 6. Online play, against the AI together or against each other (free for all, teams and players against the AI; a rematch is missing)
-7. VR headset support, for every kind of headset (started: the cockpit view, through OpenXR)
+7. VR headset support, for every kind of headset (started: the cockpit view, the menus and the HUD, through OpenXR)
 
 ## License
 
