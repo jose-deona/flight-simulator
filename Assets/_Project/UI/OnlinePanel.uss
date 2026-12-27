@@ -154,6 +154,61 @@
     color: rgb(120, 255, 170);
 }
 
+/* In a team battle the players are in two columns instead, one for each team, in the same room. */
+.online-teams {
+    display: none;
+    flex-direction: row;
+    justify-content: center;
+    height: 176px;
+    margin-bottom: 18px;
+}
+
+.online-box--teams .online-teams {
+    display: flex;
+}
+
+.online-box--teams .online-players {
+    display: none;
+}
+
+/* As wide as a name, so that nothing moves when it is empty. */
+.online-team {
+    width: 370px;
+}
+
+.online-team-title {
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 16px;
+    color: rgba(120, 255, 170, 0.6);
+}
+
+.online-team .online-player {
+    height: 38px;
+}
+
+/* The other team, as in the game. */
+.online-player--rival {
+    color: rgb(255, 170, 90);
+}
+
+/* All eight can be on the same team. */
+.online-team .online-player--small {
+    height: 19px;
+    font-size: 16px;
+}
+
+/* Only a team battle has teams to choose. */
+.online-team-button {
+    display: none;
+}
+
+.online-box--teams .online-team-button {
+    display: flex;
+}
+
 .online-hint {
     margin-top: 18px;
     -unity-text-align: middle-center;
