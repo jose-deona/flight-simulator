@@ -44,10 +44,13 @@ namespace FlightSimulator.Settings
             set => SetBool(VibrationKey, value);
         }
 
-        /// <summary>On: the player points and the plane flies there. Off: the stick moves the plane, as in a real one.</summary>
+        /// <summary>
+        /// On: the player points and the plane flies there. Off: the stick moves the plane, as in a real one.
+        /// Off until the player asks for the help.
+        /// </summary>
         public static bool EasyControls
         {
-            get => GetBool(EasyControlsKey, true);
+            get => GetBool(EasyControlsKey, false);
             set => SetBool(EasyControlsKey, value);
         }
 
@@ -123,7 +126,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, easy controls, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, no easy controls, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);

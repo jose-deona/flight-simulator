@@ -39,6 +39,26 @@ namespace FlightSimulator.UI
             { "ESCAPE", "ESC" },
         };
 
+        /// <summary>
+        /// The controller's buttons as they are printed on a PlayStation pad, by their name in the bindings. The Input
+        /// System does not know that pad in a browser, and gives that name back as it is.
+        /// </summary>
+        private static readonly Dictionary<string, string> PlayStationNames = new Dictionary<string, string>
+        {
+            { "BUTTONSOUTH", "CROSS" },
+            { "BUTTONEAST", "CIRCLE" },
+            { "BUTTONWEST", "SQUARE" },
+            { "BUTTONNORTH", "TRIANGLE" },
+            { "LEFTSHOULDER", "L1" },
+            { "RIGHTSHOULDER", "R1" },
+            { "LEFTTRIGGER", "L2" },
+            { "RIGHTTRIGGER", "R2" },
+            { "LEFTSTICK", "LEFT STICK" },
+            { "RIGHTSTICK", "RIGHT STICK" },
+            { "RIGHTSTICKPRESS", "R3" },
+            { "START", "OPTIONS" },
+        };
+
         private readonly VisualElement panel;
         private readonly MenuNavigator menu;
         private readonly InputAction cancel;
@@ -168,7 +188,8 @@ namespace FlightSimulator.UI
             }
 
             string name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice).ToUpperInvariant();
-            return (ShortKeyNames.TryGetValue(name, out string shortName) ? shortName : name) + axis;
+            Dictionary<string, string> printedNames = gamepad ? PlayStationNames : ShortKeyNames;
+            return (printedNames.TryGetValue(name, out string printed) ? printed : name) + axis;
         }
 
         /// <summary>Shows the screen. Presses are ignored for <paramref name="inputDelay"/> seconds.</summary>

@@ -10,7 +10,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 ## Highlights
 
-- **Easy to pick up.** Point with the mouse or the stick and the plane flies there, with two buttons to shoot. The controls of a real fighter are one option away. See [Easy controls](#easy-controls).
+- **Real controls, or easy ones.** The stick pitches and rolls the plane, as in a real fighter. For anyone who has never flown, one option lets them point with the mouse or the stick and the plane flies there. See [Easy controls](#easy-controls).
 - **A real flight model.** Lift, drag and the stall come from the angle of attack and the air density, and the fly-by-wire turns the stick into g, up to 9 g. A hard turn bleeds speed, and the fighter's energy-manoeuvrability diagram was checked by flying the model itself. See [Architecture](#architecture).
 - **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
 - **Three game modes.** A mission alone against everyone, a three against three team battle with AI wingmen, and a free for all where the AI pilots fight each other too. See [Game modes](#game-modes).
@@ -34,18 +34,19 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 | Action | PlayStation controller | Keyboard and mouse |
 |---|---|---|
-| Where to fly | Left stick | Mouse, or W / A / S / D |
-| Slower and faster | L2 / R2 | Z / Shift |
-| Gun | Square | Left button, or Space |
-| Missile (once locked) | Circle | Right button, or F |
+| Nose down and up | Left stick forward / back | W / S |
+| Roll | Left stick left / right | A / D |
+| Throttle down and up (held at idle, down opens the air brake) | L2 / R2 | Z / Shift |
+| Gun | Square | Space |
+| Missile (once locked) | Circle | F |
 | Flares (they also go off on their own) | Cross | X |
 | Rudder | L1 / R1 | Q / E |
-| Look around | Right stick | Arrows |
+| Look around | Right stick | Arrows, or the mouse with the right button held in the cockpit |
 | Padlock the target (with a VR headset, recentre the view) | R3 | C |
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
 
-These are the [easy controls](#easy-controls), on by default. With **Easy controls** off in the Options, the left stick (or W / S and A / D) is the pitch and roll of a plane, L2 / R2 (or Z / Shift) move the throttle lever, L2 (or Z) held at idle opens the air brake, and the mouse only looks around in the cockpit, with the right button held.
+The game starts without aids. With **Easy controls** on in the Options, the left stick, the mouse or W / A / S / D point where to fly and the plane goes there, L2 / R2 (or Z / Shift) fly slower and faster, and the mouse buttons shoot: the left one the gun, the right one the missile. See [Easy controls](#easy-controls).
 
 In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle or a free for all. To fly with friends, pick **Play online**.
 
@@ -166,7 +167,7 @@ The `XR` module, for [VR headsets](#vr-headsets), sits on top of `Flight` and `C
 
 ### Easy controls
 
-With the easy controls the player points and the plane flies there. `PlayerPlaneInput` hands the controls to an `IControlScheme`: `DirectControls`, the stick of a plane, or `AimControls`. Both write into the same `PlaneInput`, so the plane flies under the same physics either way, also online.
+The easy controls are off until the player turns them on in the Options, which keep the choice. With them the player points and the plane flies there. `PlayerPlaneInput` hands the controls to an `IControlScheme`: `DirectControls`, the stick of a plane, or `AimControls`. Both write into the same `PlaneInput`, so the plane flies under the same physics either way, also online.
 
 - **Pointing.** The aim is a direction in the world, drawn as a white ring. The mouse moves it along the screen. The stick (or W / A / S / D) turns and climbs while it is pushed, up for up, and let go it comes back to level flight. **Invert pitch** turns up and down over.
 - **Flying there.** `AimSteering` works out the lift that bends the flight path towards the aim and also holds the plane up, banks until the wings pull along it, and asks the flight computer for that many g, up to 7. The throttle holds 160 m/s, or 230 and 100 with the faster and slower buttons. The slower one also opens the air brake, which closes by itself close to that speed.
@@ -281,7 +282,7 @@ A web page has to be opened from a web server, not from the folder. **Build And 
 
 What changes in a browser, all of it behind `Browser.IsPage`:
 
-- **Esc gives the mouse back**, whatever the game does. `PlayerPlaneInput` notices, and `MatchManager` pauses the match.
+- **Esc gives the mouse back**, whatever the game does. The mouse only flies the plane with the [easy controls](#easy-controls): then `PlayerPlaneInput` notices, and `MatchManager` pauses the match.
 - **There is no Quit**, as a page is closed from the browser. No key of the game uses Ctrl either: with W it closes the tab.
 - **It connects through web sockets**, the only way a page can. Relay joins them with the players that connect in the usual way.
 - **The controller has no adaptive triggers, lightbar or rumble**, because the game talks to the DualSense in a way browsers do not allow.
