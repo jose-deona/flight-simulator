@@ -272,7 +272,7 @@
                 {
                     "name": "negative",
                     "id": "23096a2f-71cf-4b11-bccb-c5b225f03734",
-                    "path": "<Keyboard>/leftCtrl",
+                    "path": "<Keyboard>/z",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard",
