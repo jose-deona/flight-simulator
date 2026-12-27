@@ -202,6 +202,12 @@ namespace FlightSimulator.Game
                 endTime = -1f;
                 StopMatch();
             }
+
+            // In a browser Esc gives the mouse back to the player and the game may never see the key.
+            if (CanPause && player != null && player.TryGetComponent(out PlayerPlaneInput input) && input.HasLostMouse)
+            {
+                Pause();
+            }
         }
 
         // A batch-mode run (a test or a build server) never has the focus, so it would start paused.

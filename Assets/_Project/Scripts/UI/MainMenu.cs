@@ -1,5 +1,6 @@
 using FlightSimulator.Online;
 using FlightSimulator.Settings;
+using FlightSimulator.Web;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -82,6 +83,10 @@ namespace FlightSimulator.UI
             menu.Add(controlsButton, ShowControls);
             menu.Add(optionsButton, ShowOptions);
             menu.Add(quit, Quit);
+
+            // A web page is closed from the browser. The menu skips disabled buttons.
+            quit.SetEnabled(!Browser.IsPage);
+            quit.style.display = Browser.IsPage ? DisplayStyle.None : DisplayStyle.Flex;
             ShowMode();
 
             // Back from an online game that was cut off: the online screen says what happened.

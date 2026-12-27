@@ -49,7 +49,7 @@ namespace FlightSimulator.Flight
 
         public float Yaw => yaw.ReadValue<float>();
 
-        /// <summary>1 with R2 fully pressed (or Shift), -1 with L2 (or Ctrl).</summary>
+        /// <summary>1 with R2 fully pressed (or Shift), -1 with L2 (or Z).</summary>
         public float Throttle => throttle.ReadValue<float>();
 
         public bool FireGun => fireGun.IsPressed() || pointerGun.IsPressed();

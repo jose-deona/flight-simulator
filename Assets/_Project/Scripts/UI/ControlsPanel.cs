@@ -35,7 +35,6 @@ namespace FlightSimulator.UI
         /// <summary>Shorter names for keys whose display name is long, as they are printed on the keyboard.</summary>
         private static readonly Dictionary<string, string> ShortKeyNames = new Dictionary<string, string>
         {
-            { "LEFT CONTROL", "CTRL" },
             { "LEFT SHIFT", "SHIFT" },
             { "ESCAPE", "ESC" },
         };

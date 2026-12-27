@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Fly a fighter over a city you can bring down, against AI pilots or with your friends.">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+    <main id="cover">
+      <h1>{{{ PRODUCT_NAME }}}</h1>
+      <p id="message">Loading</p>
+      <div id="bar"><div id="bar-done"></div></div>
+      <button id="load-anyway" hidden>Load it anyway</button>
+      <p class="hint">Mouse: where to fly &nbsp;&middot;&nbsp; Left button: gun &nbsp;&middot;&nbsp; Right button: missile &nbsp;&middot;&nbsp; Shift / Z: faster / slower</p>
+    </main>
+    <script>
+      const canvas = document.querySelector("#game");
+      const cover = document.querySelector("#cover");
+      const message = document.querySelector("#message");
+      const bar = document.querySelector("#bar");
+      const barDone = document.querySelector("#bar-done");
+      const loadAnyway = document.querySelector("#load-anyway");
+
+      const config = {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+
+        // The options and the nickname are remembered the next time.
+        autoSyncPersistentDataPath: true,
+
+        // A screen with very small pixels would make the graphics card draw several times more for little.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+
+        // The browser may not let the game have the mouse, for example right after Esc. The game asks
+        // again with the next click, so there is nothing to tell the player.
+        errorHandler: (error) => /pointer ?lock|exited the lock/i.test(error),
+      };
+
+      function fail(reason) {
+        console.error(reason);
+        cover.hidden = false;
+        bar.hidden = true;
+        message.textContent = "The game could not start. Try an up to date Chrome, Edge or Firefox on a computer.";
+      }
+
+      function load() {
+        loadAnyway.hidden = true;
+        bar.hidden = false;
+        message.textContent = "Loading";
+
+        const script = document.createElement("script");
+        script.src = "Build/{{{ LOADER_FILENAME }}}";
+        script.onerror = () => fail("The loader could not be downloaded.");
+        script.onload = () => {
+          createUnityInstance(canvas, config, (progress) => {
+            barDone.style.width = `${100 * progress}%`;
+          }).then(() => {
+            cover.hidden = true;
+            canvas.focus();
+          }).catch(fail);
+        };
+        document.body.appendChild(script);
+      }
+
+      // Nothing to fly with on a phone, so it does not download the whole game unless asked to.
+      if (window.matchMedia("(any-pointer: fine)").matches) {
+        load();
+      } else {
+        bar.hidden = true;
+        message.textContent = "This game needs a computer, with a mouse and a keyboard or a controller.";
+        loadAnyway.hidden = false;
+        loadAnyway.onclick = load;
+      }
+    </script>
+  </body>
+</html>

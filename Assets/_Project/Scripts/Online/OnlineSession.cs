@@ -1,7 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using FlightSimulator.Settings;
+using FlightSimulator.Web;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -132,9 +134,22 @@ namespace FlightSimulator.Online
             session.connector = session.connection == Connection.Internet
                 ? new RelayConnector()
                 : new LocalConnector(session.network);
+            UseWebSocketsInBrowser(session.network);
             session.network.OnClientStopped += session.OnStopped;
             Current = session;
             return session;
+        }
+
+        /// <summary>
+        /// A web page can only connect through web sockets. The other players do not have to: Relay lets each
+        /// one connect in their own way.
+        /// </summary>
+        private static void UseWebSocketsInBrowser(NetworkManager network)
+        {
+            if (Browser.IsPage && network.TryGetComponent(out UnityTransport transport))
+            {
+                transport.UseWebSockets = true;
+            }
         }
 
         /// <summary>Connects and waits for the match to arrive; from there on, <see cref="OnlineMatch"/> takes the player to the city when the host starts.</summary>

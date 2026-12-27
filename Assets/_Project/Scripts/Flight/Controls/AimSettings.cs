@@ -45,7 +45,7 @@ namespace FlightSimulator.Flight
         [Tooltip("Speed it holds with the faster button (R2 or Shift), in m/s.")]
         [SerializeField, Min(0f)] private float fastSpeed = 230f;
 
-        [Tooltip("Speed it holds with the slower button (L2 or Ctrl), in m/s.")]
+        [Tooltip("Speed it holds with the slower button (L2 or Z), in m/s.")]
         [SerializeField, Min(0f)] private float slowSpeed = 100f;
 
         [Header("Not crashing")]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FlightSimulator.Online;
 using FlightSimulator.Settings;
+using FlightSimulator.Web;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -482,7 +483,7 @@ namespace FlightSimulator.UI
 
         private void CopyCode()
         {
-            GUIUtility.systemCopyBuffer = OnlineSession.Current != null ? OnlineSession.Current.Code : "";
+            Browser.Copy(OnlineSession.Current != null ? OnlineSession.Current.Code : "");
             copiedUntil = Time.unscaledTime + 2f;
         }
 

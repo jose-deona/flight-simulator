@@ -35,12 +35,12 @@
             <ui:VisualElement name="action-Throttle" class="controls-row controls-row--easy">
                 <ui:Label text="SLOWER / FASTER" class="controls-action" />
                 <ui:Label text="L2 / R2" class="controls-key controls-key--gamepad" />
-                <ui:Label text="CTRL / SHIFT" class="controls-key controls-key--keyboard" />
+                <ui:Label text="Z / SHIFT" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
             <ui:VisualElement name="action-Throttle" class="controls-row controls-row--direct">
                 <ui:Label text="THROTTLE DOWN / UP" class="controls-action" />
                 <ui:Label text="L2 / R2" class="controls-key controls-key--gamepad" />
-                <ui:Label text="CTRL / SHIFT" class="controls-key controls-key--keyboard" />
+                <ui:Label text="Z / SHIFT" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
             <ui:VisualElement name="action-PointerGun+FireGun" class="controls-row controls-row--easy">
                 <ui:Label text="MACHINE GUN" class="controls-action" />
