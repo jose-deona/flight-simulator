@@ -6,18 +6,20 @@ namespace FlightSimulator.City
 {
     /// <summary>
     /// One building of the city. Created by the CityGenerator, which calls
-    /// <see cref="Build"/> with a template and a size. Owns its mesh and has a
-    /// box collider so the plane can crash into it.
+    /// <see cref="Build"/> with a template and a size. It has a box collider so the
+    /// plane can crash into it; its walls and roof are drawn by a <see cref="BuildingGroup"/>.
     /// It can <see cref="Collapse"/> into debris; it then stays in the city list
     /// but is invisible and no longer solid. Weapons bring it down through
     /// <see cref="IDamageable"/>, once the damage adds up to its structural health.
     /// </summary>
-    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
+    [RequireComponent(typeof(BoxCollider))]
     public class Building : MonoBehaviour, IDamageable
     {
         private BuildingTemplate template;
         private Vector3 size;
-        private Mesh mesh;
+        private BuildingGroup group;
+        private int numberInGroup;
+        private Material roof;
         private DebrisSettings debris;
         private float damageTaken;
 
@@ -93,20 +95,16 @@ namespace FlightSimulator.City
         /// <summary>Gives the building its shape and materials. Called once, right after creating it.</summary>
         /// <param name="wallTileSize">Metres of wall covered by one repetition of the wall texture.</param>
         /// <param name="debrisSettings">How it breaks apart. Null makes it indestructible.</param>
-        public void Build(BuildingTemplate template, Vector3 size, Vector2 wallTileSize,
-                          Material wallMaterial, Material roofMaterial, DebrisSettings debrisSettings)
+        /// <param name="buildingGroup">Draws it, with the ones around.</param>
+        public void Build(BuildingTemplate template, Vector3 size, Vector2 wallTileSize, Material wallMaterial,
+                          Material roofMaterial, DebrisSettings debrisSettings, BuildingGroup buildingGroup)
         {
             this.template = template;
             this.size = size;
             debris = debrisSettings;
-
-            mesh = BuildingMeshBuilder.Build(size, wallTileSize);
-            GetComponent<MeshFilter>().sharedMesh = mesh;
-
-            var materials = new Material[2];
-            materials[BuildingMeshBuilder.WallSubMesh] = wallMaterial;
-            materials[BuildingMeshBuilder.RoofSubMesh] = roofMaterial;
-            GetComponent<MeshRenderer>().sharedMaterials = materials;
+            roof = roofMaterial;
+            group = buildingGroup;
+            numberInGroup = group.Add(group.transform.InverseTransformPoint(transform.position), size, wallTileSize, wallMaterial, roofMaterial);
 
             var box = GetComponent<BoxCollider>();
             box.size = size;
@@ -131,8 +129,7 @@ namespace FlightSimulator.City
             Remove();
 
             // Rubble looks like the roof (plain concrete); the wall texture would tile tiny windows on each chunk.
-            Material rubble = GetComponent<MeshRenderer>().sharedMaterials[BuildingMeshBuilder.RoofSubMesh];
-            BuildingDebris.Spawn(this, debris, impactPoint, impactVelocity, rubble);
+            BuildingDebris.Spawn(this, debris, impactPoint, impactVelocity, roof);
 
             Collapsed?.Invoke(this);
         }
@@ -144,7 +141,7 @@ namespace FlightSimulator.City
         public void Remove()
         {
             IsCollapsed = true;
-            GetComponent<MeshRenderer>().enabled = false;
+            group.Hide(numberInGroup);
             GetComponent<BoxCollider>().enabled = false;
         }
 
@@ -178,15 +175,6 @@ namespace FlightSimulator.City
 
             LastDamageSource = null;
             Collapse(impactPoint, impactVelocity);
-        }
-
-        /// <summary>Meshes created from code are not freed with the GameObject, so free it here.</summary>
-        private void OnDestroy()
-        {
-            if (mesh != null)
-            {
-                Destroy(mesh);
-            }
         }
     }
 }

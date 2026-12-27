@@ -70,6 +70,9 @@ namespace FlightSimulator.City
         [Tooltip("Height of the pavement blocks above the street, in metres.")]
         [SerializeField, Min(0.01f)] private float sidewalkHeight = 0.2f;
 
+        /// <summary>Blocks along each side of the parts of the city that are drawn together. More of them means fewer things to draw, but fewer out of sight.</summary>
+        private const int BlocksPerGroupSide = 3;
+
         private readonly List<Building> buildings = new List<Building>();
         private readonly Dictionary<BuildingTemplate, Material> wallMaterials = new Dictionary<BuildingTemplate, Material>();
         private FacadeTexture facadeTexture;
@@ -123,13 +126,26 @@ namespace FlightSimulator.City
 
             float firstBlockCentre = -CitySize / 2f + blockSize / 2f;
             float blockStep = blockSize + streetWidth;
+            var groups = new Dictionary<Vector2Int, BuildingGroup>();
             for (int x = 0; x < blocksPerSide; x++)
             {
                 for (int z = 0; z < blocksPerSide; z++)
                 {
+                    var part = new Vector2Int(x / BlocksPerGroupSide, z / BlocksPerGroupSide);
+                    if (!groups.TryGetValue(part, out BuildingGroup group))
+                    {
+                        group = CreateGroup(part);
+                        groups.Add(part, group);
+                    }
+
                     Vector3 centre = new Vector3(firstBlockCentre + x * blockStep, 0f, firstBlockCentre + z * blockStep);
-                    CreateBlock(centre, random);
+                    CreateBlock(centre, random, group);
                 }
+            }
+
+            foreach (BuildingGroup group in groups.Values)
+            {
+                group.Build();
             }
         }
 
@@ -170,7 +186,7 @@ namespace FlightSimulator.City
             ground.GetComponent<MeshRenderer>().sharedMaterial = groundMaterial;
         }
 
-        private void CreateBlock(Vector3 centre, System.Random random)
+        private void CreateBlock(Vector3 centre, System.Random random, BuildingGroup group)
         {
             bool isPark = random.Chance(parkChance);
             CreateSlab(centre, isPark ? parkMaterial : sidewalkMaterial);
@@ -197,10 +213,17 @@ namespace FlightSimulator.City
                     BuildingTemplate template = PickTemplate(ClosenessToCentre(lotCentre), random);
                     if (template != null)
                     {
-                        CreateBuilding(template, template.PickSize(random, buildableSize), lotCentre);
+                        CreateBuilding(template, template.PickSize(random, buildableSize), lotCentre, group);
                     }
                 }
             }
+        }
+
+        private BuildingGroup CreateGroup(Vector2Int part)
+        {
+            var go = new GameObject($"Buildings {part.x}-{part.y}");
+            go.transform.SetParent(blocksParent, false);
+            return go.AddComponent<BuildingGroup>();
         }
 
         /// <summary>1 at the centre of the city, falling to 0 at the middle of its sides and beyond.</summary>
@@ -252,7 +275,7 @@ namespace FlightSimulator.City
             slab.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        private void CreateBuilding(BuildingTemplate template, Vector3 size, Vector3 position)
+        private void CreateBuilding(BuildingTemplate template, Vector3 size, Vector3 position, BuildingGroup group)
         {
             var go = new GameObject(template.name);
 
@@ -262,7 +285,7 @@ namespace FlightSimulator.City
 
             Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight) * FacadeTexture.BaysPerTile;
             var building = go.AddComponent<Building>();
-            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial, debrisSettings);
+            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial, debrisSettings, group);
             buildings.Add(building);
         }
 
