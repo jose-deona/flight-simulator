@@ -72,8 +72,8 @@ namespace FlightSimulator.Settings
         }
 
         /// <summary>
-        /// Play in a VR headset when there is one. A match reads it when it starts, like the
-        /// <see cref="Difficulty"/>.
+        /// Play in a VR headset when there is one. The main menu follows it at once, and a match reads it
+        /// when it starts, like the <see cref="Difficulty"/>.
         /// </summary>
         public static bool VirtualReality
         {

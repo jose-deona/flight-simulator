@@ -68,6 +68,7 @@ namespace FlightSimulator.UI
             cancel.AddBinding("<Keyboard>/escape");
 
             GameSettings.Changed += Refresh;
+            VrHeadset.StatusChanged += Refresh;
             Hide();
         }
 
@@ -167,6 +168,7 @@ namespace FlightSimulator.UI
         public void Dispose()
         {
             GameSettings.Changed -= Refresh;
+            VrHeadset.StatusChanged -= Refresh;
             menu.Dispose();
             cancel.Dispose();
         }

@@ -553,3 +553,7 @@ MonoBehaviour:
   views: {fileID: 4100000000000000003}
   head: {fileID: 7502354581069728103}
   actions: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
+  panel: {fileID: 11400000, guid: 7290cf9367504d2fa5f0415a7f0fb1e4, type: 2}
+  screenShader: {fileID: 4800000, guid: 2526a91713354741a7d62088bc2aee62, type: 3}
+  flyingDistance: 60
+  menuDistance: 0.6

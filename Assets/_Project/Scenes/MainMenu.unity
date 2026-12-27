@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 116266892}
   - component: {fileID: 116266891}
   - component: {fileID: 116266890}
+  - component: {fileID: 116266893}
   m_Layer: 0
   m_Name: MainMenu
   m_TagString: Untagged
@@ -176,6 +177,23 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &116266893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 116266889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf7702b0889e488f8bcc4546262e0d7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.XR.VrMenu
+  view: {fileID: 243328259}
+  actions: {fileID: -944628639613478452, guid: 3a3d28b795824f53a15cfb6247cd29c1, type: 3}
+  panel: {fileID: 11400000, guid: 7290cf9367504d2fa5f0415a7f0fb1e4, type: 2}
+  screenShader: {fileID: 4800000, guid: 2526a91713354741a7d62088bc2aee62, type: 3}
+  distance: 1.5
 --- !u!4 &116266892
 Transform:
   m_ObjectHideFlags: 0
