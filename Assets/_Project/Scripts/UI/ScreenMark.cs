@@ -1,3 +1,4 @@
+using FlightSimulator.Cameras;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,26 +12,25 @@ namespace FlightSimulator.UI
         /// screen position of a world point. Returns false when the point is behind the camera,
         /// where it cannot be drawn.
         /// </summary>
-        public static bool Place(VisualElement element, Vector3 worldPoint, Camera view, float size)
+        public static bool Place(VisualElement element, Vector3 worldPoint, float size)
         {
-            if (view.WorldToViewportPoint(worldPoint).z <= 0f || element.panel == null)
+            if (!HudView.TryGetPoint(element.panel, worldPoint, out Vector2 point))
             {
                 return false;
             }
 
-            MoveTo(element, RuntimePanelUtils.CameraTransformWorldToPanel(element.panel, worldPoint, view), size);
+            MoveTo(element, point, size);
             return true;
         }
 
         /// <summary>The same, but a point off the screen stays at its edge, <paramref name="margin"/> pixels in.</summary>
-        public static bool PlaceInside(VisualElement element, Vector3 worldPoint, Camera view, float size, float margin)
+        public static bool PlaceInside(VisualElement element, Vector3 worldPoint, float size, float margin)
         {
-            if (view.WorldToViewportPoint(worldPoint).z <= 0f || element.panel == null)
+            if (!HudView.TryGetPoint(element.panel, worldPoint, out Vector2 point))
             {
                 return false;
             }
 
-            Vector2 point = RuntimePanelUtils.CameraTransformWorldToPanel(element.panel, worldPoint, view);
             Rect screen = element.panel.visualTree.layout;
             point.x = Mathf.Clamp(point.x, margin, Mathf.Max(margin, screen.width - margin));
             point.y = Mathf.Clamp(point.y, margin, Mathf.Max(margin, screen.height - margin));

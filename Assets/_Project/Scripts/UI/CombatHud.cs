@@ -100,8 +100,7 @@ namespace FlightSimulator.UI
         private void LateUpdate()
         {
             PlaneController plane = flightHud.Plane;
-            Camera view = Camera.main;
-            if (plane == null || view == null)
+            if (plane == null)
             {
                 return;
             }
@@ -119,22 +118,22 @@ namespace FlightSimulator.UI
 
             // Crashed planes neither aim nor lock.
             bool flying = plane.enabled;
-            UpdateCrosshair(plane, view, flying);
-            UpdateTargetMarker(view, flying);
+            UpdateCrosshair(plane, flying);
+            UpdateTargetMarker(flying);
             UpdateHealthBar();
             UpdateStocks();
             UpdateThreats(flying);
             UpdateGunHeat(flying);
         }
 
-        private void UpdateCrosshair(PlaneController plane, Camera view, bool flying)
+        private void UpdateCrosshair(PlaneController plane, bool flying)
         {
             Vector3 aimPoint = plane.transform.position + plane.transform.forward * aimDistance;
-            bool visible = flying && ScreenMark.Place(crosshair, aimPoint, view, CrosshairSize);
+            bool visible = flying && ScreenMark.Place(crosshair, aimPoint, CrosshairSize);
             crosshair.EnableInClassList(CrosshairVisibleClass, visible);
         }
 
-        private void UpdateTargetMarker(Camera view, bool flying)
+        private void UpdateTargetMarker(bool flying)
         {
             Health candidate = targetLock != null && flying ? targetLock.Candidate : null;
             if (candidate == null)
@@ -148,7 +147,7 @@ namespace FlightSimulator.UI
             targetMarker.style.width = size;
             targetMarker.style.height = size;
 
-            bool visible = ScreenMark.Place(targetMarker, candidate.transform.position, view, size);
+            bool visible = ScreenMark.Place(targetMarker, candidate.transform.position, size);
             targetMarker.EnableInClassList(MarkerVisibleClass, visible);
             targetMarker.EnableInClassList(MarkerLockedClass, targetLock.IsLocked);
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FlightSimulator.Cameras;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -105,12 +106,11 @@ namespace FlightSimulator.Online
             UpdateWatching();
             scores.Tick(OnlineRules.Current);
 
-            Camera view = Camera.main;
             foreach (OnlinePlane player in OnlinePlane.All)
             {
                 if (player != OnlinePlane.Local)
                 {
-                    UpdateTag(player, view);
+                    UpdateTag(player);
                 }
             }
         }
@@ -166,7 +166,7 @@ namespace FlightSimulator.Online
             return newsHasOther ? $"{newsPlayer.Name} {newsText} {newsOther.Name}" : $"{newsPlayer.Name} {newsText}";
         }
 
-        private void UpdateTag(OnlinePlane player, Camera view)
+        private void UpdateTag(OnlinePlane player)
         {
             if (!tags.TryGetValue(player, out Label tag))
             {
@@ -176,22 +176,21 @@ namespace FlightSimulator.Online
                 tags.Add(player, tag);
             }
 
-            bool visible = view != null && player.IsFlying && tag.panel != null;
-            Vector3 point = visible ? player.Plane.transform.position + Vector3.up * tagHeight : Vector3.zero;
-            visible = visible && view.WorldToViewportPoint(point).z > 0f;
+            Vector2 place = Vector2.zero;
+            Vector3 point = player.IsFlying ? player.Plane.transform.position + Vector3.up * tagHeight : Vector3.zero;
+            bool visible = player.IsFlying && HudView.TryGetPoint(tag.panel, point, out place);
             tag.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible)
             {
                 return;
             }
 
-            Vector2 place = RuntimePanelUtils.CameraTransformWorldToPanel(tag.panel, point, view);
             tag.style.left = place.x;
             tag.style.top = place.y;
             OnlineRules rules = OnlineRules.Current;
             tag.EnableInClassList(RivalTagClass, rules != null && rules.HasTeams && OnlinePlane.Local != null
                 && rules.SideOf(player) != rules.SideOf(OnlinePlane.Local));
-            tag.text = $"{player.Name}\n{DistanceText(Vector3.Distance(view.transform.position, point))}";
+            tag.text = $"{player.Name}\n{DistanceText(Vector3.Distance(HudView.Eye.transform.position, point))}";
         }
 
         /// <summary>A distance in tens of metres, or in kilometres from one on.</summary>

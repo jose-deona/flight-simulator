@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FlightSimulator.Cameras;
 using FlightSimulator.Combat;
 using FlightSimulator.Flight;
 using FlightSimulator.Online;
@@ -54,9 +55,8 @@ namespace FlightSimulator.UI
         private void LateUpdate()
         {
             PlaneController plane = flightHud.Plane;
-            Camera view = Camera.main;
             int used = 0;
-            if (plane != null && view != null && hud.panel != null && OnlineArena.Current == null)
+            if (plane != null && OnlineArena.Current == null)
             {
                 foreach (Health other in Health.Active)
                 {
@@ -66,7 +66,7 @@ namespace FlightSimulator.UI
                     }
 
                     Vector3 point = other.transform.position + Vector3.up * heightAbovePlane;
-                    if (view.WorldToViewportPoint(point).z <= 0f)
+                    if (!HudView.TryGetPoint(hud.panel, point, out Vector2 place))
                     {
                         continue;
                     }
@@ -74,7 +74,6 @@ namespace FlightSimulator.UI
                     Label allyTag = GetTag(used++);
                     float distance = Vector3.Distance(plane.transform.position, other.transform.position);
                     allyTag.text = $"{other.name.ToUpperInvariant()}\n{distance / 1000f:0.0} km";
-                    Vector2 place = RuntimePanelUtils.CameraTransformWorldToPanel(hud.panel, point, view);
                     allyTag.style.left = place.x;
                     allyTag.style.top = place.y;
                 }
