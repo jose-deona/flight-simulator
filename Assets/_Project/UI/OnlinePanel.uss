@@ -216,3 +216,13 @@
     color: rgba(120, 255, 170, 0.5);
     white-space: pre-wrap;
 }
+
+/* In a VR headset (VrScreen) the player sees where the screen ends, so it becomes a dark board, of the
+   colour of the main menu, and the smallest letters are too small. */
+.headset .online-panel {
+    background-color: rgba(6, 12, 18, 0.95);
+}
+
+.headset .online-hint {
+    font-size: 18px;
+}
