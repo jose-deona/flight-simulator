@@ -9,8 +9,9 @@ namespace FlightSimulator.Audio
     /// an analogue synthesizer would, so the project needs no audio files or licences.
     ///
     /// Each clip is made the first time it is asked for and then reused (and kept when a scene
-    /// unloads). The random generators use fixed seeds, so the game sounds the same on every
-    /// machine. Loops are cut so their end runs straight into their start, without a click.
+    /// unloads); <see cref="PrepareMatchSounds"/> asks for the ones of a match while it loads.
+    /// The random generators use fixed seeds, so the game sounds the same on every machine. Loops are
+    /// cut so their end runs straight into their start, without a click.
     /// </summary>
     public static class SoundSynth
     {
@@ -64,6 +65,21 @@ namespace FlightSimulator.Audio
 
         /// <summary>Loop: a pulsing horn that warns of a stall.</summary>
         public static AudioClip StallHorn => Get(nameof(StallHorn), BuildStallHorn);
+
+        /// <summary>
+        /// Makes now the sounds that are first heard in the middle of a match. The long ones take
+        /// a good part of a second on a slow computer, and the game would stop for that time at the
+        /// first explosion. Call it while the scene loads.
+        /// </summary>
+        public static void PrepareMatchSounds()
+        {
+            _ = BulletHit;
+            _ = MissileLaunch;
+            _ = RocketMotor;
+            _ = FlarePop;
+            _ = Explosion;
+            _ = Collapse;
+        }
 
         private static AudioClip Get(string name, Func<float[]> build)
         {
@@ -411,7 +427,20 @@ namespace FlightSimulator.Audio
             return samples;
         }
 
-        private static float[] LowPass(float[] input, float cutoff) => LowPass(input, _ => cutoff);
+        /// <summary>One-pole low-pass filter with a fixed cutoff (Hz).</summary>
+        private static float[] LowPass(float[] input, float cutoff)
+        {
+            var output = new float[input.Length];
+            float alpha = LowPassAlpha(cutoff);
+            float value = 0f;
+            for (int i = 0; i < input.Length; i++)
+            {
+                value += alpha * (input[i] - value);
+                output[i] = value;
+            }
+
+            return output;
+        }
 
         /// <summary>One-pole low-pass filter whose cutoff (Hz) can change along the sound.</summary>
         private static float[] LowPass(float[] input, Func<int, float> cutoff)
@@ -420,13 +449,15 @@ namespace FlightSimulator.Audio
             float value = 0f;
             for (int i = 0; i < input.Length; i++)
             {
-                float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoff(i) / SampleRate);
-                value += alpha * (input[i] - value);
+                value += LowPassAlpha(cutoff(i)) * (input[i] - value);
                 output[i] = value;
             }
 
             return output;
         }
+
+        /// <summary>How much of the way to its input the filter moves on each sample.</summary>
+        private static float LowPassAlpha(float cutoff) => 1f - Mathf.Exp(-2f * Mathf.PI * cutoff / SampleRate);
 
         private static float[] HighPass(float[] input, float cutoff)
         {
