@@ -35,7 +35,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Action | PlayStation controller | Keyboard and mouse |
 |---|---|---|
 | Where to fly | Left stick | Mouse, or W / A / S / D |
-| Slower and faster | L2 / R2 | Ctrl / Shift |
+| Slower and faster | L2 / R2 | Z / Shift |
 | Gun | Square | Left button, or Space |
 | Missile (once locked) | Circle | Right button, or F |
 | Flares (they also go off on their own) | Cross | X |
@@ -45,7 +45,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Cockpit or chase view | Triangle | V |
 | Pause | Options | Esc |
 
-These are the [easy controls](#easy-controls), on by default. With **Easy controls** off in the Options, the left stick (or W / S and A / D) is the pitch and roll of a plane, L2 / R2 (or Ctrl / Shift) move the throttle lever, L2 (or Ctrl) held at idle opens the air brake, and the mouse only looks around in the cockpit, with the right button held.
+These are the [easy controls](#easy-controls), on by default. With **Easy controls** off in the Options, the left stick (or W / S and A / D) is the pitch and roll of a plane, L2 / R2 (or Z / Shift) move the throttle lever, L2 (or Z) held at idle opens the air brake, and the mouse only looks around in the cockpit, with the right button held.
 
 In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle or a free for all. To fly with friends, pick **Play online**.
 
@@ -89,6 +89,7 @@ Assets/
       Game/      match rules: the player's lives, the enemies and the end of the match
       Online/    online play: the session, the shared world and the other players' planes
       XR/        VR headsets: starting them and sitting the player in the cockpit
+      Web/       what is different when the game is a web page
       UI/        HUD (flight data, combat, minimap) and menus
       Audio/     engine, weapon, explosion and cockpit sounds, all synthesized in code
       Haptics/   controller rumble, lightbar and DualSense adaptive triggers
@@ -107,7 +108,9 @@ Assets/
     UI/                 HUD layout (UXML), style (USS) and panel settings
     ScriptableObjects/  building templates and plane stats
     Settings/           URP pipeline asset, renderer, global volume profile and the list of network prefabs
+    Plugins/            the JavaScript the game uses in a browser
   ThirdParty/   external assets
+  WebGLTemplates/  the web page around the game, in the place Unity expects it
   XR/           settings of the OpenXR plugin, in the place Unity expects them
 Training/       ML-Agents YAML configs
 Docs/           architecture design document (PDF + Word) and UML class diagram (draw.io + PNG)
@@ -261,6 +264,25 @@ The game talks to OpenXR and not to one brand, so the same Windows build is mean
 `VrHeadset` starts and stops the headset by hand, only when the option is on. `VrCockpit`, on the `PlayerCamera` prefab, puts the main camera inside two objects: Cinemachine moves the outer one, a rig that stays at the pilot's eyes, the headset moves the camera, and a seat between the two is shifted so that the player starts in the pilot's place looking at the nose. R3 (or C) does that again at any moment of the flight. There is only the cockpit view, and the head does not sway or shake with the flight, because a view that moves on its own makes people sick.
 
 Still to come: the menus, the pause and the lives and score are only on the monitor, the frame rate has not been measured in a headset, and the motion controllers do nothing. A `VRPlaneInput` for them would write into the same `PlaneInput`.
+
+### Playing in a browser
+
+The game also runs as a web page, so it can be opened with a link. It is the same game, with the AI pilots and online play, and a player in a browser can share a match with players on Windows.
+
+To build it, install the **Web Build Support** module of Unity `6000.6.7f1`, pick **Web** in **File → Build Profiles**, switch to it and build. The first build takes about 20 minutes and the next ones a few. The project already has the settings it needs:
+
+- **Emscripten arguments**, `-lembind -sERROR_ON_UNDEFINED_SYMBOLS=0`. One of the packages ML-Agents brings with it, App UI, has a library that does not link without them. The game does not use that library.
+- **Decompression fallback**, on, so the page works on any web server, also on those that cannot be told how the files are compressed.
+- **Template**, `FlightSimulator`, our own page: the game fills the window, and on a phone it says that it needs a computer before downloading anything.
+
+A web page has to be opened from a web server, not from the folder. **Build And Run** starts one.
+
+What changes in a browser, all of it behind `Browser.IsPage`:
+
+- **Esc gives the mouse back**, whatever the game does. `PlayerPlaneInput` notices, and `MatchManager` pauses the match.
+- **There is no Quit**, as a page is closed from the browser. No key of the game uses Ctrl either: with W it closes the tab.
+- **It connects through web sockets**, the only way a page can. Relay joins them with the players that connect in the usual way.
+- **The controller has no adaptive triggers, lightbar or rumble**, because the game talks to the DualSense in a way browsers do not allow.
 
 ### Game modes
 
