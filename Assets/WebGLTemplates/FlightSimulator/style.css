@@ -50,6 +50,10 @@ p {
   opacity: 0.7;
 }
 
+.tip {
+  font-size: 16px;
+}
+
 #bar {
   width: min(480px, 80vw);
   height: 8px;
