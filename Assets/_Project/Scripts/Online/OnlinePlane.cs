@@ -43,12 +43,16 @@ namespace FlightSimulator.Online
         /// <summary>1 for the host, 2 for the next one... 0 until it is known. Handed out by the host.</summary>
         private readonly NetworkVariable<byte> number = new NetworkVariable<byte>();
 
+        /// <summary>The team the pilot is on in a team battle. Kept by the host.</summary>
+        private readonly NetworkVariable<byte> team = new NetworkVariable<byte>();
+
         /// <summary>The name the player picked, sent by them.</summary>
         private readonly NetworkVariable<FixedString32Bytes> nickname = new NetworkVariable<FixedString32Bytes>(writePerm: NetworkVariableWritePermission.Owner);
 
         /// <summary>True once the player's city is built. Kept by the host.</summary>
         private readonly NetworkVariable<bool> inCity = new NetworkVariable<bool>();
 
+        private byte startingTeam;
         private FixedString32Bytes cleanedFrom;
         private string cleanName = "";
         private PlaneSampler sampler;
@@ -78,6 +82,12 @@ namespace FlightSimulator.Online
 
         /// <summary>The pilot's number, from 1. Nobody else in the game has it.</summary>
         public int Number => number.Value;
+
+        /// <summary>
+        /// The team the pilot is on in a team battle: <see cref="OnlineRules.FirstSide"/> or
+        /// <see cref="OnlineRules.SecondSide"/>. It is there in every mode, but only that one looks at it.
+        /// </summary>
+        public int TeamNumber => team.Value;
 
         /// <summary>True when the AI flies it, on the host's computer.</summary>
         public bool IsBot => isBot;
@@ -137,6 +147,7 @@ namespace FlightSimulator.Online
             if (IsServer)
             {
                 number.Value = FreeNumber();
+                team.Value = startingTeam != 0 ? startingTeam : OnlineRules.SmallerTeam();
             }
 
             all.Add(this);
@@ -178,6 +189,28 @@ namespace FlightSimulator.Online
             }
 
             Left?.Invoke(this);
+        }
+
+        /// <summary>Picks the team the pilot comes in with, instead of the smaller one. Only for the host, and before it is spawned.</summary>
+        public void StartOnTeam(byte side)
+        {
+            startingTeam = side;
+        }
+
+        /// <summary>Goes over to the other team. Only this player can, and only before the game starts.</summary>
+        public void SwitchTeam()
+        {
+            SwitchTeamRpc();
+        }
+
+        // The game may have started while this was on its way.
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SwitchTeamRpc()
+        {
+            if (OnlineMatch.Current != null && !OnlineMatch.Current.HasStarted)
+            {
+                team.Value = OnlineRules.OtherTeam(team.Value);
+            }
         }
 
         /// <summary>Tells the host that the city is built on this computer.</summary>

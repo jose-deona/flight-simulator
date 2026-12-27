@@ -16,7 +16,8 @@ namespace FlightSimulator.Online
     ///
     /// Who they fight is up to the <see cref="OnlineRules"/>. In a free for all and in the teams they fill the
     /// planes the players leave free: when someone joins, one AI too many is left, and the next one to go down
-    /// does not come back, and when someone leaves, another AI takes their place. Against the players they
+    /// does not come back, and when someone leaves, another AI takes their place. The players choose their
+    /// team, so each one is filled on its own, up to the size of the other. Against the players they
     /// are all there from the start, a few more than the players, and nobody replaces them.
     /// </summary>
     public class OnlineBots : MonoBehaviour
@@ -47,7 +48,7 @@ namespace FlightSimulator.Online
         [Tooltip("The brains of each difficulty. The component can be off: it is only asked for them.")]
         [SerializeField] private EnemyBrains brains;
 
-        [Tooltip("Planes in the game, players and AIs. There are as many AIs as players are missing. 0 for no AIs.")]
+        [Tooltip("Planes in the game, players and AIs. There are as many AIs as players are missing. In a team battle, half of them for each team, or more if a team has more players.")]
         [SerializeField, Range(0, 10)] private int planes = 6;
 
         [Tooltip("When the players fight together against the AIs, how many more AIs than players there are.")]
@@ -63,10 +64,8 @@ namespace FlightSimulator.Online
         private ModelAsset brain;
         private bool rivalsAreIn;
 
-        /// <summary>Planes that are not to be filled again: those of players who left when they had no lives.</summary>
-        private int closedPlaces;
-
-        private int Places => planes - closedPlaces;
+        /// <summary>Places that are not to be filled again, by their side: those of players who left when they had no lives.</summary>
+        private readonly List<int> closedPlaces = new List<int>();
 
         // The arena has already decided in its Awake whether this is an online game.
         private void Start()
@@ -91,7 +90,7 @@ namespace FlightSimulator.Online
         {
             if (!pilot.IsBot && OnlineRules.Current != null && OnlineRules.Current.IsOut(pilot))
             {
-                closedPlaces++;
+                closedPlaces.Add(OnlineRules.Current.SideOf(pilot));
             }
         }
 
@@ -109,17 +108,65 @@ namespace FlightSimulator.Online
                 BringBack(bots[i], rules);
             }
 
-            int missing = Places - OnlinePlane.All.Count;
-            if (rules.Mode == OnlineMode.PlayersAgainstAI)
+            switch (rules.Mode)
             {
-                missing = rivalsAreIn ? 0 : Mathf.Min(OnlinePlane.PlayerCount + extraRivals, mostRivals);
-                rivalsAreIn = true;
+                case OnlineMode.PlayersAgainstAI:
+                    if (!rivalsAreIn)
+                    {
+                        rivalsAreIn = true;
+                        Add(Mathf.Min(OnlinePlane.PlayerCount + extraRivals, mostRivals), OnlineRules.SecondSide);
+                    }
+
+                    break;
+                case OnlineMode.Teams:
+                    Add(PlacesFor(OnlineRules.FirstSide) - PilotsOn(OnlineRules.FirstSide), OnlineRules.FirstSide);
+                    Add(PlacesFor(OnlineRules.SecondSide) - PilotsOn(OnlineRules.SecondSide), OnlineRules.SecondSide);
+                    break;
+                default:
+                    Add(planes - closedPlaces.Count - OnlinePlane.All.Count, OnlineRules.FirstSide);
+                    break;
+            }
+        }
+
+        /// <summary>Planes a team has room for. Both are as big as the one with more players, even if they are all on the same.</summary>
+        private int PlacesFor(int team)
+        {
+            int size = Mathf.Max(planes / 2, PlayersOf(OnlineRules.FirstSide), PlayersOf(OnlineRules.SecondSide));
+            return size - ClosedOn(team);
+        }
+
+        /// <summary>Players a team has had: those who are in it and those who left with no lives.</summary>
+        private int PlayersOf(int team)
+        {
+            int count = ClosedOn(team);
+            foreach (OnlinePlane pilot in OnlinePlane.All)
+            {
+                count += !pilot.IsBot && pilot.TeamNumber == team ? 1 : 0;
             }
 
-            for (int i = 0; i < missing; i++)
+            return count;
+        }
+
+        private static int PilotsOn(int team)
+        {
+            int count = 0;
+            foreach (OnlinePlane pilot in OnlinePlane.All)
             {
-                Add();
+                count += pilot.TeamNumber == team ? 1 : 0;
             }
+
+            return count;
+        }
+
+        private int ClosedOn(int team)
+        {
+            int count = 0;
+            foreach (int side in closedPlaces)
+            {
+                count += side == team ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -159,34 +206,29 @@ namespace FlightSimulator.Online
             bot.Agent.EndEpisode();
         }
 
-        /// <summary>True when there are more planes than places and this AI can leave without making its team the smaller one.</summary>
+        /// <summary>True when there are more planes than places, in the game or in the AI's team.</summary>
         private bool IsOneTooMany(OnlinePlane pilot, OnlineRules rules)
         {
-            if (rules.Mode == OnlineMode.PlayersAgainstAI || OnlinePlane.All.Count <= Places)
+            return rules.Mode switch
             {
-                return false;
-            }
-
-            if (rules.Mode == OnlineMode.FreeForAll || rules.IsOut(pilot))
-            {
-                return true;
-            }
-
-            int difference = 0;
-            foreach (OnlinePlane other in OnlinePlane.All)
-            {
-                if (!rules.IsOut(other))
-                {
-                    difference += rules.SideOf(other) == rules.SideOf(pilot) ? 1 : -1;
-                }
-            }
-
-            return difference > 0;
+                OnlineMode.PlayersAgainstAI => false,
+                OnlineMode.Teams => PilotsOn(pilot.TeamNumber) > PlacesFor(pilot.TeamNumber),
+                _ => OnlinePlane.All.Count > planes - closedPlaces.Count,
+            };
         }
 
-        private void Add()
+        private void Add(int count, byte team)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Add(team);
+            }
+        }
+
+        private void Add(byte team)
         {
             OnlinePlane pilot = Instantiate(pilotPrefab);
+            pilot.StartOnTeam(team);
             pilot.GetComponent<NetworkObject>().Spawn();
 
             OnlineArena arena = OnlineArena.Current;

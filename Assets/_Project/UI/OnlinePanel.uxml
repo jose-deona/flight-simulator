@@ -13,8 +13,19 @@
             <ui:VisualElement name="online-letters" class="online-letters" />
             <ui:VisualElement name="online-lobby" class="online-lobby">
                 <ui:VisualElement name="online-players" class="online-players" />
+                <ui:VisualElement class="online-teams">
+                    <ui:VisualElement class="online-team">
+                        <ui:Label text="TEAM 1" class="online-team-title" />
+                        <ui:VisualElement name="online-first-team" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="online-team">
+                        <ui:Label text="TEAM 2" class="online-team-title" />
+                        <ui:VisualElement name="online-second-team" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:Button name="online-start-button" text="START GAME" class="online-button" />
                 <ui:Button name="online-mode-button" text="MODE" class="online-button" />
+                <ui:Button name="online-team-button" text="YOUR TEAM" class="online-button online-team-button" />
                 <ui:Button name="online-copy-button" text="COPY CODE" class="online-button" />
                 <ui:Button name="online-leave-button" text="LEAVE" class="online-button" />
             </ui:VisualElement>

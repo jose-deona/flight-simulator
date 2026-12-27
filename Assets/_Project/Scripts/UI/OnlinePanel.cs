@@ -31,8 +31,14 @@ namespace FlightSimulator.UI
         private const string LetterClass = "online-letter";
         private const string LetterSmallClass = "online-letter--small";
         private const string LetterSelectedClass = "online-letter--selected";
+        private const string TeamsClass = "online-box--teams";
         private const string PlayerClass = "online-player";
         private const string PlayerMeClass = "online-player--me";
+        private const string PlayerRivalClass = "online-player--rival";
+        private const string PlayerSmallClass = "online-player--small";
+
+        /// <summary>Players of one team that fit in the lobby at full size.</summary>
+        private const int TeamRows = 4;
         private const string CodeLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         private const int CodeLength = 6;
         private const string ChooseHint = "STICK / ARROWS: MOVE      CROSS / ENTER: SELECT      CIRCLE / ESC: BACK";
@@ -71,7 +77,10 @@ namespace FlightSimulator.UI
         private readonly VisualElement letterRow;
         private readonly VisualElement playerList;
         private readonly Button startButton;
+        private readonly VisualElement firstTeam;
+        private readonly VisualElement secondTeam;
         private readonly Button modeButton;
+        private readonly Button teamButton;
         private readonly List<OnlinePlane> players = new List<OnlinePlane>();
         private readonly TextEntry code = new TextEntry(CodeLength, CodeLetters, true);
         private readonly TextEntry nickname = new TextEntry(Nickname.LongestLength, Nickname.Letters, false);
@@ -106,8 +115,13 @@ namespace FlightSimulator.UI
             playerList = panel.Q<VisualElement>("online-players");
             startButton = panel.Q<Button>("online-start-button");
             modeButton = panel.Q<Button>("online-mode-button");
+            teamButton = panel.Q<Button>("online-team-button");
+            firstTeam = panel.Q<VisualElement>("online-first-team");
+            secondTeam = panel.Q<VisualElement>("online-second-team");
             letterRow.Clear();
             playerList.Clear();
+            firstTeam.Clear();
+            secondTeam.Clear();
 
             menu = new MenuNavigator(SelectedClass);
             menu.Add(panel.Q<Button>("online-create-button"), () => AskName(false));
@@ -117,6 +131,7 @@ namespace FlightSimulator.UI
             lobbyMenu = new MenuNavigator(SelectedClass);
             lobbyMenu.Add(startButton, () => OnlineMatch.Current?.StartGame());
             lobbyMenu.Add(modeButton, () => ChangeMode(1), ChangeMode);
+            lobbyMenu.Add(teamButton, SwitchTeam, _ => SwitchTeam());
             lobbyMenu.Add(panel.Q<Button>("online-copy-button"), CopyCode);
             lobbyMenu.Add(panel.Q<Button>("online-leave-button"), GoBack);
 
@@ -156,7 +171,7 @@ namespace FlightSimulator.UI
             string[] needed =
             {
                 "online-box", "online-create-button", "online-join-button", "online-back-button", "online-letters", "online-message", "online-hint",
-                "online-players", "online-start-button", "online-mode-button", "online-copy-button", "online-leave-button",
+                "online-players", "online-start-button", "online-mode-button", "online-team-button", "online-first-team", "online-second-team", "online-copy-button", "online-leave-button",
             };
 
             if (panel == null || sessionPrefab == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -368,17 +383,16 @@ namespace FlightSimulator.UI
                 return;
             }
 
-            players.Clear();
-            players.AddRange(OnlinePlane.All);
-            players.Sort((one, other) => one.Number.CompareTo(other.Number));
-            Resize(playerList, players.Count, PlayerClass);
-            for (int i = 0; i < players.Count; i++)
+            bool teams = OnlineRules.Current != null && OnlineRules.Current.Mode == OnlineMode.Teams;
+            box.EnableInClassList(TeamsClass, teams);
+            if (teams)
             {
-                var label = (Label)playerList[i];
-                bool me = players[i] == OnlinePlane.Local;
-                string role = players[i].IsHostPlayer ? me ? "  (YOU, HOST)" : "  (HOST)" : me ? "  (YOU)" : "";
-                SetText(label, players[i].Name + role);
-                label.EnableInClassList(PlayerMeClass, me);
+                ListPlayers(firstTeam, OnlineRules.FirstSide);
+                ListPlayers(secondTeam, OnlineRules.SecondSide);
+            }
+            else
+            {
+                ListPlayers(playerList);
             }
 
             startButton.style.display = match.IsServer ? DisplayStyle.Flex : DisplayStyle.None;
@@ -395,11 +409,57 @@ namespace FlightSimulator.UI
                 }
             }
 
+            // Everyone picks their own team.
+            teamButton.SetEnabled(teams && !match.HasStarted && OnlinePlane.Local != null);
+            if (OnlinePlane.Local != null)
+            {
+                string text = $"YOUR TEAM   < {OnlinePlane.Local.TeamNumber} >";
+                if (teamButton.text != text)
+                {
+                    teamButton.text = text;
+                }
+            }
+
             SetText(message, match.HasStarted ? "STARTING..."
                 : Time.unscaledTime < copiedUntil ? "CODE COPIED"
                 : !match.IsServer ? "WAITING FOR THE HOST TO START"
                 : match.CanStart ? "START WHEN EVERYONE IS IN"
                 : "GIVE THIS CODE TO YOUR FRIENDS");
+        }
+
+        /// <summary>Writes the names of the players, in the order they came in: those of one team, or all of them with 0.</summary>
+        private void ListPlayers(VisualElement list, int team = 0)
+        {
+            players.Clear();
+            foreach (OnlinePlane pilot in OnlinePlane.All)
+            {
+                if (team == 0 || pilot.TeamNumber == team)
+                {
+                    players.Add(pilot);
+                }
+            }
+
+            players.Sort((one, other) => one.Number.CompareTo(other.Number));
+            bool rivals = team != 0 && OnlinePlane.Local != null && OnlinePlane.Local.TeamNumber != team;
+            Resize(list, players.Count, PlayerClass);
+            for (int i = 0; i < players.Count; i++)
+            {
+                var label = (Label)list[i];
+                bool me = players[i] == OnlinePlane.Local;
+                string role = players[i].IsHostPlayer ? me ? "  (YOU, HOST)" : "  (HOST)" : me ? "  (YOU)" : "";
+                SetText(label, players[i].Name + role);
+                label.EnableInClassList(PlayerMeClass, me);
+                label.EnableInClassList(PlayerRivalClass, rivals);
+                label.EnableInClassList(PlayerSmallClass, team != 0 && players.Count > TeamRows);
+            }
+        }
+
+        private static void SwitchTeam()
+        {
+            if (OnlinePlane.Local != null)
+            {
+                OnlinePlane.Local.SwitchTeam();
+            }
         }
 
         private static void ChangeMode(int step)

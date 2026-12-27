@@ -21,8 +21,9 @@ namespace FlightSimulator.Online
         /// <summary>Value of the winner when the last players went down and nobody else had won.</summary>
         private const byte Nobody = byte.MaxValue;
 
-        private const byte FirstSide = 1;
-        private const byte SecondSide = 2;
+        /// <summary>The two sides when there are teams.</summary>
+        public const byte FirstSide = 1;
+        public const byte SecondSide = 2;
 
         [Tooltip("Lives of each player, counting the plane they start with.")]
         [SerializeField, Min(1)] private int playerLives = 3;
@@ -70,16 +71,39 @@ namespace FlightSimulator.Online
             }
         }
 
+        public static byte OtherTeam(byte team)
+        {
+            return team == FirstSide ? SecondSide : FirstSide;
+        }
+
         /// <summary>
-        /// The side a pilot fights on. In the teams it goes by their number, odd or even: as the numbers are
-        /// handed out in order, the teams come out even.
+        /// The team for someone who has just arrived: the one with fewer pilots still in the game or, when they
+        /// are even, the one with fewer players, whose place an AI is keeping.
         /// </summary>
+        public static byte SmallerTeam()
+        {
+            int pilots = 0;
+            int players = 0;
+            foreach (OnlinePlane pilot in OnlinePlane.All)
+            {
+                if (Current == null || !Current.IsOut(pilot))
+                {
+                    int side = pilot.TeamNumber == FirstSide ? 1 : -1;
+                    pilots += side;
+                    players += pilot.IsBot ? 0 : side;
+                }
+            }
+
+            return (pilots != 0 ? pilots : players) > 0 ? SecondSide : FirstSide;
+        }
+
+        /// <summary>The side a pilot fights on. In a team battle, the team they chose in the lobby.</summary>
         public int SideOf(OnlinePlane pilot)
         {
             return Mode switch
             {
                 OnlineMode.PlayersAgainstAI => pilot.IsBot ? SecondSide : FirstSide,
-                OnlineMode.Teams => pilot.Number % 2 == 1 ? FirstSide : SecondSide,
+                OnlineMode.Teams => pilot.TeamNumber,
                 _ => pilot.Number,
             };
         }
