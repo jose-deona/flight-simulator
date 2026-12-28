@@ -34,6 +34,8 @@ namespace FlightSimulator.Audio
                 return;
             }
 
+            SoundSynth.PrepareMatchSounds();
+
             if (city == null)
             {
                 city = FindAnyObjectByType<CityGenerator>();
