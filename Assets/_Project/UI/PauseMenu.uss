@@ -103,3 +103,17 @@
     color: rgba(120, 255, 170, 0.5);
     white-space: pre-wrap;
 }
+
+/* In a VR headset (VrScreen) the player sees where the screen ends, so it does not dim the view, and
+   the smallest letters are too small. */
+.headset .pause-screen {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.headset .pause-box {
+    background-color: rgba(8, 16, 24, 0.95);
+}
+
+.headset .pause-hint {
+    font-size: 18px;
+}

@@ -142,3 +142,13 @@
 .online-hud--ended .online-score--out {
     opacity: 0.7;
 }
+
+/* In a VR headset the instruments are in front of the bottom of the screen. */
+.headset .online-status {
+    top: 12px;
+    bottom: auto;
+}
+
+.headset .online-tag {
+    font-size: 22px;
+}

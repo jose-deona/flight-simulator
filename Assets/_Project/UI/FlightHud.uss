@@ -391,3 +391,13 @@
 .hud--cockpit .minimap {
     display: none;
 }
+
+/* In a VR headset (VrScreen) the instruments are in front of the bottom of the screen, so what is left
+   of the panel goes up to the top corner. */
+.headset .hud {
+    justify-content: flex-start;
+}
+
+.headset .ally-tag {
+    font-size: 20px;
+}

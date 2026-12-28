@@ -63,3 +63,8 @@
     color: rgba(120, 255, 170, 0.5);
     white-space: pre-wrap;
 }
+
+/* The smallest letters are too small in a VR headset (VrScreen). */
+.headset .menu-hint {
+    font-size: 18px;
+}

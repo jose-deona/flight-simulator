@@ -1,3 +1,4 @@
+using FlightSimulator.Cameras;
 using FlightSimulator.Flight;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -54,9 +55,9 @@ namespace FlightSimulator.UI
             }
 
             AimControls aim = pilot != null ? pilot.Aim : null;
-            Camera view = Camera.main;
+            Camera view = HudView.Eye;
             bool visible = aim != null && view != null && Vector3.Angle(view.transform.forward, aim.Aim) < hideAngle
-                && ScreenMark.PlaceInside(mark, owner.transform.position + aim.Aim * distance, view, Size, edgeMargin);
+                && ScreenMark.PlaceInside(mark, owner.transform.position + aim.Aim * distance, Size, edgeMargin);
             mark.EnableInClassList(VisibleClass, visible);
         }
     }

@@ -1,10 +1,10 @@
 using FlightSimulator.Cameras;
+using FlightSimulator.Game;
 using FlightSimulator.Settings;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.XR;
-using UnityEngine.XR;
+using UnityEngine.UIElements;
 
 namespace FlightSimulator.XR
 {
@@ -14,16 +14,18 @@ namespace FlightSimulator.XR
     ///
     /// The headset has to move the camera and so does Cinemachine, so each one gets its own object:
     /// Cinemachine moves a rig, which stays at the pilot's eyes as the plane flies, and the headset moves
-    /// the camera inside it. Between the two there is a seat, which <see cref="Recentre"/> shifts so that
-    /// the player, however they are sitting, starts at the pilot's eyes and looking at the nose.
+    /// the camera inside it, in a <see cref="VrSeat"/>.
     ///
     /// There is only the cockpit view, and nothing moves the head but the player's own neck: a view that
     /// moves by itself makes people sick. R3 (or C), which has no padlock to turn on here, recentres.
+    ///
+    /// The lives, the messages and the menus go on a <see cref="VrScreen"/>, which moves with the plane:
+    /// far away while flying, and close, over the instruments, while the match is paused or has ended.
     /// </summary>
     public class VrCockpit : MonoBehaviour
     {
-        /// <summary>Seconds the headset gets to find out where it is before the player's place is fixed.</summary>
-        private const float SettleTime = 0.5f;
+        /// <summary>What is nearer than this, in metres, is the cockpit, which hides the far screen.</summary>
+        private const float CockpitDepth = 5f;
 
         [Tooltip("The Cinemachine Brain on the main camera.")]
         [SerializeField] private CinemachineBrain brain;
@@ -36,89 +38,79 @@ namespace FlightSimulator.XR
         [Tooltip("Actions asset with a \"Camera\" map (Assets/_Project/Input/PlaneControls).")]
         [SerializeField] private InputActionAsset actions;
 
-        private Transform seat;
-        private TrackedPoseDriver driver;
-        private InputAction recentre;
-        private float settling = SettleTime;
+        [Tooltip("The panel all the screens are drawn on (Assets/_Project/UI/HudPanelSettings).")]
+        [SerializeField] private PanelSettings panel;
+
+        [Tooltip("Assets/_Project/Shaders/HeadsetScreen.")]
+        [SerializeField] private Shader screenShader;
+
+        [Tooltip("Metres to the screen while flying. Far enough for both eyes to see its marks where the planes are.")]
+        [SerializeField, Min(1f)] private float flyingDistance = 60f;
+
+        [Tooltip("Metres to the screen in the menus: nearer than the glass of the head-up display, so nothing is in front of it.")]
+        [SerializeField, Min(0.3f)] private float menuDistance = 0.6f;
+
+        private MatchManager match;
+        private VrScreen screen;
 
         private void Start()
         {
-            if (!GameSettings.VirtualReality || !VrHeadset.TryStart())
+            if (!GameSettings.VirtualReality)
             {
-                enabled = false;
+                VrHeadset.Stop();
                 return;
             }
 
-            recentre = actions.FindActionMap("Camera", throwIfNotFound: true).FindAction("Padlock", throwIfNotFound: true);
+            if (!VrHeadset.TryStart())
+            {
+                return;
+            }
+
             views.StayInCockpit();
             head.IsWorn = true;
-            PutOn(brain.GetComponent<Camera>());
-        }
+            Transform rig = PutOn(brain.GetComponent<Camera>());
+            screen = VrScreen.Open(rig, panel, screenShader);
+            PlaceScreen(null);
 
-        private void Update()
-        {
-            // The first positions jump while the headset wakes up, so the place is not taken from just one.
-            if (settling > 0f && IsTracked)
+            // The training scene has no match.
+            match = FindAnyObjectByType<MatchManager>();
+            if (match != null)
             {
-                settling -= Time.unscaledDeltaTime;
-                Recentre();
-            }
-            else if (recentre.WasPressedThisFrame())
-            {
-                Recentre();
+                match.Paused += PlaceScreen;
+                match.Resumed += PlaceScreen;
+                match.Ended += PlaceScreen;
             }
         }
 
         private void OnDestroy()
         {
-            if (seat != null)
+            if (match != null)
             {
-                VrHeadset.Stop();
+                match.Paused -= PlaceScreen;
+                match.Resumed -= PlaceScreen;
+                match.Ended -= PlaceScreen;
             }
         }
 
-        /// <summary>Takes where the player's head is now as the pilot's place, looking at the nose of the plane.</summary>
-        public void Recentre()
+        private void PlaceScreen(MatchManager changed)
         {
-            // From the headset and not from the camera, which may not have moved yet this frame.
-            var headPosition = driver.positionInput.action.ReadValue<Vector3>();
-            var headRotation = driver.rotationInput.action.ReadValue<Quaternion>();
-            CentreSeat(headPosition, headRotation, out Vector3 position, out Quaternion rotation);
-            seat.SetLocalPositionAndRotation(position, rotation);
-        }
-
-        /// <summary>
-        /// Where the seat has to be for a head at that place in it to end up at the centre and facing
-        /// forward. Only the turn to the sides is undone: up is up, or the horizon would be tilted.
-        /// </summary>
-        public static void CentreSeat(Vector3 headPosition, Quaternion headRotation, out Vector3 position, out Quaternion rotation)
-        {
-            Vector3 forward = Vector3.ProjectOnPlane(headRotation * Vector3.forward, Vector3.up);
-            rotation = forward.sqrMagnitude > 1e-4f
-                ? Quaternion.Inverse(Quaternion.LookRotation(forward, Vector3.up))
-                : Quaternion.identity;
-            position = -(rotation * headPosition);
-        }
-
-        private bool IsTracked
-        {
-            get
+            if (changed != null && (changed.IsPaused || changed.HasEnded))
             {
-                var needed = InputTrackingState.Position | InputTrackingState.Rotation;
-                return ((InputTrackingState)driver.trackingStateInput.action.ReadValue<int>() & needed) == needed;
+                screen.Place(menuDistance, menuDistance);
+            }
+            else
+            {
+                screen.Place(flyingDistance, CockpitDepth);
             }
         }
 
-        private void PutOn(Camera view)
+        private Transform PutOn(Camera view)
         {
             Transform rig = new GameObject("Headset Rig").transform;
             rig.SetParent(transform, false);
-            seat = new GameObject("Seat").transform;
-            seat.SetParent(rig, false);
 
-            Transform eyes = view.transform;
-            eyes.SetParent(seat, false);
-            eyes.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            // CockpitHead, which has it for the padlock, turns this action on and off.
+            VrSeat.PutOn(view, rig, actions.FindActionMap("Camera", throwIfNotFound: true).FindAction("Padlock", throwIfNotFound: true));
 
             // From here on Cinemachine does not reach the lens. The headset knows its own field of view,
             // but not how close the cockpit is.
@@ -126,18 +118,7 @@ namespace FlightSimulator.XR
             view.nearClipPlane = lens.NearClipPlane;
             view.farClipPlane = lens.FarClipPlane;
             brain.ControlledObject = rig.gameObject;
-
-            driver = view.gameObject.AddComponent<TrackedPoseDriver>();
-            driver.positionInput = Read("Head Position", "centerEyePosition", "Vector3");
-            driver.rotationInput = Read("Head Rotation", "centerEyeRotation", "Quaternion");
-            driver.trackingStateInput = Read("Head Tracking", "trackingState", "Integer");
-        }
-
-        private static InputActionProperty Read(string actionName, string control, string type)
-        {
-            var action = new InputAction(actionName, InputActionType.Value, "<XRHMD>/" + control, expectedControlType: type);
-            action.Enable();
-            return new InputActionProperty(action);
+            return rig;
         }
     }
 }

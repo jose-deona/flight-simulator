@@ -1,10 +1,11 @@
+using System;
 using FlightSimulator.Settings;
 using UnityEngine;
 using UnityEngine.XR.Management;
 
 namespace FlightSimulator.XR
 {
-    /// <summary>What became of the headset the last time a match asked for it.</summary>
+    /// <summary>What became of the headset the last time the game asked for it.</summary>
     public enum VrStatus
     {
         /// <summary>Nobody has asked for it, or it has been let go.</summary>
@@ -23,10 +24,26 @@ namespace FlightSimulator.XR
     ///
     /// Unity does not start it by itself (Initialize XR on Startup is off in Project Settings, XR
     /// Plug-in Management): without <see cref="GameSettings.VirtualReality"/> the game never touches it.
+    /// Once on, it stays on from the menu to the match and back.
     /// </summary>
     public static class VrHeadset
     {
-        public static VrStatus Status { get; private set; }
+        private static VrStatus status;
+
+        public static VrStatus Status
+        {
+            get => status;
+            private set
+            {
+                if (status != value)
+                {
+                    status = value;
+                    StatusChanged?.Invoke();
+                }
+            }
+        }
+
+        public static event Action StatusChanged;
 
         /// <summary>
         /// Starts drawing in the headset. It holds the game for a moment, so call it while a scene loads.
@@ -39,33 +56,35 @@ namespace FlightSimulator.XR
                 return true;
             }
 
-            Status = VrStatus.NotFound;
             XRManagerSettings manager = Manager;
-            if (manager == null)
+            if (manager != null)
             {
-                return false;
+                manager.InitializeLoaderSync();
             }
 
-            manager.InitializeLoaderSync();
-            if (manager.activeLoader == null)
+            if (manager == null || manager.activeLoader == null)
             {
+                Status = VrStatus.NotFound;
                 return false;
             }
 
             manager.StartSubsystems();
+            Application.quitting += Stop;
             Status = VrStatus.Running;
             return true;
         }
 
-        /// <summary>Goes back to the screen. Does nothing when the headset is not running.</summary>
+        /// <summary>Goes back to the screen, and forgets that no headset was found.</summary>
         public static void Stop()
         {
-            if (Status != VrStatus.Running)
+            bool running = Status == VrStatus.Running;
+            Status = VrStatus.Off;
+            if (!running)
             {
                 return;
             }
 
-            Status = VrStatus.Off;
+            Application.quitting -= Stop;
             XRManagerSettings manager = Manager;
             if (manager != null && manager.isInitializationComplete)
             {
@@ -79,7 +98,8 @@ namespace FlightSimulator.XR
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Forget()
         {
-            Status = VrStatus.Off;
+            status = VrStatus.Off;
+            StatusChanged = null;
         }
     }
 }
