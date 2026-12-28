@@ -35,6 +35,13 @@ namespace FlightSimulator.XR
         {
             recentre = actions.FindActionMap("Camera", throwIfNotFound: true).FindAction("Padlock", throwIfNotFound: true);
             GameSettings.Changed += Apply;
+
+            // The option can be turned off in the pause of a match, which leaves the headset on.
+            if (!GameSettings.VirtualReality)
+            {
+                VrHeadset.Stop();
+            }
+
             Apply();
         }
 
