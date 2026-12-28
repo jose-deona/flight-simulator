@@ -98,6 +98,9 @@ Assets/
       Effects/   afterburner, wing vapour and damage smoke
       Sky/       time of day and clouds
       Settings/  the player's options, kept between sessions, and the seed of the next match's world
+    Tests/
+      EditMode/  tests of the maths and the rules that need no scene
+      PlayMode/  tests that fly the real planes, play matches and open the scenes of the game
     Scenes/
     Prefabs/            PlayerPlane, TargetDrone, EnemyDrone, AgentPlane, TrainingArena, PlayerCamera (main camera + Cinemachine chase camera), HUD, and for online play OnlineSession, OnlineMatch, OnlinePlane and RemotePlane, with the variants of the last two for the AI pilots, OnlineBot and RemoteBot
     Materials/
@@ -429,6 +432,30 @@ The first brains (`aero-1` and `duel-1`) learned to fly slowly with the nose hel
 In `CityScene`, with the player not touching the controls, `duel-1` lost both enemies to the ground in under 40 seconds, at about 55 m/s. In ten fights of up to 2 minutes, the two enemies of `duel-2` never crashed, flew at about 100 m/s, and took the player's three lives in every fight, in about 90 seconds. In the training arena against target drones, `duel-2` shot them down in 50 of 68 episodes and crashed in 2; `duel-1` crashed in 39 of 44.
 
 The `AgentPlane` prefab uses the model whenever no trainer is connected, so pressing Play in `TrainingScene` on its own shows the trained agents. In `CityScene` the enemies are two of these agents, `EnemyAgent 1` and `EnemyAgent 2`: `AgentPlane`s set to *Inference Only* that target the player. They replace the scripted `EnemyDrone`s, which are still used as opponents in the training arena.
+
+## Automated tests
+
+The flight physics and the rules of the match are checked by tests made with Unity's Test Framework, so a change that breaks them is found before it reaches `develop`:
+
+| Tests | What they check |
+|---|---|
+| `AerodynamicsTests`, `PlaneInputTests` | air density, lift, stall, drag, the g the stick asks for and the limits of the controls |
+| `FlightTests` | the real fighter flies straight and level, climbs, turns, speeds up, brakes, stalls and recovers, and never goes past its g and angle-of-attack limits; the drones' simple model flies and stalls too |
+| `CombatTests`, `DamageTests` | health, teams, the gun, target lock, missiles and the reload of the stock |
+| `MatchTests` | victory and game over, lives and respawn, the pause, matches shared online, the score and the best score of each difficulty |
+| `OnlineTests` | how the plane of another player is drawn from late or lost states, and what travels in each one |
+| `SettingsTests`, `SavedSettingsTests` | the options, the nicknames and the seed of the world |
+| `SceneTests` | the main menu and the mission open without errors, the same seed builds the same city, and only the buildings the player brings down give points |
+
+To run them, open *Window > General > Test Runner* and press *Run All* in the *EditMode* and *PlayMode* tabs. With the project closed in the editor they also run from a terminal (here in PowerShell):
+
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults results.xml -logFile tests.log | Out-Null
+```
+
+The Play Mode tests move the game clock one physics step per frame, so they always see the same flight, however fast the computer is. They change the options and the best scores, and put back the ones of the player after each test.
+
+The tests can use the game's code because it has its own assembly, `FlightSimulator` (`Assets/_Project/Scripts/FlightSimulator.asmdef`). A script that uses a new package has to add the package's assembly to its references. What the tests do not cover, and still has to be tried by hand, is how the game looks and sounds, the controllers, the VR headsets and a real match over the internet.
 
 ## Branching workflow
 
