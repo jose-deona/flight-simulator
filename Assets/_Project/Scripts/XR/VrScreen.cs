@@ -83,7 +83,8 @@ namespace FlightSimulator.XR
             {
                 panel.targetTexture = null;
                 panel.clearColor = panelClears;
-                panel.SetScreenToPanelSpaceFunction(null);
+                // The mouse points at the monitor again. Null is not taken as "none": it breaks the mouse.
+                panel.SetScreenToPanelSpaceFunction(point => point);
             }
 
             root?.RemoveFromClassList(HeadsetClass);
