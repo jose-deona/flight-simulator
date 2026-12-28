@@ -114,16 +114,25 @@ Assets/
   WebGLTemplates/  the web page around the game, in the place Unity expects it
   XR/           settings of the OpenXR plugin, in the place Unity expects them
 Training/       ML-Agents YAML configs
-Docs/           architecture design document (PDF + Word) and UML class diagram (draw.io + PNG)
+Docs/           architecture design document (PDF + Word) and UML class diagrams (draw.io + PNG)
 ```
 
 All of our own code and assets live inside `Assets/_Project`, kept apart from packages and downloaded content.
 
 ## Architecture
 
-The design is described in the **[architecture design document (PDF)](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.pdf)**, in Spanish, the first deliverable of the project, with its editable [Word version](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.docx). It covers the game description, user stories split into tasks, requirements and constraints, architecture and design patterns. The class diagram is in [`Docs/UML/uml-clases.drawio`](Docs/UML/uml-clases.drawio), editable with [draw.io](https://app.diagrams.net/), with a PNG export next to it.
+The design is described in the **[architecture design document (PDF)](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.pdf)**, in Spanish, the first deliverable of the project, with its editable [Word version](Docs/Primera%20parte%20-%20Diseno%20de%20arquitectura.docx). It covers the game description, user stories split into tasks, requirements and constraints, architecture and design patterns. Its [class diagram](Docs/UML/uml-clases.png) shows what was planned at the start.
 
-![UML class diagram](Docs/UML/uml-clases.png)
+The class diagrams below show the code as it is today: first the modules and which ones use which, and then the main classes of each part. All five are pages of [`Docs/UML/class-diagram.drawio`](Docs/UML/class-diagram.drawio), editable with [draw.io](https://app.diagrams.net/).
+
+![The modules of the game and which ones use which](Docs/UML/class-diagram-overview.png)
+
+| Diagram | What it shows |
+|---|---|
+| [The plane](Docs/UML/class-diagram-plane.png) | `Flight` and `Combat`: the controls, the two flight models, damage, weapons and decoys |
+| [The match](Docs/UML/class-diagram-match.png) | `Game`, `Modes`, `City` and `AI`: the rules, the score, the buildings and the trained pilots |
+| [Online play](Docs/UML/class-diagram-online.png) | `Online`: how the computers connect and how each one shows the planes of the others |
+| [Screens and headset](Docs/UML/class-diagram-screens.png) | `UI`, `Cameras` and `XR`: the menus, the information on screen and the VR headset |
 
 The code is split into modules layered on top of Unity's component model. `UI` reads `Game` and `Flight`, `Audio` reads `Flight`, `Combat` and `City`, `Haptics` reads `Flight`, `Combat` and `Game`, `Model` only draws the planes and reads nothing, `Effects` reads `Flight` and `Combat`, `Sky` and `City` read only `Settings`, `Settings` reads nothing and is read by `UI`, `Flight`, `Haptics` and `Game` too, `Game` reads `Flight`, `Combat` and `City` (the score needs to know who brought down each enemy and building), `Modes` sits on top of `AI`, `Combat`, `Game` and `Settings` and nothing knows about it, and `Flight`, `Combat`, `City` and `AI` know nothing about the match rules or the screens. `Online` sits on top of `Flight`, `Combat`, `City`, `AI`, `Game` and `Settings`, and only `UI`, for the main menu and two parts of the HUD, knows that it exists. Lower modules tell the upper ones what happened through C# events (`PlaneCrash.Crashed`, `MachineGun.Fired`, `MissileLauncher.Fired`, `ExplosionEffect.Spawned`, `Enemy.ShotDown`, `Building.Collapsed`, `PlayerLives.OutOfLives`, `MatchManager.Decided`, `MatchManager.Ended`), so the plane works the same in `TrainingScene`, with no match around it, as in `CityScene`.
 
