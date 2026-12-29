@@ -13,6 +13,10 @@
                 <ui:Label text="EASY CONTROLS" picking-mode="Ignore" class="options-name" />
                 <ui:Label name="option-easy-controls-value" text="ON" picking-mode="Ignore" class="options-value" />
             </ui:Button>
+            <ui:Button name="option-graphics" class="options-row">
+                <ui:Label text="GRAPHICS" picking-mode="Ignore" class="options-name" />
+                <ui:Label name="option-graphics-value" text="HIGH" picking-mode="Ignore" class="options-value" />
+            </ui:Button>
             <ui:Button name="option-volume" class="options-row">
                 <ui:Label text="VOLUME" picking-mode="Ignore" class="options-name" />
                 <ui:Label name="option-volume-value" text="100 %" picking-mode="Ignore" class="options-value" />

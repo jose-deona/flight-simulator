@@ -131,6 +131,7 @@ namespace FlightSimulator.Model
         {
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
+            var skin = new List<Vector2>();
             var submeshes = new List<int[]>();
             foreach (MeshPart part in group)
             {
@@ -140,6 +141,7 @@ namespace FlightSimulator.Model
                 foreach (Vector3 vertex in part.Vertices)
                 {
                     vertices.Add(vertex + shift);
+                    skin.Add(OnSkin(part.Name, vertex + part.Pivot) / PlanePaintwork.TileSize);
                 }
 
                 normals.AddRange(part.Normals);
@@ -161,6 +163,7 @@ namespace FlightSimulator.Model
 
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
+            mesh.SetUVs(0, skin);
             mesh.subMeshCount = submeshes.Count;
             for (int i = 0; i < submeshes.Count; i++)
             {
@@ -168,8 +171,25 @@ namespace FlightSimulator.Model
             }
 
             mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
             mesh.UploadMeshData(true);
             return mesh;
+        }
+
+        /// <summary>
+        /// Where a point of the plane falls on its flat skin, in metres: across it and along it. The left and the
+        /// right side are the same, so there is no seam along the belly.
+        /// </summary>
+        private static Vector2 OnSkin(string partName, Vector3 point)
+        {
+            const float bodyRadius = 0.6f;
+            float across = partName switch
+            {
+                "Fuselage" => Mathf.Atan2(Mathf.Abs(point.x), point.y) * bodyRadius,
+                "Tail" or "Rudder" => point.y,
+                _ => Mathf.Abs(point.x),
+            };
+            return new Vector2(across, point.z);
         }
 
         /// <summary>The material for a paint; anything not set falls back to what the box had.</summary>
@@ -177,7 +197,7 @@ namespace FlightSimulator.Model
         {
             Material chosen = paint switch
             {
-                PlanePaint.Body => body,
+                PlanePaint.Body => body != null ? PlanePaintwork.On(body) : null,
                 PlanePaint.Radome => radome,
                 PlanePaint.Glass => glass,
                 PlanePaint.Metal => metal,

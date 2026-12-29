@@ -80,7 +80,7 @@ namespace FlightSimulator.City
 
         /// <summary>Makes the ground and the trees, once every block is in.</summary>
         /// <param name="citySize">Side of the square of blocks, in metres.</param>
-        /// <param name="streetMaterial">Needs emission, for the street lamps.</param>
+        /// <param name="streetMaterial">Needs emission, for the street lamps, and a metallic map.</param>
         /// <param name="landMaterial">Needs a detail map, for the grain.</param>
         public void Build(float citySize, Material streetMaterial, Material landMaterial, Material leavesMaterial)
         {
@@ -126,6 +126,12 @@ namespace FlightSimulator.City
             Texture2D lights = GroundTextures.StreetLights(reach, streetWidth / 2f);
             assets.Add(lights);
             streets.SetTexture("_EmissionMap", lights);
+
+            // The street material has the same effects on as the facades, so that they share a shader: a browser
+            // takes over a second to prepare each one. This is the map of a surface without any metal.
+            Texture2D noMetal = GroundTextures.Create("No Metal", new[] { new Color32(0, 0, 0, 255) }, 1, TextureWrapMode.Repeat, linear: true);
+            assets.Add(noMetal);
+            streets.SetTexture("_MetallicGlossMap", noMetal);
             CreateGround(mesh, streets);
         }
 

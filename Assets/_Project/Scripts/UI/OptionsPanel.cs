@@ -13,7 +13,7 @@ namespace FlightSimulator.UI
     /// (OptionsPanel.uxml) placed in both with an Instance, like the <see cref="ControlsPanel"/>.
     /// Each row shows one of the <see cref="GameSettings"/>: up and down move between them, left
     /// and right change the selected one, and Cross / Enter or a click changes it too (the volume
-    /// goes up a step and wraps round to 0, the difficulty to the next level). Every change applies at
+    /// goes up a step and wraps round to 0, the difficulty and the graphics to the next level). Every change applies at
     /// once, except the difficulty and the VR headset, which a match reads when it starts: changed from
     /// the pause menu, they say they count from the next mission. The settings are written
     /// to disk when the screen closes. Back, Circle or Esc close it and hand control back to the menu.
@@ -39,6 +39,7 @@ namespace FlightSimulator.UI
         private readonly Label pauseOnFocusLoss;
         private readonly Label virtualReality;
         private readonly Label difficulty;
+        private readonly Label graphics;
 
         private OptionsPanel(VisualElement panel, Action closed)
         {
@@ -52,10 +53,12 @@ namespace FlightSimulator.UI
             pauseOnFocusLoss = panel.Q<Label>("option-pause-on-focus-loss-value");
             virtualReality = panel.Q<Label>("option-vr-value");
             difficulty = panel.Q<Label>("option-difficulty-value");
+            graphics = panel.Q<Label>("option-graphics-value");
 
             menu = new MenuNavigator(SelectedClass);
             menu.Add(panel.Q<Button>("option-difficulty"), () => GameSettings.Difficulty = NextDifficulty(GameSettings.Difficulty), step => GameSettings.Difficulty = StepDifficulty(GameSettings.Difficulty, step));
             menu.Add(panel.Q<Button>("option-easy-controls"), () => GameSettings.EasyControls = !GameSettings.EasyControls, _ => GameSettings.EasyControls = !GameSettings.EasyControls);
+            menu.Add(panel.Q<Button>("option-graphics"), () => GameSettings.GraphicsQuality = NextGraphics(GameSettings.GraphicsQuality), step => GameSettings.GraphicsQuality = StepGraphics(GameSettings.GraphicsQuality, step));
             menu.Add(panel.Q<Button>("option-volume"), () => SetVolume(NextVolume(GameSettings.Volume)), step => SetVolume(GameSettings.Volume + step * VolumeStep));
             menu.Add(panel.Q<Button>("option-vibration"), () => GameSettings.Vibration = !GameSettings.Vibration, _ => GameSettings.Vibration = !GameSettings.Vibration);
             menu.Add(panel.Q<Button>("option-invert-pitch"), () => GameSettings.InvertPitch = !GameSettings.InvertPitch, _ => GameSettings.InvertPitch = !GameSettings.InvertPitch);
@@ -84,8 +87,8 @@ namespace FlightSimulator.UI
             VisualElement panel = root?.Q<VisualElement>(PanelName);
             string[] needed =
             {
-                "option-difficulty", "option-easy-controls", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "option-vr", "options-back-button",
-                "option-difficulty-value", "option-easy-controls-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value", "option-vr-value",
+                "option-difficulty", "option-easy-controls", "option-graphics", "option-volume", "option-vibration", "option-invert-pitch", "option-pause-on-focus-loss", "option-vr", "options-back-button",
+                "option-difficulty-value", "option-easy-controls-value", "option-graphics-value", "option-volume-value", "option-vibration-value", "option-invert-pitch-value", "option-pause-on-focus-loss-value", "option-vr-value",
             };
 
             if (panel == null || Array.Exists(needed, elementName => panel.Q(elementName) == null))
@@ -116,6 +119,18 @@ namespace FlightSimulator.UI
         public static Difficulty StepDifficulty(Difficulty current, int step)
         {
             return (Difficulty)Mathf.Clamp((int)current + step, (int)Difficulty.Easy, (int)Difficulty.Hard);
+        }
+
+        /// <summary>The graphics quality after one press: the next level, and back to Low after High.</summary>
+        public static GraphicsQuality NextGraphics(GraphicsQuality current)
+        {
+            return current >= GraphicsQuality.High ? GraphicsQuality.Low : current + 1;
+        }
+
+        /// <summary>The graphics quality one step left (-1) or right (+1), stopping at Low and High.</summary>
+        public static GraphicsQuality StepGraphics(GraphicsQuality current, int step)
+        {
+            return (GraphicsQuality)Mathf.Clamp((int)current + step, (int)GraphicsQuality.Low, (int)GraphicsQuality.High);
         }
 
         /// <summary>Shows the screen with the first row selected. Presses are ignored for <paramref name="inputDelay"/> seconds.</summary>
@@ -182,6 +197,7 @@ namespace FlightSimulator.UI
         private void Refresh()
         {
             volume.text = $"{Mathf.RoundToInt(GameSettings.Volume * 100f)} %";
+            graphics.text = GameSettings.GraphicsQuality.ToString().ToUpperInvariant();
             vibration.text = OnOff(GameSettings.Vibration);
             easyControls.text = OnOff(GameSettings.EasyControls);
             invertPitch.text = OnOff(GameSettings.InvertPitch);
