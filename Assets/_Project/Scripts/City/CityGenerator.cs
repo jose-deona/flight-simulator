@@ -49,7 +49,7 @@ namespace FlightSimulator.City
         [SerializeField] private DebrisSettings debrisSettings;
 
         [Header("Materials")]
-        [Tooltip("Base material for the walls. Each template gets a copy tinted with its wall colour.")]
+        [Tooltip("Base material for the walls. Each template gets a copy with its own textures.")]
         [SerializeField] private Material facadeMaterial;
         [SerializeField] private Material roofMaterial;
         [SerializeField] private Material groundMaterial;
@@ -60,7 +60,7 @@ namespace FlightSimulator.City
         [Tooltip("Fraction of windows with the light on.")]
         [SerializeField, Range(0f, 1f)] private float litWindowFraction = 0.25f;
 
-        [Tooltip("Brightness of the lit windows. Above 1 they glow with bloom.")]
+        [Tooltip("Brightness of the lit windows at night. Above 1 they glow with bloom.")]
         [SerializeField, Min(0f)] private float windowLightIntensity = 1.5f;
 
         [Header("Ground")]
@@ -73,9 +73,20 @@ namespace FlightSimulator.City
         /// <summary>Blocks along each side of the parts of the city that are drawn together. More of them means fewer things to draw, but fewer out of sight.</summary>
         private const int BlocksPerGroupSide = 3;
 
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
         private readonly List<Building> buildings = new List<Building>();
         private readonly Dictionary<BuildingTemplate, Material> wallMaterials = new Dictionary<BuildingTemplate, Material>();
-        private FacadeTexture facadeTexture;
+        private readonly List<FacadeTexture> facadeTextures = new List<FacadeTexture>();
+        private Material gravelMaterial;
+        private float windowLight = 1f;
+
+        /// <summary>
+        /// Places what is on the roofs and draws the textures. Apart from the one of the layout, so
+        /// that a change in how the city looks does not move its buildings.
+        /// </summary>
+        private System.Random looksRandom;
+
         private Transform blocksParent;
 
         /// <summary>Every building of the current city.</summary>
@@ -83,6 +94,20 @@ namespace FlightSimulator.City
 
         /// <summary>Seed the current city was built from. Set it in the Inspector, with Random Seed off, to build that city again.</summary>
         public int Seed { get; private set; }
+
+        /// <summary>How much the light of the windows shows: 1 at night, close to 0 in full daylight.</summary>
+        public float WindowLight
+        {
+            get => windowLight;
+            set
+            {
+                windowLight = value;
+                foreach (Material material in wallMaterials.Values)
+                {
+                    material.SetColor(EmissionColorId, Color.white * (windowLightIntensity * windowLight));
+                }
+            }
+        }
 
         /// <summary>Side of the square covered by blocks and streets, in metres.</summary>
         public float CitySize => blocksPerSide * blockSize + (blocksPerSide - 1) * streetWidth;
@@ -117,8 +142,8 @@ namespace FlightSimulator.City
             Debug.Log($"{name}: building the city from seed {Seed}.", this);
 
             var random = new System.Random(Seed);
-            facadeTexture = new FacadeTexture(random, litWindowFraction);
-            CreateWallMaterials();
+            looksRandom = new System.Random(unchecked(Seed + 1));
+            CreateMaterials();
             CreateGround();
 
             blocksParent = new GameObject("Blocks").transform;
@@ -285,17 +310,21 @@ namespace FlightSimulator.City
 
             Vector2 wallTileSize = new Vector2(template.BayWidth, template.FloorHeight) * FacadeTexture.BaysPerTile;
             var building = go.AddComponent<Building>();
-            building.Build(template, size, wallTileSize, wallMaterials[template], roofMaterial, debrisSettings, group);
+            building.Build(template, size, wallTileSize, wallMaterials[template], gravelMaterial, debrisSettings, group, looksRandom);
             buildings.Add(building);
         }
 
         /// <summary>
-        /// One copy of the facade material per template, tinted with the template's wall colour,
-        /// with the window texture and the lit windows as emission.
-        /// The facade material must have emission enabled so builds keep the emissive shader variant.
+        /// One copy of the facade material per template, with the textures of its walls, and one of the
+        /// roof material with gravel.
+        /// The facade material must have emission, the metallic map and the normal map enabled, so
+        /// builds keep that shader variant.
         /// </summary>
-        private void CreateWallMaterials()
+        private void CreateMaterials()
         {
+            gravelMaterial = new Material(roofMaterial) { name = $"{roofMaterial.name} (Gravel)" };
+            gravelMaterial.mainTexture = RoofTexture.Create(looksRandom);
+
             foreach (BuildingTemplate template in templates)
             {
                 if (wallMaterials.ContainsKey(template))
@@ -304,13 +333,16 @@ namespace FlightSimulator.City
                 }
 
                 var material = new Material(facadeMaterial) { name = $"{facadeMaterial.name} ({template.name})" };
-                material.color = template.WallColor;
-                material.mainTexture = facadeTexture.Albedo;
-                material.EnableKeyword("_EMISSION");
-                material.SetTexture("_EmissionMap", facadeTexture.Emission);
-                material.SetColor("_EmissionColor", Color.white * windowLightIntensity);
+                var textures = new FacadeTexture(looksRandom, template, litWindowFraction);
+                material.mainTexture = textures.Albedo;
+                material.SetTexture("_MetallicGlossMap", textures.MetallicSmoothness);
+                material.SetTexture("_BumpMap", textures.Normal);
+                material.SetTexture("_EmissionMap", textures.Emission);
+                facadeTextures.Add(textures);
                 wallMaterials.Add(template, material);
             }
+
+            WindowLight = windowLight;
         }
 
         /// <summary>Frees the materials and textures created by <see cref="Generate"/>.</summary>
@@ -323,8 +355,19 @@ namespace FlightSimulator.City
 
             wallMaterials.Clear();
 
-            facadeTexture?.Destroy();
-            facadeTexture = null;
+            foreach (FacadeTexture textures in facadeTextures)
+            {
+                textures.Destroy();
+            }
+
+            facadeTextures.Clear();
+
+            if (gravelMaterial != null)
+            {
+                Destroy(gravelMaterial.mainTexture);
+                Destroy(gravelMaterial);
+                gravelMaterial = null;
+            }
         }
     }
 }

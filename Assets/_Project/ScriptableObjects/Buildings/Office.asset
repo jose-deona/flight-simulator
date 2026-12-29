@@ -19,7 +19,14 @@ MonoBehaviour:
   minFloors: 10
   maxFloors: 25
   floorHeight: 3.6
-  wallColor: {r: 0.76, g: 0.79, b: 0.83, a: 1}
+  wallColor: {r: 0.56, g: 0.55, b: 0.52, a: 1}
   bayWidth: 4.0
+  windowSize: {x: 0.84, y: 0.6}
+  windowSill: 0.3
+  glassColor: {r: 0.3, g: 0.38, b: 0.43, a: 1}
+  glassReflection: 0.75
+  wallSmoothness: 0.2
+  isBrick: 0
+  hasBalconies: 0
   weightAtCentre: 2
   weightAtEdge: 0.3

@@ -46,6 +46,9 @@ namespace FlightSimulator.Sky
         public Color cloudLight;
 
         public Color cloudShadow;
+
+        [Tooltip("How much the light of the windows shows: 1 at night, close to 0 in full daylight.")]
+        [Range(0f, 1f)] public float windowLight;
     }
 
     /// <summary>
@@ -167,42 +170,47 @@ namespace FlightSimulator.Sky
             new SkyLook
             {
                 time = DayTime.Morning, sunElevation = 16f, sunAzimuth = 95f,
-                sunColor = new Color(1f, 0.87f, 0.74f), sunIntensity = 1.5f,
+                sunColor = new Color(1f, 0.87f, 0.74f), sunIntensity = 1.85f,
                 fogColor = new Color(0.68f, 0.72f, 0.79f), fogDensity = 0.0004f,
                 skyTint = new Color(0.5f, 0.5f, 0.5f), atmosphere = 1.1f, exposure = 1.2f,
                 cloudLight = new Color(1f, 0.93f, 0.86f), cloudShadow = new Color(0.56f, 0.59f, 0.68f),
+                windowLight = 0.08f,
             },
             new SkyLook
             {
                 time = DayTime.Noon, sunElevation = 50f, sunAzimuth = 150f,
-                sunColor = new Color(1f, 0.97f, 0.92f), sunIntensity = 2f,
+                sunColor = new Color(1f, 0.97f, 0.92f), sunIntensity = 2.25f,
                 fogColor = new Color(0.62f, 0.70f, 0.80f), fogDensity = 0.00035f,
                 skyTint = new Color(0.5f, 0.5f, 0.5f), atmosphere = 1f, exposure = 1.3f,
                 cloudLight = new Color(1f, 1f, 1f), cloudShadow = new Color(0.62f, 0.66f, 0.74f),
+                windowLight = 0.03f,
             },
             new SkyLook
             {
                 time = DayTime.Afternoon, sunElevation = 30f, sunAzimuth = 215f,
-                sunColor = new Color(1f, 0.93f, 0.83f), sunIntensity = 1.8f,
+                sunColor = new Color(1f, 0.93f, 0.83f), sunIntensity = 2.25f,
                 fogColor = new Color(0.65f, 0.70f, 0.78f), fogDensity = 0.00035f,
                 skyTint = new Color(0.5f, 0.5f, 0.5f), atmosphere = 1.05f, exposure = 1.25f,
                 cloudLight = new Color(1f, 0.97f, 0.92f), cloudShadow = new Color(0.58f, 0.61f, 0.70f),
+                windowLight = 0.05f,
             },
             new SkyLook
             {
                 time = DayTime.GoldenHour, sunElevation = 8f, sunAzimuth = 245f,
-                sunColor = new Color(1f, 0.72f, 0.46f), sunIntensity = 1.4f,
+                sunColor = new Color(1f, 0.72f, 0.46f), sunIntensity = 1.75f,
                 fogColor = new Color(0.78f, 0.66f, 0.57f), fogDensity = 0.0004f,
                 skyTint = new Color(0.5f, 0.5f, 0.5f), atmosphere = 1.3f, exposure = 1.2f,
                 cloudLight = new Color(1f, 0.80f, 0.62f), cloudShadow = new Color(0.50f, 0.46f, 0.53f),
+                windowLight = 0.2f,
             },
             new SkyLook
             {
                 time = DayTime.Dusk, sunElevation = 2f, sunAzimuth = 260f,
-                sunColor = new Color(1f, 0.52f, 0.30f), sunIntensity = 0.8f,
+                sunColor = new Color(1f, 0.52f, 0.30f), sunIntensity = 1f,
                 fogColor = new Color(0.42f, 0.37f, 0.43f), fogDensity = 0.00045f,
                 skyTint = new Color(0.5f, 0.5f, 0.5f), atmosphere = 1.6f, exposure = 1f,
                 cloudLight = new Color(0.96f, 0.62f, 0.48f), cloudShadow = new Color(0.30f, 0.28f, 0.36f),
+                windowLight = 1f,
             },
         };
     }
