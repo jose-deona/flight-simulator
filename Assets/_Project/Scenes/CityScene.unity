@@ -496,6 +496,7 @@ MonoBehaviour:
   facadeMaterial: {fileID: 2100000, guid: 5572faf58e3c4d3a826148992d4cb79a, type: 2}
   roofMaterial: {fileID: 2100000, guid: 122ae647b9db43c499857d7a8ed2a5cb, type: 2}
   groundMaterial: {fileID: 2100000, guid: 8398b7f5b06348019e5a035dd1cf5852, type: 2}
+  landMaterial: {fileID: 2100000, guid: f03c8663a37445c482cb698dd920d1d4, type: 2}
   sidewalkMaterial: {fileID: 2100000, guid: 583f0b6f1b1c436aa8cacefb0a53aca2, type: 2}
   parkMaterial: {fileID: 2100000, guid: 7e017ddbd0164ebab1744d5d16a615c5, type: 2}
 --- !u!1 &1400000000

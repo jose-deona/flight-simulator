@@ -103,7 +103,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.5
-  far clip plane: 8000
+  far clip plane: 14000
   field of view: 60.000004
   orthographic: 0
   orthographic size: 5
@@ -270,7 +270,7 @@ MonoBehaviour:
     FieldOfView: 60
     OrthographicSize: 5
     NearClipPlane: 0.5
-    FarClipPlane: 8000
+    FarClipPlane: 14000
     Dutch: 0
     ModeOverride: 0
     PhysicalProperties:
@@ -425,7 +425,7 @@ MonoBehaviour:
     FieldOfView: 75
     OrthographicSize: 5
     NearClipPlane: 0.1
-    FarClipPlane: 8000
+    FarClipPlane: 14000
     Dutch: 0
     ModeOverride: 0
     PhysicalProperties:
