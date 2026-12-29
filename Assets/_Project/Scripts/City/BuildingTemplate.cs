@@ -33,6 +33,27 @@ namespace FlightSimulator.City
         [Tooltip("Width of one column of windows, in metres.")]
         [SerializeField, Min(1f)] private float bayWidth = 4f;
 
+        [Tooltip("Size of a window, as a fraction of its column and of its floor.")]
+        [SerializeField] private Vector2 windowSize = new Vector2(0.6f, 0.6f);
+
+        [Tooltip("Height of the bottom of the window, as a fraction of the floor.")]
+        [SerializeField, Range(0.05f, 0.9f)] private float windowSill = 0.3f;
+
+        [Tooltip("Colour of the glass.")]
+        [SerializeField] private Color glassColor = new Color(0.2f, 0.24f, 0.27f);
+
+        [Tooltip("How much the glass reflects the sky and the city: 0 a dark window, 1 a mirror.")]
+        [SerializeField, Range(0f, 1f)] private float glassReflection = 0.5f;
+
+        [Tooltip("How polished the walls are.")]
+        [SerializeField, Range(0f, 1f)] private float wallSmoothness = 0.1f;
+
+        [Tooltip("Draw the courses of bricks.")]
+        [SerializeField] private bool isBrick;
+
+        [Tooltip("Half of the columns of windows have balconies.")]
+        [SerializeField] private bool hasBalconies;
+
         [Header("Where it appears")]
         [Tooltip("How likely this template is in the city centre, compared with the other templates.")]
         [SerializeField, Min(0f)] private float weightAtCentre = 1f;
@@ -43,6 +64,13 @@ namespace FlightSimulator.City
         public float FloorHeight => floorHeight;
         public Color WallColor => wallColor;
         public float BayWidth => bayWidth;
+        public Vector2 WindowSize => windowSize;
+        public float WindowSill => windowSill;
+        public Color GlassColor => glassColor;
+        public float GlassReflection => glassReflection;
+        public float WallSmoothness => wallSmoothness;
+        public bool IsBrick => isBrick;
+        public bool HasBalconies => hasBalconies;
 
         /// <summary>
         /// Relative chance of picking this template at a point of the city,
@@ -73,6 +101,7 @@ namespace FlightSimulator.City
             maxWidth = Mathf.Max(maxWidth, minWidth);
             maxDepth = Mathf.Max(maxDepth, minDepth);
             maxFloors = Mathf.Max(maxFloors, minFloors);
+            windowSize = new Vector2(Mathf.Clamp(windowSize.x, 0.1f, 1f), Mathf.Clamp(windowSize.y, 0.1f, 1f));
         }
     }
 }

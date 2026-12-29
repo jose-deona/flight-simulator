@@ -96,15 +96,16 @@ namespace FlightSimulator.City
         /// <param name="wallTileSize">Metres of wall covered by one repetition of the wall texture.</param>
         /// <param name="debrisSettings">How it breaks apart. Null makes it indestructible.</param>
         /// <param name="buildingGroup">Draws it, with the ones around.</param>
+        /// <param name="random">Places what is on its roof.</param>
         public void Build(BuildingTemplate template, Vector3 size, Vector2 wallTileSize, Material wallMaterial,
-                          Material roofMaterial, DebrisSettings debrisSettings, BuildingGroup buildingGroup)
+                          Material roofMaterial, DebrisSettings debrisSettings, BuildingGroup buildingGroup, System.Random random)
         {
             this.template = template;
             this.size = size;
             debris = debrisSettings;
             roof = roofMaterial;
             group = buildingGroup;
-            numberInGroup = group.Add(group.transform.InverseTransformPoint(transform.position), size, wallTileSize, wallMaterial, roofMaterial);
+            numberInGroup = group.Add(group.transform.InverseTransformPoint(transform.position), size, wallTileSize, wallMaterial, roofMaterial, random);
 
             var box = GetComponent<BoxCollider>();
             box.size = size;

@@ -1964,6 +1964,7 @@ GameObject:
   - component: {fileID: 1900000001}
   - component: {fileID: 1900000002}
   - component: {fileID: 1900000003}
+  - component: {fileID: 1900000004}
   m_Layer: 0
   m_Name: Sky
   m_TagString: Untagged
@@ -2014,3 +2015,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Sky.CloudField
   cloudMaterial: {fileID: 2100000, guid: 7d5f3a493ac64aa19d1d801edf12807d, type: 2}
+--- !u!114 &1900000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f66f095c04ee4a538da8d44c635d797f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.Sky.CityLight
+  city: {fileID: 1300000212}
