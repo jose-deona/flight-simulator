@@ -52,7 +52,13 @@ namespace FlightSimulator.City
         [Tooltip("Base material for the walls. Each template gets a copy with its own textures.")]
         [SerializeField] private Material facadeMaterial;
         [SerializeField] private Material roofMaterial;
+
+        [Tooltip("The streets. It needs emission, for the light of the street lamps.")]
         [SerializeField] private Material groundMaterial;
+
+        [Tooltip("Fields and hills around the city. It needs a detail map, so that builds keep that shader variant.")]
+        [SerializeField] private Material landMaterial;
+
         [SerializeField] private Material sidewalkMaterial;
         [SerializeField] private Material parkMaterial;
 
@@ -64,9 +70,6 @@ namespace FlightSimulator.City
         [SerializeField, Min(0f)] private float windowLightIntensity = 1.5f;
 
         [Header("Ground")]
-        [Tooltip("Side of the ground square, in metres. Larger than the city so the horizon is not empty.")]
-        [SerializeField, Min(10f)] private float groundSize = 6000f;
-
         [Tooltip("Height of the pavement blocks above the street, in metres.")]
         [SerializeField, Min(0.01f)] private float sidewalkHeight = 0.2f;
 
@@ -79,10 +82,11 @@ namespace FlightSimulator.City
         private readonly Dictionary<BuildingTemplate, Material> wallMaterials = new Dictionary<BuildingTemplate, Material>();
         private readonly List<FacadeTexture> facadeTextures = new List<FacadeTexture>();
         private Material gravelMaterial;
+        private CityGround ground;
         private float windowLight = 1f;
 
         /// <summary>
-        /// Places what is on the roofs and draws the textures. Apart from the one of the layout, so
+        /// Places what is on the roofs, the trees and the land, and draws the textures. Apart from the one of the layout, so
         /// that a change in how the city looks does not move its buildings.
         /// </summary>
         private System.Random looksRandom;
@@ -95,7 +99,7 @@ namespace FlightSimulator.City
         /// <summary>Seed the current city was built from. Set it in the Inspector, with Random Seed off, to build that city again.</summary>
         public int Seed { get; private set; }
 
-        /// <summary>How much the light of the windows shows: 1 at night, close to 0 in full daylight.</summary>
+        /// <summary>How much the light of the windows and the street lamps shows: 1 at night, close to 0 in full daylight.</summary>
         public float WindowLight
         {
             get => windowLight;
@@ -106,6 +110,8 @@ namespace FlightSimulator.City
                 {
                     material.SetColor(EmissionColorId, Color.white * (windowLightIntensity * windowLight));
                 }
+
+                ground?.SetLampLight(windowLight);
             }
         }
 
@@ -144,7 +150,7 @@ namespace FlightSimulator.City
             var random = new System.Random(Seed);
             looksRandom = new System.Random(unchecked(Seed + 1));
             CreateMaterials();
-            CreateGround();
+            ground = new CityGround(transform, looksRandom, blockSize, streetWidth, sidewalkMaterial, parkMaterial);
 
             blocksParent = new GameObject("Blocks").transform;
             blocksParent.SetParent(transform, false);
@@ -172,13 +178,16 @@ namespace FlightSimulator.City
             {
                 group.Build();
             }
+
+            ground.Build(CitySize, groundMaterial, landMaterial, roofMaterial);
+            WindowLight = windowLight;
         }
 
         private bool HasEverythingAssigned()
         {
             bool ok = templates != null && templates.Length > 0 && System.Array.IndexOf(templates, null) < 0
                 && facadeMaterial != null && roofMaterial != null && groundMaterial != null
-                && sidewalkMaterial != null && parkMaterial != null;
+                && landMaterial != null && sidewalkMaterial != null && parkMaterial != null;
 
             if (!ok)
             {
@@ -200,21 +209,10 @@ namespace FlightSimulator.City
             DestroyGeneratedAssets();
         }
 
-        private void CreateGround()
-        {
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.SetParent(transform, false);
-
-            // The built-in plane is 10 x 10 metres.
-            ground.transform.localScale = new Vector3(groundSize / 10f, 1f, groundSize / 10f);
-            ground.GetComponent<MeshRenderer>().sharedMaterial = groundMaterial;
-        }
-
         private void CreateBlock(Vector3 centre, System.Random random, BuildingGroup group)
         {
             bool isPark = random.Chance(parkChance);
-            CreateSlab(centre, isPark ? parkMaterial : sidewalkMaterial);
+            ground.AddBlock(blocksParent, centre, sidewalkHeight, isPark);
 
             if (isPark)
             {
@@ -289,22 +287,11 @@ namespace FlightSimulator.City
             return templates[templates.Length - 1];
         }
 
-        /// <summary>Flat slab covering a whole block: pavement under the buildings, or grass for a park.</summary>
-        private void CreateSlab(Vector3 centre, Material material)
-        {
-            GameObject slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            slab.name = "Block";
-            slab.transform.SetParent(blocksParent, false);
-            slab.transform.localPosition = centre + Vector3.up * sidewalkHeight / 2f;
-            slab.transform.localScale = new Vector3(blockSize, sidewalkHeight, blockSize);
-            slab.GetComponent<MeshRenderer>().sharedMaterial = material;
-        }
-
         private void CreateBuilding(BuildingTemplate template, Vector3 size, Vector3 position, BuildingGroup group)
         {
             var go = new GameObject(template.name);
 
-            // Parent to the blocks container, not to the slab: the slab is scaled and would squash the building.
+            // Parent to the blocks container, not to the block: the block is scaled and would squash the building.
             go.transform.SetParent(blocksParent, false);
             go.transform.localPosition = position;
 
@@ -341,8 +328,6 @@ namespace FlightSimulator.City
                 facadeTextures.Add(textures);
                 wallMaterials.Add(template, material);
             }
-
-            WindowLight = windowLight;
         }
 
         /// <summary>Frees the materials and textures created by <see cref="Generate"/>.</summary>
@@ -361,6 +346,9 @@ namespace FlightSimulator.City
             }
 
             facadeTextures.Clear();
+
+            ground?.Destroy();
+            ground = null;
 
             if (gravelMaterial != null)
             {
