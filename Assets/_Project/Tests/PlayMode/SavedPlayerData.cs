@@ -19,6 +19,7 @@ namespace FlightSimulator.Tests
         private readonly bool invertPitch = GameSettings.InvertPitch;
         private readonly bool pauseOnFocusLoss = GameSettings.PauseOnFocusLoss;
         private readonly bool virtualReality = GameSettings.VirtualReality;
+        private readonly GraphicsQuality graphicsQuality = GameSettings.GraphicsQuality;
         private readonly Difficulty difficulty = GameSettings.Difficulty;
         private readonly GameMode gameMode = GameSettings.GameMode;
 
@@ -42,6 +43,7 @@ namespace FlightSimulator.Tests
             GameSettings.InvertPitch = invertPitch;
             GameSettings.PauseOnFocusLoss = pauseOnFocusLoss;
             GameSettings.VirtualReality = virtualReality;
+            GameSettings.GraphicsQuality = graphicsQuality;
             GameSettings.Difficulty = difficulty;
             GameSettings.GameMode = gameMode;
 

@@ -25,6 +25,7 @@ namespace FlightSimulator.Tests
         {
             GameSettings.EasyControls = true;
             GameSettings.VirtualReality = true;
+            GameSettings.GraphicsQuality = GraphicsQuality.Low;
             GameSettings.Difficulty = Difficulty.Hard;
             GameSettings.GameMode = GameMode.Teams;
 
@@ -32,6 +33,7 @@ namespace FlightSimulator.Tests
 
             Assert.That(GameSettings.EasyControls, Is.False);
             Assert.That(GameSettings.VirtualReality, Is.False);
+            Assert.That(GameSettings.GraphicsQuality, Is.EqualTo(GraphicsQuality.High));
             Assert.That(GameSettings.Difficulty, Is.EqualTo(Difficulty.Normal));
             Assert.That(GameSettings.GameMode, Is.EqualTo(GameMode.Mission));
         }
