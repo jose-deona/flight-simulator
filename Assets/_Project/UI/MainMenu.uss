@@ -24,7 +24,7 @@
 
 .menu-title {
     -unity-text-align: middle-center;
-    font-size: 72px;
+    font-size: 58px;
     -unity-font-style: bold;
     color: rgb(120, 255, 170);
 }

@@ -19,10 +19,11 @@ namespace FlightSimulator.City
         /// <param name="position">Centre of its base, from the position of this group.</param>
         /// <param name="size">Width (x), height (y) and depth (z) in metres.</param>
         /// <param name="wallTileSize">Metres of wall covered by one repetition of the wall texture.</param>
+        /// <param name="random">Places what is on its roof.</param>
         /// <returns>Its number in the group, for <see cref="Hide"/>.</returns>
-        public int Add(Vector3 position, Vector3 size, Vector2 wallTileSize, Material wallMaterial, Material roofMaterial)
+        public int Add(Vector3 position, Vector3 size, Vector2 wallTileSize, Material wallMaterial, Material roofMaterial, System.Random random)
         {
-            return builder.Add(position, size, wallTileSize, wallMaterial, roofMaterial);
+            return builder.Add(position, size, wallTileSize, wallMaterial, roofMaterial, random);
         }
 
         /// <summary>Makes the mesh, once every building is in.</summary>

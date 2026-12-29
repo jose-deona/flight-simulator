@@ -6,7 +6,7 @@ namespace FlightSimulator.Sky
 {
     /// <summary>
     /// Fills the sky with cumulus clouds, a different sky every match unless a seed is fixed, and
-    /// lets the planes fly through them. Each cloud is a dome of soft puffs (<see cref="CloudShape"/>)
+    /// lets the planes fly through them. Each cloud is a heap of soft puffs (<see cref="CloudShape"/>)
     /// drawn by one particle system that never emits: the puffs are placed once and drift with the
     /// wind. They are lit like the time of day (<see cref="TimeOfDay"/>, when it is on the same
     /// object): bright on top and on the side facing the sun, shaded at the base.
@@ -164,6 +164,14 @@ namespace FlightSimulator.Sky
             var shape = system.shape;
             shape.enabled = false;
 
+            // Each puff keeps one of the pictures of the texture, picked by its seed.
+            var pictures = system.textureSheetAnimation;
+            pictures.enabled = true;
+            pictures.numTilesX = PuffTexture.Columns;
+            pictures.numTilesY = PuffTexture.Columns;
+            pictures.startFrame = new ParticleSystem.MinMaxCurve(0f, 0.999f);
+            pictures.frameOverTime = 0f;
+
             var renderer = holder.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = material;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
@@ -186,6 +194,7 @@ namespace FlightSimulator.Sky
                     startSize = puff.Size,
                     startColor = PuffColour(puff, light, shadow, puffOpacity),
                     rotation = (float)(rng.NextDouble() * 30.0 - 15.0),
+                    randomSeed = (uint)rng.Next(1, int.MaxValue),
                     startLifetime = forever,
                     remainingLifetime = forever,
                 };
@@ -197,14 +206,13 @@ namespace FlightSimulator.Sky
         }
 
         /// <summary>
-        /// Colour of a puff: shaded at the base of its cloud, lit on top, a little brighter on the
+        /// Colour of a puff: shaded at the base of its cloud, lit on top, and brighter on the
         /// side facing the sun. Public and static so it can be checked without Unity.
         /// </summary>
         public static Color PuffColour(Puff puff, Color light, Color shadow, float opacity)
         {
-            float t = Mathf.Clamp01(0.15f + 0.85f * puff.Height01);
-            t = t * t * (3f - 2f * t);
-            Color colour = Color.Lerp(shadow, light, t) * (0.9f + 0.1f * puff.SunSide);
+            float t = Mathf.Clamp01(0.25f + 1.3f * puff.Height01);
+            Color colour = Color.Lerp(shadow, light, t) * (0.92f + 0.12f * puff.SunSide);
             colour.a = opacity;
             return colour;
         }

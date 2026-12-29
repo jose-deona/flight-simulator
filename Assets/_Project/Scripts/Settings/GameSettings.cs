@@ -8,7 +8,7 @@ namespace FlightSimulator.Settings
     /// PlayerPrefs. A static class with no other game code under it, so any module can read it:
     /// the player's input reads <see cref="EasyControls"/> and <see cref="InvertPitch"/>, the controller feedback
     /// <see cref="Vibration"/>, the match <see cref="PauseOnFocusLoss"/> and <see cref="Difficulty"/>, and the volume is set here
-    /// on the AudioListener. Every change applies at once and raises <see cref="Changed"/>.
+    /// on the AudioListener. <see cref="GraphicsDetail"/> applies the <see cref="GraphicsQuality"/>. Every change applies at once and raises <see cref="Changed"/>.
     /// </summary>
     public static class GameSettings
     {
@@ -20,6 +20,7 @@ namespace FlightSimulator.Settings
         private const string DifficultyKey = "settings.difficulty";
         private const string GameModeKey = "settings.gameMode";
         private const string VirtualRealityKey = "settings.virtualReality";
+        private const string GraphicsQualityKey = "settings.graphicsQuality";
         private const string NicknameKey = "settings.nickname";
 
         /// <summary>Raised after any setting changes.</summary>
@@ -95,6 +96,17 @@ namespace FlightSimulator.Settings
             }
         }
 
+        /// <summary>How much detail the game is drawn with. A change applies at once, also in a paused match.</summary>
+        public static GraphicsQuality GraphicsQuality
+        {
+            get => (GraphicsQuality)Mathf.Clamp(PlayerPrefs.GetInt(GraphicsQualityKey, (int)GraphicsQuality.High), (int)GraphicsQuality.Low, (int)GraphicsQuality.High);
+            set
+            {
+                PlayerPrefs.SetInt(GraphicsQualityKey, (int)value);
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Who fights whom. Chosen in the main menu and read by a match when it starts.</summary>
         public static GameMode GameMode
         {
@@ -126,7 +138,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.Save();
         }
 
-        /// <summary>Back to the defaults (full volume, vibration on, no easy controls, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission).</summary>
+        /// <summary>Back to the defaults (full volume, vibration on, no easy controls, pitch not inverted, pause on focus loss, no VR, normal difficulty, mission, high graphics quality).</summary>
         public static void ResetToDefaults()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
@@ -137,6 +149,7 @@ namespace FlightSimulator.Settings
             PlayerPrefs.DeleteKey(VirtualRealityKey);
             PlayerPrefs.DeleteKey(DifficultyKey);
             PlayerPrefs.DeleteKey(GameModeKey);
+            PlayerPrefs.DeleteKey(GraphicsQualityKey);
             AudioListener.volume = Volume;
             Changed?.Invoke();
         }
