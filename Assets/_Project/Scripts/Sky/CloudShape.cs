@@ -45,6 +45,14 @@ namespace FlightSimulator.Sky
         /// <summary>Fraction of a cloud's puffs laid along its base, which keeps the base flat.</summary>
         private const float BaseLayer = 0.35f;
 
+        /// <summary>One of the heaps a cloud is made of. The foot is from the middle of its base.</summary>
+        private struct Tower
+        {
+            public Vector3 Foot;
+            public float Height;
+            public float Radius;
+        }
+
         /// <summary>
         /// Scatters <paramref name="count"/> clouds over a square <paramref name="area"/> metres wide,
         /// centred on the origin, with their bases between the two heights of
@@ -82,40 +90,40 @@ namespace FlightSimulator.Sky
 
         /// <summary>
         /// Adds the puffs that draw <paramref name="cloud"/> to <paramref name="puffs"/>: about one
-        /// for every 7 m of radius. A third of them lie along the base, wide and low, so the cloud
-        /// has the flat bottom of a cumulus; the rest fill the dome, smaller towards its edge.
+        /// for every 5 m of radius. A third of them lie along the base, wide and low, so the cloud
+        /// has the flat bottom of a cumulus. The rest pile up in a few towers of different heights, all
+        /// inside the dome of the cloud, with smaller puffs towards their tops.
         /// <paramref name="towardSun"/> is the unit direction to the sun.
         /// </summary>
         public static void AddPuffs(Cloud cloud, System.Random rng, Vector3 towardSun, List<Puff> puffs)
         {
-            int count = Mathf.Clamp(Mathf.RoundToInt(cloud.Radius / 7f), 14, 48);
+            int count = Mathf.Clamp(Mathf.RoundToInt(cloud.Radius / 5f), 24, 72);
             int baseCount = Mathf.RoundToInt(count * BaseLayer);
+            Tower[] towers = MakeTowers(cloud, rng);
 
             for (int i = 0; i < count; i++)
             {
                 float angle = (float)(rng.NextDouble() * Math.PI * 2.0);
                 float spread = (float)Math.Sqrt(rng.NextDouble());
+                var around = new Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle));
                 float size;
-                float distance;
-                float lift;
+                Vector3 offset;
 
                 if (i < baseCount)
                 {
-                    distance = cloud.Radius * 0.75f * spread;
-                    size = cloud.Radius * Lerp(0.55f, 0.75f, (float)rng.NextDouble());
-                    lift = size * 0.3f;
+                    size = cloud.Radius * Lerp(0.45f, 0.65f, (float)rng.NextDouble());
+                    offset = around * (cloud.Radius * 0.75f * spread) + Vector3.up * (size * 0.3f);
                 }
                 else
                 {
-                    distance = cloud.Radius * 0.65f * spread;
-                    float edge = distance / cloud.Radius;
-                    size = cloud.Radius * Lerp(0.4f, 0.65f, (float)rng.NextDouble()) * (0.7f + 0.3f * (1f - edge));
-                    float top = cloud.Height * (float)Math.Sqrt(Math.Max(0f, 1f - edge * edge));
-                    float low = size * 0.3f;
-                    lift = low + Math.Max(0f, top - low) * (float)Math.Pow(rng.NextDouble(), 0.8);
+                    // The first towers are the biggest, and get the most puffs.
+                    Tower tower = towers[(int)(towers.Length * Math.Pow(rng.NextDouble(), 1.4))];
+                    float up = (float)Math.Pow(rng.NextDouble(), 0.7);
+                    size = tower.Radius * Lerp(1.15f, 0.7f, up) * Lerp(0.8f, 1.15f, (float)rng.NextDouble());
+                    float narrowing = (float)Math.Sqrt(1f - 0.8f * up * up);
+                    offset = tower.Foot + around * (tower.Radius * 0.7f * spread * narrowing);
+                    offset.y = Lerp(size * 0.3f, Math.Max(size * 0.3f, tower.Height - size * 0.25f), up);
                 }
-
-                var offset = new Vector3((float)Math.Cos(angle) * distance, lift, (float)Math.Sin(angle) * distance);
 
                 // Seen from the middle of the cloud, a little above its base.
                 Vector3 outward = offset - new Vector3(0f, cloud.Height * 0.4f, 0f);
@@ -125,10 +133,30 @@ namespace FlightSimulator.Sky
                 {
                     Position = cloud.Base + offset,
                     Size = size,
-                    Height01 = Mathf.Clamp01(lift / cloud.Height),
+                    Height01 = Mathf.Clamp01(offset.y / cloud.Height),
                     SunSide = sunSide,
                 });
             }
+        }
+
+        /// <summary>The tallest near the middle and the others around it, as tall as the dome is there.</summary>
+        private static Tower[] MakeTowers(Cloud cloud, System.Random rng)
+        {
+            var towers = new Tower[rng.Next(4, 8)];
+            for (int i = 0; i < towers.Length; i++)
+            {
+                float angle = (float)(rng.NextDouble() * Math.PI * 2.0);
+                float out01 = i == 0 ? 0.15f : Lerp(0.3f, 0.7f, (float)rng.NextDouble());
+                float dome = cloud.Height * (float)Math.Sqrt(1f - out01 * out01);
+                towers[i] = new Tower
+                {
+                    Foot = new Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle)) * (cloud.Radius * out01),
+                    Height = dome * (i == 0 ? 1f : Lerp(0.5f, 1f, (float)rng.NextDouble())),
+                    Radius = cloud.Radius * Lerp(0.52f, 0.36f, out01) * Lerp(0.85f, 1.15f, (float)rng.NextDouble()),
+                };
+            }
+
+            return towers;
         }
 
         /// <summary>
