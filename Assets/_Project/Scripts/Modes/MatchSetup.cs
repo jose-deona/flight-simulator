@@ -9,7 +9,8 @@ namespace FlightSimulator.Modes
 {
     /// <summary>
     /// Gets the scene ready for the chosen <see cref="GameMode"/>, before anything in it starts. The
-    /// mission is the scene as it is, so there it does nothing. In the other modes it takes the target
+    /// mission is the scene as it is, so there it only puts the enemies on the same side, or the pilots
+    /// would shoot down the drones that cross in front of them. In the other modes it takes the target
     /// drones away, puts as many AI pilots as the mode needs, gives every plane its <see cref="Team"/>
     /// and the pilots their lives, and lets each pilot pick its own target.
     ///
@@ -60,8 +61,14 @@ namespace FlightSimulator.Modes
         // scene up in another way can switch this component off first.
         private void Awake()
         {
-            if (!enabled || GameSettings.GameMode == GameMode.Mission)
+            if (!enabled)
             {
+                return;
+            }
+
+            if (GameSettings.GameMode == GameMode.Mission)
+            {
+                SetUpMission();
                 return;
             }
 
@@ -84,6 +91,20 @@ namespace FlightSimulator.Modes
             else
             {
                 SetUpFreeForAll();
+            }
+        }
+
+        /// <summary>The pilots and the drones are one team. The player needs none: a plane without a team has no allies.</summary>
+        private void SetUpMission()
+        {
+            foreach (PlaneAgent pilot in pilots)
+            {
+                Join(pilot.gameObject, PlayerTeam + 1);
+            }
+
+            foreach (GameObject plane in missionOnly)
+            {
+                Join(plane, PlayerTeam + 1);
             }
         }
 
