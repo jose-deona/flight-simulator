@@ -8,9 +8,9 @@ namespace FlightSimulator.AI
     /// Like the player's input and the future ML-Agents pilot, it only fills the
     /// PlaneController's <see cref="PlaneInput"/>: the flight model does not know who flies it.
     ///
-    /// It flies the way a person would with this flight model: it banks towards the next
-    /// waypoint (a banked plane turns on its own), uses the elevator to hold the waypoint's
-    /// height, and moves the throttle to keep a cruise speed.
+    /// It flies the way a person would with this flight model: it works out the direction it wants
+    /// to go in, towards the next waypoint or around a building, rolls until that direction is
+    /// above the cockpit and pulls the stick. The throttle keeps a cruise speed.
     /// </summary>
     [RequireComponent(typeof(PlaneController))]
     public class WaypointPilot : MonoBehaviour
@@ -21,12 +21,15 @@ namespace FlightSimulator.AI
         [Tooltip("Distance (m) at which a waypoint counts as reached and the next one becomes the target.")]
         [SerializeField, Min(1f)] private float arrivalRadius = 120f;
 
-        [Header("Turning")]
-        [Tooltip("Steepest bank used to turn, in degrees.")]
-        [SerializeField, Range(5f, 80f)] private float maxBankAngle = 50f;
+        [Tooltip("The pilot flies along the line between two waypoints, aiming at the point of it this far ahead (m). Shorter sticks closer to the line.")]
+        [SerializeField, Min(10f)] private float aimAhead = 200f;
 
-        [Tooltip("Degrees of bank per degree of heading error, before the limit above.")]
-        [SerializeField, Min(0f)] private float bankPerHeadingError = 1.5f;
+        [Header("Turning")]
+        [Tooltip("How far the stick is pulled at most to turn along the route (0 to 1). To dodge it is pulled all the way.")]
+        [SerializeField, Range(0.1f, 1f)] private float routePull = 0.6f;
+
+        [Tooltip("Degrees off the wanted direction from which the plane rolls all the way into the turn. Closer to it, it levels its wings.")]
+        [SerializeField, Range(1f, 90f)] private float fullBankError = 20f;
 
         [Tooltip("How strongly the stick corrects the bank angle (stick per degree of error).")]
         [SerializeField, Min(0f)] private float rollGain = 0.05f;
@@ -48,14 +51,17 @@ namespace FlightSimulator.AI
         [Tooltip("Seconds of flight ahead the pilot checks for buildings (distance = speed x time).")]
         [SerializeField, Min(0.5f)] private float lookAheadTime = 3f;
 
-        [Tooltip("Angle (degrees) of the side and upward checks, measured from the nose.")]
-        [SerializeField, Range(10f, 80f)] private float avoidCheckAngle = 35f;
-
         [Tooltip("Radius (m) of the checks, roughly the plane's half wingspan plus a margin.")]
         [SerializeField, Min(0.5f)] private float avoidCheckRadius = 10f;
 
-        [Tooltip("Seconds the pilot keeps a chosen escape (left, right or up), so it does not flip between them.")]
-        [SerializeField, Min(0f)] private float avoidCommitTime = 1.5f;
+        [Tooltip("Seconds between two checks.")]
+        [SerializeField, Min(0f)] private float avoidCheckInterval = 0.1f;
+
+        [Tooltip("Radius (m) of the tightest turn the pilot counts on to get around a building.")]
+        [SerializeField, Min(0f)] private float turnRadius = 130f;
+
+        [Tooltip("Seconds the plane takes to roll into that turn.")]
+        [SerializeField, Min(0f)] private float turnDelay = 0.4f;
 
         [Header("Speed")]
         [Tooltip("Forward speed to hold, in m/s. Keep it well above the plane's stall speed.")]
@@ -64,13 +70,29 @@ namespace FlightSimulator.AI
         [Tooltip("Throttle change per m/s of speed error.")]
         [SerializeField, Min(0f)] private float throttleGain = 0.05f;
 
-        /// <summary>Way out chosen when something is ahead.</summary>
-        private enum Escape { None, Left, Right, Up }
+        /// <summary>Most it aims to one side of the nose, in degrees, so that it turns level instead of rolling over the top.</summary>
+        private const float MaxHeadingChange = 70f;
+
+        /// <summary>Degrees off the route that a way out with all the room is worth over one with none.</summary>
+        private const float RoomWeight = 400f;
+
+        /// <summary>Most the stick is pushed, which is little: a pilot rolls and pulls instead.</summary>
+        private const float MaxPush = 0.3f;
+
+        /// <summary>Turns the pilot considers to get around something, in degrees to either side of the nose.</summary>
+        private static readonly float[] DodgeTurns = { 0f, 15f, -15f, 30f, -30f, 50f, -50f, 70f, -70f };
+
+        /// <summary>Climbs the pilot considers to get over something, in degrees, besides the one of the route.</summary>
+        private static readonly float[] DodgeClimbs = { 25f, 50f };
 
         private PlaneController plane;
         private int targetIndex;
-        private Escape escape = Escape.None;
-        private float escapeUntil;
+        private Rigidbody body;
+
+        /// <summary>Direction the pilot is steering to, and whether it is to dodge something instead of along the route.</summary>
+        private Vector3 heading;
+        private bool isDodging;
+        private float nextCheck;
 
         /// <summary>Waypoint the pilot is flying to.</summary>
         public Vector3 Target => circuit.GetPoint(targetIndex);
@@ -88,6 +110,7 @@ namespace FlightSimulator.AI
         private void Awake()
         {
             plane = GetComponent<PlaneController>();
+            body = GetComponent<Rigidbody>();
 
             if (circuit == null || circuit.Count == 0)
             {
@@ -99,6 +122,7 @@ namespace FlightSimulator.AI
         private void Start()
         {
             targetIndex = circuit.Closest(transform.position);
+            heading = transform.forward;
         }
 
         private void Update()
@@ -114,97 +138,168 @@ namespace FlightSimulator.AI
                 targetIndex = circuit.Next(targetIndex);
             }
 
-            UpdateEscape();
+            if (Time.time >= nextCheck)
+            {
+                nextCheck = Time.time + avoidCheckInterval;
+                ChooseHeading();
+            }
 
             PlaneInput input = plane.Input;
-            input.Roll = RollTowardsTarget();
-            input.Pitch = PitchForHeight();
+            SteerTowards(heading, input);
             input.Yaw = 0f;
             input.Throttle = Mathf.Clamp01(input.Throttle + (cruiseSpeed - plane.ForwardSpeed) * throttleGain * Time.deltaTime);
         }
 
-        /// <summary>Banks into the turn: the further the target is to one side, the steeper the bank.</summary>
-        private float RollTowardsTarget()
+        /// <summary>
+        /// Rolls until <paramref name="direction"/> is above the cockpit, where the elevator turns the plane
+        /// best, and pulls. The wings go back to level as the nose gets there.
+        /// </summary>
+        private void SteerTowards(Vector3 direction, PlaneInput input)
         {
-            Vector3 toTarget = Target - transform.position;
-            Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-            Vector3 flatToTarget = Vector3.ProjectOnPlane(toTarget, Vector3.up);
+            float error = Vector3.Angle(transform.forward, direction);
+            Vector3 offNose = Vector3.ProjectOnPlane(direction, transform.forward).normalized;
+            Vector3 wantedUp = Vector3.Slerp(Vector3.up, offNose, error / fullBankError);
 
-            // Positive when the target is to the right.
-            float headingError = Vector3.SignedAngle(flatForward, flatToTarget, Vector3.up);
-            float wantedBank = Mathf.Clamp(headingError * bankPerHeadingError, -maxBankAngle, maxBankAngle);
+            // Positive when the plane has to roll to the left, so the stick goes the other way.
+            float rollError = Vector3.SignedAngle(transform.up, Vector3.ProjectOnPlane(wantedUp, transform.forward), transform.forward);
+            input.Roll = Mathf.Clamp(-rollError * rollGain, -1f, 1f);
 
-            // Dodging an obstacle wins over the route: full bank towards the clear side,
-            // or wings level while climbing over it.
-            if (escape == Escape.Left)
-            {
-                wantedBank = -maxBankAngle;
-            }
-            else if (escape == Escape.Right)
-            {
-                wantedBank = maxBankAngle;
-            }
-            else if (escape == Escape.Up)
-            {
-                wantedBank = 0f;
-            }
-
-            return Mathf.Clamp((wantedBank - BankAngle()) * rollGain, -1f, 1f);
-        }
-
-        /// <summary>Raises or lowers the nose to fly towards the target's height.</summary>
-        private float PitchForHeight()
-        {
-            float heightError = Target.y - transform.position.y;
-            float wantedClimb = transform.position.y < minimumAltitude || escape == Escape.Up
-                ? maxClimbAngle
-                : Mathf.Clamp(heightError * climbPerMetre, -maxClimbAngle, maxClimbAngle);
-
-            float noseAngle = Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
-            return Mathf.Clamp((wantedClimb - noseAngle) * pitchGain, -1f, 1f);
+            // Angle from the nose to the wanted direction along the plane's own up axis.
+            Vector3 local = transform.InverseTransformDirection(direction);
+            float pitchError = Mathf.Atan2(local.y, Mathf.Max(local.z, 0f)) * Mathf.Rad2Deg;
+            float maxPull = isDodging ? 1f : routePull;
+            input.Pitch = Mathf.Clamp(pitchError * pitchGain, -MaxPush, maxPull);
         }
 
         /// <summary>
-        /// Looks ahead for buildings (or anything solid). If the way straight ahead is blocked,
-        /// picks the clearest of left, right and up, and keeps that choice for a moment so the
-        /// plane does not hesitate between two ways out.
+        /// Picks where to go now: along the route if the way is clear, and if not the direction with most room
+        /// to fly, as close as possible to the route and to the one it was already taking.
         /// </summary>
-        private void UpdateEscape()
+        private void ChooseHeading()
         {
-            if (escape != Escape.None && Time.time < escapeUntil)
-            {
-                return;
-            }
-
+            Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            float climb = WantedClimb();
+            Vector3 route = RouteDirection(flatForward, climb);
             float range = Mathf.Max(plane.ForwardSpeed, 1f) * lookAheadTime;
-            if (ClearDistance(transform.forward, range) >= range)
+
+            if (ClearDistance(route, range) >= range)
             {
-                escape = Escape.None;
+                heading = route;
+                isDodging = false;
                 return;
             }
 
-            float left = ClearDistance(Quaternion.AngleAxis(-avoidCheckAngle, Vector3.up) * transform.forward, range);
-            float right = ClearDistance(Quaternion.AngleAxis(avoidCheckAngle, Vector3.up) * transform.forward, range);
-            float up = ClearDistance(Quaternion.AngleAxis(-avoidCheckAngle, transform.right) * transform.forward, range);
+            Vector3 previous = heading;
+            float best = float.MinValue;
+            Consider(climb);
+            foreach (float dodgeClimb in DodgeClimbs)
+            {
+                Consider(dodgeClimb);
+            }
 
-            escape = up >= left && up >= right ? Escape.Up : left >= right ? Escape.Left : Escape.Right;
-            escapeUntil = Time.time + avoidCommitTime;
+            isDodging = true;
+
+            void Consider(float candidateClimb)
+            {
+                foreach (float turn in DodgeTurns)
+                {
+                    Vector3 candidate = Direction(flatForward, turn, candidateClimb);
+
+                    // Room to fly counts most: a direction blocked halfway loses to any clear one.
+                    float score = ClearDistance(candidate, range) / range * RoomWeight
+                        - Vector3.Angle(candidate, route) - Vector3.Angle(candidate, previous) * 0.5f;
+                    if (score > best)
+                    {
+                        best = score;
+                        heading = candidate;
+                    }
+                }
+            }
         }
 
-        /// <summary>How far the plane could fly in <paramref name="direction"/> before hitting something, up to <paramref name="range"/>.</summary>
+        /// <summary>
+        /// Point of the line from the last waypoint to the target that is a little ahead of the plane. Aiming
+        /// at it, and not at the target itself, the plane goes back to the line after a turn, so a route
+        /// along a street stays over the street.
+        /// </summary>
+        private Vector3 PointAhead()
+        {
+            Vector3 from = circuit.GetPoint(targetIndex - 1);
+            Vector3 leg = Target - from;
+            float length = leg.magnitude;
+            if (length < 1f)
+            {
+                return Target;
+            }
+
+            float flown = Vector3.Dot(transform.position - from, leg / length);
+            return from + leg / length * Mathf.Clamp(flown + aimAhead, 0f, length);
+        }
+
+        /// <summary>Direction along the route, no more than <see cref="MaxHeadingChange"/> to one side.</summary>
+        private Vector3 RouteDirection(Vector3 flatForward, float climb)
+        {
+            // Positive when the target is to the right.
+            Vector3 flatToTarget = Vector3.ProjectOnPlane(PointAhead() - transform.position, Vector3.up);
+            float headingError = Vector3.SignedAngle(flatForward, flatToTarget, Vector3.up);
+            return Direction(flatForward, Mathf.Clamp(headingError, -MaxHeadingChange, MaxHeadingChange), climb);
+        }
+
+        /// <summary><paramref name="flatForward"/> turned <paramref name="turn"/> degrees to the right and raised <paramref name="climb"/> degrees.</summary>
+        private static Vector3 Direction(Vector3 flatForward, float turn, float climb)
+        {
+            Vector3 flat = Quaternion.AngleAxis(turn, Vector3.up) * flatForward;
+            return Vector3.RotateTowards(flat, climb >= 0f ? Vector3.up : Vector3.down, Mathf.Abs(climb) * Mathf.Deg2Rad, 0f);
+        }
+
+        /// <summary>Angle of climb (or dive, if negative) that takes the plane to the target's height, in degrees.</summary>
+        private float WantedClimb()
+        {
+            if (transform.position.y < minimumAltitude)
+            {
+                return maxClimbAngle;
+            }
+
+            return Mathf.Clamp((Target.y - transform.position.y) * climbPerMetre, -maxClimbAngle, maxClimbAngle);
+        }
+
+        /// <summary>
+        /// How far the plane could fly if it turned to <paramref name="direction"/> now, up to
+        /// <paramref name="range"/>. It cannot turn on the spot: it goes on as it was for a stretch, longer the
+        /// sharper the turn, and only then flies that way.
+        /// </summary>
         private float ClearDistance(Vector3 direction, float range)
         {
+            Vector3 course = body.linearVelocity.sqrMagnitude > 1f ? body.linearVelocity.normalized : transform.forward;
+            float angle = Vector3.Angle(course, direction);
+            float beforeTurn = angle < 1f
+                ? 0f
+                : turnRadius * Mathf.Tan(angle * 0.5f * Mathf.Deg2Rad) + plane.ForwardSpeed * turnDelay;
+            beforeTurn = Mathf.Min(beforeTurn, range);
+
             // Start in front of the nose so the check never hits the plane itself.
-            Vector3 origin = transform.position + transform.forward * (avoidCheckRadius + 6f);
+            float nose = avoidCheckRadius + 6f;
+            Vector3 position = transform.position;
+            if (beforeTurn > nose)
+            {
+                float straight = FreeDistance(position + course * nose, course, beforeTurn - nose);
+                if (straight < beforeTurn - nose)
+                {
+                    return straight;
+                }
+
+                return beforeTurn + FreeDistance(position + course * beforeTurn, direction, range - beforeTurn);
+            }
+
+            return FreeDistance(position + course * nose, direction, range);
+        }
+
+        /// <summary>Distance from <paramref name="origin"/> to the first solid thing in <paramref name="direction"/>, up to <paramref name="range"/>.</summary>
+        private float FreeDistance(Vector3 origin, Vector3 direction, float range)
+        {
             return Physics.SphereCast(origin, avoidCheckRadius, direction, out RaycastHit hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? hit.distance
                 : range;
-        }
-
-        /// <summary>Bank angle in degrees: positive with the right wing down.</summary>
-        private float BankAngle()
-        {
-            return Mathf.Asin(Mathf.Clamp(-transform.right.y, -1f, 1f)) * Mathf.Rad2Deg;
         }
 
         private void OnDrawGizmosSelected()

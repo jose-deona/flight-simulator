@@ -498,8 +498,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlightSimulator.AI.WaypointPilot
   circuit: {fileID: 0}
   arrivalRadius: 120
-  maxBankAngle: 50
-  bankPerHeadingError: 1.5
   rollGain: 0.05
   maxClimbAngle: 15
   climbPerMetre: 0.2
