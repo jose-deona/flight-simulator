@@ -1,0 +1,27 @@
+{
+    "name": "FlightSimulator",
+    "rootNamespace": "FlightSimulator",
+    "references": [
+        "Unity.Cinemachine",
+        "Unity.Collections",
+        "Unity.InferenceEngine",
+        "Unity.InputSystem",
+        "Unity.ML-Agents",
+        "Unity.Netcode.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.Services.Authentication",
+        "Unity.Services.Core",
+        "Unity.Services.Multiplayer",
+        "Unity.XR.Management"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
