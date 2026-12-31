@@ -1,6 +1,7 @@
 using System;
 using FlightSimulator.Game;
 using FlightSimulator.Settings;
+using FlightSimulator.Web;
 using FlightSimulator.XR;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,8 +64,13 @@ namespace FlightSimulator.UI
             menu.Add(panel.Q<Button>("option-vibration"), () => GameSettings.Vibration = !GameSettings.Vibration, _ => GameSettings.Vibration = !GameSettings.Vibration);
             menu.Add(panel.Q<Button>("option-invert-pitch"), () => GameSettings.InvertPitch = !GameSettings.InvertPitch, _ => GameSettings.InvertPitch = !GameSettings.InvertPitch);
             menu.Add(panel.Q<Button>("option-pause-on-focus-loss"), () => GameSettings.PauseOnFocusLoss = !GameSettings.PauseOnFocusLoss, _ => GameSettings.PauseOnFocusLoss = !GameSettings.PauseOnFocusLoss);
-            menu.Add(panel.Q<Button>("option-vr"), () => GameSettings.VirtualReality = !GameSettings.VirtualReality, _ => GameSettings.VirtualReality = !GameSettings.VirtualReality);
+            Button headset = panel.Q<Button>("option-vr");
+            menu.Add(headset, () => GameSettings.VirtualReality = !GameSettings.VirtualReality, _ => GameSettings.VirtualReality = !GameSettings.VirtualReality);
             menu.Add(panel.Q<Button>("options-back-button"), Close);
+
+            // The headset goes through OpenXR, which a web page cannot reach. The menu skips disabled buttons.
+            headset.SetEnabled(!Browser.IsPage);
+            headset.style.display = Browser.IsPage ? DisplayStyle.None : DisplayStyle.Flex;
 
             cancel = new InputAction("Cancel", InputActionType.Button);
             cancel.AddBinding("<Gamepad>/buttonEast");
