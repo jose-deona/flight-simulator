@@ -22,8 +22,8 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 <table>
   <tr>
-    <td><img src="Docs/showcase-cockpit.gif" alt="An enemy in the target box of the head-up display, seen from the cockpit"></td>
-    <td><img src="Docs/showcase-city.gif" alt="A low turn between the towers of the city"></td>
+    <td><img src="Docs/showcase-cockpit.gif" alt="Locking an enemy in the head-up display and shooting it down with a missile, seen from the cockpit"></td>
+    <td><img src="Docs/showcase-city.gif" alt="Flying low between the towers of the city at sunset"></td>
   </tr>
 </table>
 
