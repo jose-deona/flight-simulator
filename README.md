@@ -307,6 +307,7 @@ A web page has to be opened from a web server, not from the folder. **Build And 
 What changes in a browser, all of it behind `Browser.IsPage`:
 
 - **Esc gives the mouse back**, whatever the game does. The mouse only flies the plane with the [easy controls](#easy-controls): then `PlayerPlaneInput` notices, and `MatchManager` pauses the match.
+- **There is no VR headset option**, because VR goes through OpenXR, which is only in the Windows version.
 - **There is no Quit**, as a page is closed from the browser. No key of the game uses Ctrl either: with W it closes the tab.
 - **It connects through web sockets**, the only way a page can. Relay joins them with the players that connect in the usual way.
 - **The controller has no adaptive triggers, lightbar or rumble**, because the game talks to the DualSense in a way browsers do not allow.
