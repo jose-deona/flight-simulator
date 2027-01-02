@@ -17,6 +17,13 @@ namespace FlightSimulator.Flight
         [Tooltip("Throttle when the scene starts.")]
         [SerializeField, Range(0f, 1f)] private float startThrottle = 0.6f;
 
+        /// <summary>Starts the plane stopped on the ground, with the engine idling, instead of flying.</summary>
+        public void StartStopped()
+        {
+            startSpeed = 0f;
+            startThrottle = 0f;
+        }
+
         // Start runs after every Awake, so this wins over the throttle set by the input scripts.
         private void Start()
         {

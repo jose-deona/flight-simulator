@@ -378,6 +378,69 @@
     display: flex;
 }
 
+/* Free flight (FreeFlightHud): its own parts instead of the ones about the combat. */
+.free-flight-only {
+    display: none;
+}
+
+.hud--free-flight .free-flight-only {
+    display: flex;
+}
+
+.hud--free-flight .combat-only {
+    display: none;
+}
+
+/* What to do next. */
+.flight-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 20%;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    font-size: 30px;
+    color: rgb(255, 255, 255);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* The mark of a landing. */
+.landing-report {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24%;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    font-size: 60px;
+    color: rgb(120, 255, 170);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Where the way down starts. Positioned from code, and at the edge of the screen when it is out of it. */
+.way-mark {
+    display: none;
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+}
+
+.way-mark--visible {
+    display: flex;
+}
+
+.way-label {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    font-size: 18px;
+    color: rgb(120, 255, 170);
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
 /* Cockpit view: the instruments on the dashboard already show these, so the HUD hides them. */
 .hud--cockpit .readout--on-instruments {
     display: none;

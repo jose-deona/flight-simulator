@@ -311,14 +311,19 @@ namespace FlightSimulator.UI
             Hide();
         }
 
-        /// <summary>Two lines: time, enemies and lives, then the mode and the difficulty, and the score and city seed when the scene has them.</summary>
+        /// <summary>Two lines: time, enemies and lives, then the mode and the difficulty, and the score and city seed when the scene has them. In a free flight, the landings.</summary>
         private string StatusText(MatchManager pausedMatch)
         {
             int seconds = Mathf.FloorToInt(pausedMatch.MatchTime);
+            string world = city != null ? $"      CITY {city.Seed}" : "";
             if (pausedMatch.IsShared)
             {
-                string world = city != null ? $"      CITY {city.Seed}" : "";
                 return $"TIME {seconds / 60}:{seconds % 60:00}{world}\nTHE OTHERS KEEP FLYING";
+            }
+
+            if (pausedMatch.Player != null && pausedMatch.Player.TryGetComponent(out LandingJudge landings))
+            {
+                return $"TIME {seconds / 60}:{seconds % 60:00}      LANDINGS {landings.Landings}      BEST {landings.Best}\n{GameModeText.Title(pausedMatch.Mode)}{world}";
             }
 
             string line = $"TIME {seconds / 60}:{seconds % 60:00}      ENEMIES {pausedMatch.EnemiesLeft}/{pausedMatch.EnemyCount}";
@@ -333,12 +338,7 @@ namespace FlightSimulator.UI
                 second += $"      SCORE {score.Score}";
             }
 
-            if (city != null)
-            {
-                second += $"      CITY {city.Seed}";
-            }
-
-            return line + "\n" + second;
+            return line + "\n" + second + world;
         }
 
         private void Hide()

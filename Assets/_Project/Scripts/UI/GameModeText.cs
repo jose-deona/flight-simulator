@@ -12,6 +12,7 @@ namespace FlightSimulator.UI
             {
                 GameMode.Teams => "TEAM BATTLE",
                 GameMode.FreeForAll => "FREE FOR ALL",
+                GameMode.FreeFlight => "FREE FLIGHT",
                 _ => "MISSION",
             };
         }
@@ -23,6 +24,7 @@ namespace FlightSimulator.UI
             {
                 GameMode.Teams => "You and your wingmen against another team of AI pilots",
                 GameMode.FreeForAll => "Everyone against everyone. Be the last one flying",
+                GameMode.FreeFlight => "Nobody to fight. Take off, fly over the city and come back to land",
                 _ => "Shoot down every enemy over the city before you run out of lives",
             };
         }

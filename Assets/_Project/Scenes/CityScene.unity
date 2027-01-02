@@ -499,6 +499,7 @@ MonoBehaviour:
   landMaterial: {fileID: 2100000, guid: f03c8663a37445c482cb698dd920d1d4, type: 2}
   sidewalkMaterial: {fileID: 2100000, guid: 583f0b6f1b1c436aa8cacefb0a53aca2, type: 2}
   parkMaterial: {fileID: 2100000, guid: 7e017ddbd0164ebab1744d5d16a615c5, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 79dabdc3b87742c3b1430e4b180b60ae, type: 2}
 --- !u!1 &1400000000
 GameObject:
   m_ObjectHideFlags: 0

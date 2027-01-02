@@ -40,6 +40,10 @@ namespace FlightSimulator.Model
         /// <summary>The builder's output, made on first use. It never changes, so it is built once.</summary>
         private static List<MeshPart> parts;
 
+        /// <summary>For the parts that other components add to the plane, such as the landing gear.</summary>
+        public Material Metal => metal;
+        public Material Dark => dark;
+
         private void Awake()
         {
             parts ??= PlaneMeshBuilder.Build();

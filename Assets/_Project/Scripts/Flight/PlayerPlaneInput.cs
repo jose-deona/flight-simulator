@@ -41,6 +41,9 @@ namespace FlightSimulator.Flight
         /// <summary>The easy controls while they are flying the plane, or null.</summary>
         public AimControls Aim => isActiveAndEnabled && scheme == aim && aim != null && aim.IsPointing ? aim : null;
 
+        /// <summary>The runway where the easy controls land the plane by themselves, or null.</summary>
+        public City.Runway Runway { get; set; }
+
         /// <summary>True when the browser has given the mouse back to the player, as it does with Esc, so nobody is flying the plane. Always false out of one.</summary>
         public bool HasLostMouse => Browser.IsPage && isActiveAndEnabled && controls != null && scheme == aim && Cursor.lockState != CursorLockMode.Locked;
 
@@ -85,6 +88,7 @@ namespace FlightSimulator.Flight
 
         private void Update()
         {
+            aim.Runway = Runway;
             scheme.Fly(plane.Input, Time.deltaTime);
 
             if (Browser.IsPage && scheme == aim && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)

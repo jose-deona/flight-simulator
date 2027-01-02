@@ -62,6 +62,9 @@ namespace FlightSimulator.City
         [SerializeField] private Material sidewalkMaterial;
         [SerializeField] private Material parkMaterial;
 
+        [Tooltip("Lights of the runway: additive, coloured by the vertices. Without it the runway has no lights.")]
+        [SerializeField] private Material glowMaterial;
+
         [Header("Windows")]
         [Tooltip("Fraction of windows with the light on.")]
         [SerializeField, Range(0f, 1f)] private float litWindowFraction = 0.25f;
@@ -179,7 +182,7 @@ namespace FlightSimulator.City
                 group.Build();
             }
 
-            ground.Build(CitySize, groundMaterial, landMaterial, roofMaterial);
+            ground.Build(CitySize, groundMaterial, landMaterial, roofMaterial, glowMaterial);
             WindowLight = windowLight;
         }
 

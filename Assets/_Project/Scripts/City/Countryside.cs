@@ -4,7 +4,8 @@ namespace FlightSimulator.City
 {
     /// <summary>
     /// What the land around the city is like at each point: how high it is, its colour and where the woods
-    /// are. It is flat around the city, where the fighting is, and has hills on the horizon.
+    /// are. It is flat around the city, where the fighting is, and has hills on the horizon. Around the
+    /// <see cref="Runway"/> there is only short grass.
     /// Points are in metres from the centre of the city.
     /// </summary>
     public sealed class Countryside
@@ -27,6 +28,7 @@ namespace FlightSimulator.City
 
         private static readonly Color Woods = new Color(0.07f, 0.11f, 0.04f);
         private static readonly Color Road = new Color(0.2f, 0.2f, 0.2f);
+        private static readonly Color ShortGrass = new Color(0.19f, 0.26f, 0.1f);
         private static readonly Color HillGrass = new Color(0.16f, 0.2f, 0.08f);
         private static readonly Color Rock = new Color(0.33f, 0.31f, 0.26f);
         private static readonly Color[] Fields =
@@ -60,7 +62,7 @@ namespace FlightSimulator.City
                 * Mathf.Lerp(MinHillHeight, MaxHillHeight, shape * shape * 1.6f);
         }
 
-        public bool IsWood(float x, float z) => WoodAt(x, z) > WoodThreshold && !IsRoad(x, z, 20f);
+        public bool IsWood(float x, float z) => WoodAt(x, z) > WoodThreshold && !IsRoad(x, z, 20f) && Runway.ClearingAt(x, z) <= 0f;
 
         public Color ColorAt(float x, float z)
         {
@@ -79,6 +81,7 @@ namespace FlightSimulator.City
 
             Color color = FieldAt(x, z) * Mathf.Lerp(0.8f, 1.2f, tone);
             color = Color.Lerp(color, Woods, (WoodAt(x, z) - WoodThreshold) * 14f);
+            color = Color.Lerp(color, ShortGrass * Mathf.Lerp(0.9f, 1.1f, tone), Runway.ClearingAt(x, z));
             return Color.Lerp(color, hill, height / FieldsTop);
         }
 

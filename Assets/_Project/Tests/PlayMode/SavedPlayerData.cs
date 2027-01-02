@@ -33,6 +33,9 @@ namespace FlightSimulator.Tests
                     scores[key] = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : null;
                 }
             }
+
+            string landing = LandingJudge.BestLandingKey;
+            scores[landing] = PlayerPrefs.HasKey(landing) ? PlayerPrefs.GetInt(landing) : null;
         }
 
         public void Restore()

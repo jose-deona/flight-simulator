@@ -20,8 +20,11 @@ namespace FlightSimulator.Flight
         private Rigidbody body;
         private IFlightModel flight;
 
-        /// <summary>Colliders the plane is touching right now (runway, ground, buildings...).</summary>
-        private readonly HashSet<Collider> contacts = new HashSet<Collider>();
+        /// <summary>
+        /// Colliders the plane is touching right now (runway, ground, buildings...), once for each part of the plane that
+        /// touches them: with one wheel in the air the other two are still on the ground.
+        /// </summary>
+        private readonly List<Collider> contacts = new List<Collider>();
 
         /// <summary>Commands for this frame. Written by the pilot (player or AI).</summary>
         public PlaneInput Input => input;
@@ -77,8 +80,13 @@ namespace FlightSimulator.Flight
         {
             get
             {
+                if (HasWheelsOnGround)
+                {
+                    return true;
+                }
+
                 // A collider destroyed or switched off while touching never sends an exit.
-                contacts.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+                contacts.RemoveAll(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
                 return contacts.Count > 0;
             }
         }
@@ -91,6 +99,13 @@ namespace FlightSimulator.Flight
         /// Never true on the ground, where being slow is normal (before take-off or after landing).
         /// </summary>
         public bool IsStalled => flight != null && flight.IsStalled;
+
+        /// <summary>
+        /// Set by the landing gear while its wheels are on the ground, or a hand above it: a small bounce does not count
+        /// as flying, or the flight computer would move the nose of a plane that is almost stopped. Meanwhile the gear
+        /// turns the plane, and not the flight model.
+        /// </summary>
+        public bool HasWheelsOnGround { get; set; }
 
         private void Awake()
         {
@@ -127,6 +142,8 @@ namespace FlightSimulator.Flight
 
         public void OnRespawn()
         {
+            // The parts that broke off in the crash never said that they stopped touching.
+            contacts.Clear();
             flight.Reset();
         }
 

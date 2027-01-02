@@ -404,7 +404,7 @@ namespace FlightSimulator.Cockpit
 
             string missiles = data.HasMissiles ? $"MSL {data.Missiles}" : "MSL -";
             string flares = data.HasFlares ? $"FLR {data.Flares}" : "FLR -";
-            string gun = data.GunOverheated ? "GUN OVHT" : data.GunHeat >= 0.75f ? "GUN HOT" : "GUN";
+            string gun = !data.HasGun ? "GUN -" : data.GunOverheated ? "GUN OVHT" : data.GunHeat >= 0.75f ? "GUN HOT" : "GUN";
             SetText(weaponsLabel, $"{missiles}\n{flares}\n{gun}");
             PlaceTopLeft(weaponsLabel, Degrees(WeaponsPlace.x, WeaponsPlace.y));
         }

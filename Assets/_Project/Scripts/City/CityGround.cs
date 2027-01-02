@@ -5,8 +5,8 @@ using UnityEngine.Rendering;
 namespace FlightSimulator.City
 {
     /// <summary>
-    /// Everything under and around the buildings: the streets, the blocks, the trees and the
-    /// <see cref="Countryside"/>. Made by the CityGenerator, which adds the blocks one by one with
+    /// Everything under and around the buildings: the streets, the blocks, the trees, the
+    /// <see cref="Countryside"/> and the <see cref="Runway"/>. Made by the CityGenerator, which adds the blocks one by one with
     /// <see cref="AddBlock"/> and then calls <see cref="Build"/>.
     /// The ground is solid, hills included. It is drawn in three pieces, one inside the other: the streets, the
     /// fields near the city and, with less detail, the land up to the horizon.
@@ -82,14 +82,18 @@ namespace FlightSimulator.City
         /// <param name="citySize">Side of the square of blocks, in metres.</param>
         /// <param name="streetMaterial">Needs emission, for the street lamps, and a metallic map.</param>
         /// <param name="landMaterial">Needs a detail map, for the grain.</param>
-        public void Build(float citySize, Material streetMaterial, Material landMaterial, Material leavesMaterial)
+        /// <param name="glowMaterial">For the lights of the runway. Without it there are none.</param>
+        public void Build(float citySize, Material streetMaterial, Material landMaterial, Material leavesMaterial, Material glowMaterial)
         {
             float cityHalf = citySize / 2f + streetWidth;
             CreateStreets(cityHalf, citySize, streetMaterial);
 
             Texture2D grain = Grain();
-            CreateLand("Fields", FieldsHalfSize, cityHalf, 480f, FieldsTextureSize, landMaterial, grain, null);
+            CreateLand("Fields", FieldsHalfSize, cityHalf, 480f, FieldsTextureSize, landMaterial, grain, null, Runway.Area);
             CreateLand("Land", LandHalfSize, FieldsHalfSize, 140f, LandTextureSize, landMaterial, grain, countryside.HeightAt);
+
+            // Copied from the streets of this city, which already have the map of a surface without metal.
+            Runway.Create(parent, random, streets, glowMaterial, assets);
 
             PlantWoods(cityHalf);
             Material leaves = Copy(leavesMaterial, GroundTextures.Leaves(random));
@@ -136,7 +140,7 @@ namespace FlightSimulator.City
         }
 
         private void CreateLand(string name, float halfSize, float halfHole, float spacing, int textureSize, Material material,
-                                Texture2D grain, System.Func<float, float, float> heightAt)
+                                Texture2D grain, System.Func<float, float, float> heightAt, Rect? gap = null)
         {
             var pixels = new Color32[textureSize * textureSize];
             float metresPerPixel = 2f * halfSize / textureSize;
@@ -162,18 +166,29 @@ namespace FlightSimulator.City
             copy.SetTexture("_DetailAlbedoMap", grain);
             copy.SetTextureScale("_DetailAlbedoMap", Vector2.one * Mathf.Round(2f * halfSize / GrainSize));
 
-            Mesh mesh = LandMesh.Build(name, halfSize, halfHole, spacing,
-                (x, z) => new Vector2(x + halfSize, z + halfSize) / (2f * halfSize), heightAt);
-            CreateGround(mesh, copy);
+            Vector2 UvAt(float x, float z) => new Vector2(x + halfSize, z + halfSize) / (2f * halfSize);
+            Mesh solid = LandMesh.Build(name, halfSize, halfHole, spacing, UvAt, heightAt);
+            Mesh visible = gap.HasValue ? LandMesh.Build(name, halfSize, halfHole, spacing, UvAt, heightAt, gap) : solid;
+            CreateGround(visible, copy, solid);
         }
 
-        private void CreateGround(Mesh mesh, Material material)
+        /// <param name="solid">What planes and rubble hit, when it is not the same as what is drawn.</param>
+        private void CreateGround(Mesh mesh, Material material, Mesh solid = null)
         {
             assets.Add(mesh);
+            if (solid == null)
+            {
+                solid = mesh;
+            }
+            else if (solid != mesh)
+            {
+                assets.Add(solid);
+            }
+
             var go = new GameObject(mesh.name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            go.AddComponent<MeshCollider>().sharedMesh = solid;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;

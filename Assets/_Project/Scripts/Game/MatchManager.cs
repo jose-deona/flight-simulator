@@ -18,7 +18,8 @@ namespace FlightSimulator.Game
     /// (<see cref="Retry"/>, <see cref="GoToMainMenu"/>), so every screen that offers those buttons
     /// puts time back to normal before the scene changes. In a match shared with other players
     /// (<see cref="IsShared"/>) pausing only opens the menu, as time belongs to everyone, and the result
-    /// comes from outside (<see cref="EndShared"/>).
+    /// comes from outside (<see cref="EndShared"/>). A free flight has no enemies and no last life, so it goes on
+    /// until the player leaves.
     /// </summary>
     public class MatchManager : MonoBehaviour
     {
@@ -151,7 +152,7 @@ namespace FlightSimulator.Game
             }
 
             EnemiesLeft = EnemyCount;
-            if (enemies.Count == 0 && !IsShared)
+            if (enemies.Count == 0 && !IsShared && Mode != GameMode.FreeFlight)
             {
                 Debug.LogWarning($"{name}: no Enemy in the scene, so the match cannot be won.", this);
             }

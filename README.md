@@ -13,7 +13,8 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 - **Real controls, or easy ones.** The stick pitches and rolls the plane, as in a real fighter. For anyone who has never flown, one option lets them point with the mouse or the stick and the plane flies there. See [Easy controls](#easy-controls).
 - **A real flight model.** Lift, drag and the stall come from the angle of attack and the air density, and the fly-by-wire turns the stick into g, up to 9 g. A hard turn bleeds speed, and the fighter's energy-manoeuvrability diagram was checked by flying the model itself. See [Architecture](#architecture).
 - **Enemy pilots trained with ML-Agents.** They learned through a curriculum and then by self-play duels against earlier versions of themselves, and the three difficulties fly snapshots of that training. See [Training the AI](#training-the-ai) and [Difficulty](#difficulty).
-- **Three game modes.** A mission alone against everyone, a three against three team battle with AI wingmen, and a free for all where the AI pilots fight each other too. See [Game modes](#game-modes).
+- **Four game modes.** A mission alone against everyone, a three against three team battle with AI wingmen, a free for all where the AI pilots fight each other too, and a free flight with nobody to fight. See [Game modes](#game-modes).
+- **Take-offs and landings.** In the free flight the plane starts on a runway next to the city, with its wheels, brakes and lights, and every landing gets a mark. See [Free flight](#free-flight).
 - **A procedural, destructible city.** Every match and every retry builds a different city from a random seed, at a random time of day, and a crash or a missile brings a building down. See [Playing a match](#playing-a-match).
 - **A fighter cockpit with a head-up display at infinity.** The flight path marker, pitch ladder and target box are projected on the glass and stay on the world behind it, and the pilot can look around and padlock a target. See [The cockpit view](#the-cockpit-view).
 - **Online from home.** One player creates a game, the others join with a six-character code and a nickname, and everyone takes off at once over the same city. There is no server to rent and no port to open. They fight each other or team up against the AI, with lives, a scoreboard and a winner. See [Playing online](#playing-online).
@@ -39,7 +40,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 | Throttle down and up (held at idle, down opens the air brake) | L2 / R2 | Z / Shift |
 | Gun | Square | Space |
 | Missile (once locked) | Circle | F |
-| Flares (they also go off on their own) | Cross | X |
+| Flares (they also go off on their own). In a free flight, landing gear | Cross | X |
 | Rudder | L1 / R1 | Q / E |
 | Look around | Right stick | Arrows, or the mouse with the right button held in the cockpit |
 | Padlock the target (with a VR headset, recentre the view) | R3 | C |
@@ -48,7 +49,7 @@ Final project for Programming Paradigms and Techniques at ICAI, Universidad Pont
 
 The game starts without aids. With **Easy controls** on in the Options, the left stick, the mouse or W / A / S / D point where to fly and the plane goes there, L2 / R2 (or Z / Shift) fly slower and faster, and the mouse buttons shoot: the left one the gun, the right one the missile. See [Easy controls](#easy-controls).
 
-In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle or a free for all. To fly with friends, pick **Play online**.
+In the mission, shoot down the two trained pilots and the five drones before your three lives run out. **Mode**, in the main menu, changes to a team battle, a free for all or a [free flight](#free-flight), with nobody to fight. To fly with friends, pick **Play online**.
 
 ## Requirements
 
@@ -198,7 +199,7 @@ The walls are drawn in code too. Each `BuildingTemplate` says how its kind of bu
 
 ![The city in the afternoon and at dusk, the plane from close and one of the streets](Docs/city-buildings.jpg)
 
-What is under and around the buildings is made by `CityGround`, in code as well. `GroundTextures` draws the streets with their lanes and zebra crossings, the pavements and the parks. `Countryside` says what the land is like at each point: fields and woods around the city, flat as far as the fighting goes, and from 3.7 km on hills that rise to the horizon. `LandMesh` turns it into three pieces of ground, one inside the other, with less detail the further away. All of it is solid, so a plane can crash into a hill. `TreeField` draws about ten thousand trees, along the streets, in the parks and in the woods, as one mesh for each square of land. The trees are only for show: planes go through them. At dusk the street lamps come on with the windows.
+What is under and around the buildings is made by `CityGround`, in code as well. `GroundTextures` draws the streets with their lanes and zebra crossings, the pavements and the parks. `Countryside` says what the land is like at each point: fields and woods around the city, short grass around the [runway](#free-flight), flat as far as the fighting goes, and from 3.7 km on hills that rise to the horizon. `LandMesh` turns it into three pieces of ground, one inside the other, with less detail the further away. All of it is solid, so a plane can crash into a hill. `TreeField` draws about ten thousand trees, along the streets, in the parks and in the woods, as one mesh for each square of land. The trees are only for show: planes go through them. At dusk the street lamps come on with the windows.
 
 The buildings are drawn together, not one by one: `BuildingGroup` holds a single mesh for every 3 x 3 blocks, and a building that falls is taken out of it with everything on its roof. Drawing hundreds of separate buildings took about half of each frame in a browser.
 
@@ -321,13 +322,26 @@ What changes in a browser, all of it behind `Browser.IsPage`:
 | Mission | the player, two trained pilots and five target drones | everyone, for the player; the pilots only go after the player |
 | Team battle | the player and two AI wingmen against three AI pilots | the other team |
 | Free for all | the player and five AI pilots | everyone |
+| [Free flight](#free-flight) | only the player | nobody |
 
-In every mode the player has three lives. In the mission the enemies have one. In the other two modes every AI pilot, wingmen included, has two: the first time it goes down it comes back where it started three seconds later, so the battles last longer. The enemies on the HUD count every life, so three rivals are `6/6`, and each time the player brings one down gives points. The match is won when every enemy is down for good, whoever did it, and lost when the player's lives run out, even with wingmen still flying. Only the player's own kills give points.
+In every mode with enemies the player has three lives. In the mission the enemies have one. In the team battle and the free for all every AI pilot, wingmen included, has two: the first time it goes down it comes back where it started three seconds later, so the battles last longer. The enemies on the HUD count every life, so three rivals are `6/6`, and each time the player brings one down gives points. The match is won when every enemy is down for good, whoever did it, and lost when the player's lives run out, even with wingmen still flying. Only the player's own kills give points.
 
 - **Teams.** `Team` puts a number on a plane, and planes with the same number are allies: bullets and missiles do not hurt them and the target lock skips them. Crashing into one still hurts. In the mission the trained pilots and the drones are one team, so the pilots do not shoot down the drones that cross in front of them. A plane with no `Team`, as the player in the mission and the planes in training, has no allies.
 - **Choosing a target.** The brain knows how to fight one plane at a time, so it did not need more training: `TargetPicker` gives it one. It takes the closest rival, prefers one that is aiming at it, and avoids one that an ally is already after. It looks again every second and as soon as the target goes down, and changes only to a clearly better one.
-- **Setting up the scene.** `MatchSetup`, on the `Match` object of `CityScene`, runs before anything else starts. In the mission it only puts the enemies on the same team. In the other modes it takes the drones away, copies the pilots it needs and places them. How many planes there are, how many lives the pilots have (**Pilot Lives**) and where they start are set there. The lives are the same `PlaneLives` the player has, as `PlayerLives`.
+- **Setting up the scene.** `MatchSetup`, on the `Match` object of `CityScene`, runs before anything else starts. In the mission it only puts the enemies on the same team. In the modes with more pilots it takes the drones away, copies the pilots it needs and places them. In a free flight it takes everyone away. How many planes there are, how many lives the pilots have (**Pilot Lives**) and where they start are set there. The lives are the same `PlaneLives` the player has, as `PlayerLives`.
 - **Telling them apart.** Wingmen carry a blue tag with their name and distance, in both views, and are blue on the minimap (`AlliesHud`, `MinimapHud`).
+
+### Free flight
+
+Nobody to fight and no weapons: the plane waits stopped on the runway next to the city, takes off, flies for as long as the player wants and comes back to land. It is also a calm first flight for anyone new, or for trying a VR headset. One line on the screen says what to do next. A crash takes the plane back to the start, as many times as it takes.
+
+![The plane waiting on the runway, its landing gear, the runway next to the city and the gates that show the way down](Docs/free-flight.jpg)
+
+- **The runway.** `Runway` is 1600 m long, in the fields to the south-east, and can be used both ways. It is always there, whatever the mode. `RunwayTexture` paints the asphalt and `RunwayLights` lights it. The four lamps to the left of the touchdown work as on a real runway: two red and two white is the right height, more red is too low and more white too high.
+- **The landing gear.** `LandingGear` is added to the plane only in this mode, so the planes that fight fly as before. It goes up and down with the button of the flares, rolls without sliding sideways, steers with the rudder or the stick and brakes with the same button as the air brake. With the gear up, the plane lands on its belly and goes back to the start.
+- **The way down.** `LandingApproach` has the maths: a path of 3.5 degrees that the plane leaves over the last metres to level off. In the air it is drawn as gates to fly through, and a mark on the screen shows where it starts.
+- **The mark.** When the plane stops, `LandingJudge` gives the landing up to 100 points: 40 for how softly it touched down, 30 for how close to the middle and 30 for how close to the marks. The best one is kept.
+- **With the easy controls** the gear moves on its own, and the plane lands by itself when it flies towards the runway on the way down and the player lets go. Moving the stick or the mouse, or asking for more speed, takes it back.
 
 ### Difficulty
 
@@ -459,6 +473,7 @@ The flight physics and the rules of the match are checked by tests made with Uni
 | `FlightTests` | the real fighter flies straight and level, climbs, turns, speeds up, brakes, stalls and recovers, and never goes past its g and angle-of-attack limits; the drones' simple model flies and stalls too |
 | `CombatTests`, `DamageTests` | health, teams, the gun, target lock, missiles and the reload of the stock |
 | `MatchTests` | victory and game over, lives and respawn, the pause, matches shared online, the score and the best score of each difficulty |
+| `LandingTests`, `FreeFlightTests` | the way down to the runway and the mark of a landing; a whole free flight: taking off, steering, braking, landing with the easy controls from both sides, on its belly, and crashing |
 | `OnlineTests` | how the plane of another player is drawn from late or lost states, and what travels in each one |
 | `SettingsTests`, `SavedSettingsTests` | the options, the nicknames and the seed of the world |
 | `SceneTests` | the main menu and the mission open without errors, the same seed builds the same city, and only the buildings the player brings down give points |

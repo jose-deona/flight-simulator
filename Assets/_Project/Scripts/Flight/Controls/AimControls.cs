@@ -9,7 +9,8 @@ namespace FlightSimulator.Flight
     /// by the mouse or set by the stick, which goes back to level flight when let go. The rest is on its own:
     /// the bank and the g (<see cref="AimSteering"/>), staying clear of the ground and the buildings
     /// (<see cref="SafeCourse"/>), the speed, a little help to hit a target close to the aim, and the flares
-    /// when a missile gets near.
+    /// when a missile gets near. With a <see cref="Runway"/> to land on, it also comes down to it, touches down and
+    /// brakes, when the player flies towards it and lets go.
     ///
     /// It writes the same <see cref="PlaneInput"/> as every other pilot, so the plane flies under the same physics.
     /// </summary>
@@ -45,6 +46,21 @@ namespace FlightSimulator.Flight
         private const float FlareInterval = 1.6f;
         private const float FlarePress = 0.2f;
 
+        /// <summary>Landing on its own: how close to the heading of the runway the player has to point, in degrees.</summary>
+        private const float LandingAimAngle = 35f;
+
+        /// <summary>Mouse movement in a frame, in pixels, that takes the plane back from the landing, and for how many seconds.</summary>
+        private const float TakeOverPixels = 15f;
+        private const float TakeOverTime = 3f;
+
+        /// <summary>Height of the wheels, in metres, at which it takes the power off.</summary>
+        private const float CutHeight = 5f;
+
+        /// <summary>Steering along the middle of the runway: share of the rudder for each metre and each degree off it.</summary>
+        private const float SteerPerMetre = 0.04f;
+        private const float SteerPerDegree = 0.06f;
+        private const float StoppedSpeed = 0.5f;
+
         private readonly PlaneController plane;
         private readonly Rigidbody body;
         private readonly FlightActions actions;
@@ -61,10 +77,18 @@ namespace FlightSimulator.Flight
         private bool mouseInUse;
         private Vector2 stick;
         private float noseShare;
+        private LandingApproach landing;
         private float nextFlares;
+        private float takenOverUntil;
 
         /// <summary>Where the player points, as a direction in the world. It means something while <see cref="IsPointing"/>.</summary>
         public Vector3 Aim { get; private set; }
+
+        /// <summary>Where to land on its own, or null.</summary>
+        public City.Runway Runway { get; set; }
+
+        /// <summary>True from the way down to the runway until the plane stops, while the player does not take over.</summary>
+        public bool IsLanding { get; private set; }
 
         /// <summary>True while the plane flies after the aim: not on the runway, nor crashed.</summary>
         public bool IsPointing => started && plane.enabled;
@@ -85,6 +109,12 @@ namespace FlightSimulator.Flight
 
         public void Reset()
         {
+            IsLanding = false;
+            LetGo();
+        }
+
+        private void LetGo()
+        {
             started = false;
             stickInUse = false;
             levelling = false;
@@ -98,8 +128,17 @@ namespace FlightSimulator.Flight
         {
             if (!plane.enabled || plane.IsGrounded)
             {
-                Reset();
+                LetGo();
+                IsLanding &= plane.enabled;
                 onTheGround.Fly(input, deltaTime);
+
+                // Up is up here too, so that the same key that climbs takes off.
+                input.Pitch = Up;
+                if (IsLanding)
+                {
+                    RollOut(input);
+                }
+
                 return;
             }
 
@@ -120,6 +159,12 @@ namespace FlightSimulator.Flight
             else
             {
                 Point(nose, path, deltaTime);
+            }
+
+            if (ShouldLand(velocity))
+            {
+                Land(input, velocity, path);
+                return;
             }
 
             Vector3 wanted = Aim;
@@ -151,9 +196,7 @@ namespace FlightSimulator.Flight
         /// <summary>Moves the aim with the mouse or the stick.</summary>
         private void Point(Vector3 nose, Vector3 path, float deltaTime)
         {
-            // Up is up. Turning Invert pitch on gives the stick of a plane, where back is up.
-            float up = GameSettings.InvertPitch ? actions.Pitch : -actions.Pitch;
-            var pushed = new Vector2(actions.Roll, up);
+            var pushed = new Vector2(actions.Roll, Up);
             stick = Vector2.MoveTowards(stick, pushed, settings.StickRate * deltaTime);
             if (pushed.magnitude > StickCentre)
             {
@@ -232,6 +275,71 @@ namespace FlightSimulator.Flight
 
             return true;
         }
+
+        /// <summary>
+        /// On the way down to the runway, when the player points more or less along it and is not moving the stick or
+        /// the mouse, nor asking for more speed. Once it starts it goes on until the plane stops.
+        /// </summary>
+        private bool ShouldLand(Vector3 velocity)
+        {
+            if (Runway == null)
+            {
+                return false;
+            }
+
+            bool isFlying = stickInUse || actions.Throttle > SpeedButton || actions.Point.magnitude > TakeOverPixels;
+            if (isFlying)
+            {
+                takenOverUntil = Time.time + TakeOverTime;
+                IsLanding = false;
+            }
+
+            if (IsLanding || Time.time < takenOverUntil)
+            {
+                return IsLanding;
+            }
+
+            LandingApproach approach = Runway.ApproachFrom(plane.transform.position);
+            IsLanding = approach.IsComingIn(plane.transform.position, velocity)
+                && Vector3.Angle(Vector3.ProjectOnPlane(Aim, Vector3.up), approach.Forward) < LandingAimAngle;
+            landing = approach;
+            return IsLanding;
+        }
+
+        /// <summary>Flies the way down, levels off and touches the ground. The aim goes along, to show where it is going.</summary>
+        private void Land(PlaneInput input, Vector3 velocity, Vector3 path)
+        {
+            Vector3 wheels = plane.transform.position + Vector3.down * LandingGear.Height;
+            Aim = landing.Guide(wheels, velocity.magnitude);
+
+            bool isTouchingDown = wheels.y - landing.Touchdown.y < CutHeight;
+            input.ReleaseControls();
+            input.Throttle = isTouchingDown ? 0f : HoldThrottle + (LandingApproach.Speed - plane.ForwardSpeed) * ThrottleGain;
+            input.AirBrake = isTouchingDown ? 0f : (plane.ForwardSpeed - LandingApproach.Speed - BrakeMargin) * BrakeGain;
+
+            Vector2 steer = AimSteering.Stick(plane.Stats.Airframe, settings, plane.transform.rotation, velocity, path, Aim, Physics.gravity.magnitude);
+            input.Roll = steer.x;
+            input.Pitch = steer.y;
+        }
+
+        /// <summary>After the touchdown: brakes and keeps to the middle of the runway until the plane stops or the player gives it power.</summary>
+        private void RollOut(PlaneInput input)
+        {
+            if (actions.Throttle > SpeedButton || plane.ForwardSpeed < StoppedSpeed)
+            {
+                IsLanding = false;
+                return;
+            }
+
+            float off = Mathf.DeltaAngle(AimSteering.Heading(landing.Forward), plane.Heading);
+            input.ReleaseControls();
+            input.Throttle = 0f;
+            input.AirBrake = 1f;
+            input.Yaw = -landing.OffsetOf(plane.transform.position) * SteerPerMetre - off * SteerPerDegree;
+        }
+
+        /// <summary>Up is up. Turning Invert pitch on gives the stick of a plane, where back is up.</summary>
+        private float Up => GameSettings.InvertPitch ? actions.Pitch : -actions.Pitch;
 
         private bool IsSlower => actions.Throttle < -SpeedButton;
 

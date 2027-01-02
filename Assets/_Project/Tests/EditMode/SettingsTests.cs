@@ -52,7 +52,7 @@ namespace FlightSimulator.Tests
                              from GameMode mode in System.Enum.GetValues(typeof(GameMode))
                              select ScoreManager.HighScoreKeyFor(difficulty, mode)).ToArray();
 
-            Assert.That(keys, Has.Length.EqualTo(9));
+            Assert.That(keys, Has.Length.EqualTo(12));
             Assert.That(keys, Is.Unique);
             Assert.That(ScoreManager.HighScoreKeyFor(Difficulty.Normal), Is.EqualTo("FlightSimulator.HighScore"), "the best scores already saved are under this name");
         }
