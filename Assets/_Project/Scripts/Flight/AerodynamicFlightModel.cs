@@ -83,6 +83,13 @@ namespace FlightSimulator.Flight
             flying = !state.Grounded;
 
             body.AddForce(frame.TransformDirection(response.LocalForce), ForceMode.Force);
+
+            // On its wheels, the landing gear is what turns the plane.
+            if (plane.HasWheelsOnGround)
+            {
+                return;
+            }
+
             body.angularVelocity = frame.TransformDirection(response.LocalAngularVelocity);
             if (response.PivotVelocity != Vector3.zero)
             {

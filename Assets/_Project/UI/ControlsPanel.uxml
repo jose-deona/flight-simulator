@@ -63,7 +63,7 @@
                 <ui:Label text="F" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>
             <ui:VisualElement name="action-Flares" class="controls-row">
-                <ui:Label text="FLARES" class="controls-action" />
+                <ui:Label text="FLARES / GEAR" class="controls-action" />
                 <ui:Label text="CROSS" class="controls-key controls-key--gamepad" />
                 <ui:Label text="X" class="controls-key controls-key--keyboard" />
             </ui:VisualElement>

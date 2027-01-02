@@ -12,7 +12,8 @@ namespace FlightSimulator.Modes
     /// mission is the scene as it is, so there it only puts the enemies on the same side, or the pilots
     /// would shoot down the drones that cross in front of them. In the other modes it takes the target
     /// drones away, puts as many AI pilots as the mode needs, gives every plane its <see cref="Team"/>
-    /// and the pilots their lives, and lets each pilot pick its own target.
+    /// and the pilots their lives, and lets each pilot pick its own target. In a free flight there is nobody else,
+    /// and the player waits on the runway (<see cref="FreeFlight"/>).
     ///
     /// The rest of the game does not know about modes: planes only know their team, and the match is
     /// still won by bringing down every <see cref="Enemy"/>, which the player's allies are not.
@@ -81,6 +82,20 @@ namespace FlightSimulator.Modes
             foreach (GameObject plane in missionOnly)
             {
                 plane.SetActive(false);
+            }
+
+            if (GameSettings.GameMode == GameMode.FreeFlight)
+            {
+                Gather(0);
+
+                // No pilots, so nobody to give a brain to.
+                if (TryGetComponent(out EnemyBrains brains))
+                {
+                    brains.enabled = false;
+                }
+
+                player.gameObject.AddComponent<FreeFlight>().Prepare(cityCentre);
+                return;
             }
 
             Join(player.gameObject, PlayerTeam);

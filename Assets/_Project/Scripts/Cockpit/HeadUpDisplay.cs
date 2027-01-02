@@ -207,6 +207,7 @@ namespace FlightSimulator.Cockpit
 
             if (gun != null && gun.isActiveAndEnabled)
             {
+                data.HasGun = true;
                 data.GunHeat = gun.Heat;
                 data.GunOverheated = gun.IsOverheated;
             }

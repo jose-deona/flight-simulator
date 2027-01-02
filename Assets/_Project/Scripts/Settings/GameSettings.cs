@@ -110,7 +110,7 @@ namespace FlightSimulator.Settings
         /// <summary>Who fights whom. Chosen in the main menu and read by a match when it starts.</summary>
         public static GameMode GameMode
         {
-            get => (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(GameModeKey, (int)GameMode.Mission), (int)GameMode.Mission, (int)GameMode.FreeForAll);
+            get => (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(GameModeKey, (int)GameMode.Mission), (int)GameMode.Mission, (int)GameMode.FreeFlight);
             set
             {
                 PlayerPrefs.SetInt(GameModeKey, (int)value);

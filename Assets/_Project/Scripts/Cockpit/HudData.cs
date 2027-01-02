@@ -38,6 +38,8 @@ namespace FlightSimulator.Cockpit
         public bool HasFlares;
         public int Flares;
 
+        public bool HasGun;
+
         /// <summary>Gun heat, 0 to 1.</summary>
         public float GunHeat;
         public bool GunOverheated;

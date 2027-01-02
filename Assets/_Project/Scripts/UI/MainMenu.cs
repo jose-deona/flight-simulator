@@ -161,7 +161,7 @@ namespace FlightSimulator.UI
         /// <summary>Goes to the next mode (+1) or the one before (-1), round and round.</summary>
         private void ChangeMode(int step)
         {
-            const int modes = (int)GameMode.FreeForAll + 1;
+            const int modes = (int)GameMode.FreeFlight + 1;
             GameSettings.GameMode = (GameMode)(((int)GameSettings.GameMode + step + modes) % modes);
             GameSettings.Save();
             ShowMode();

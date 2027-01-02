@@ -8,10 +8,16 @@
             <ui:Label name="missile-warning" text="MISSILE" class="missile-warning" />
             <ui:Label name="overheat-warning" text="OVERHEAT" class="overheat-warning" />
         </ui:VisualElement>
-        <ui:VisualElement name="crosshair" class="crosshair on-hud" picking-mode="Ignore">
+        <ui:VisualElement name="crosshair" class="crosshair on-hud combat-only" picking-mode="Ignore">
             <ui:VisualElement class="crosshair-dot" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="aim-mark" class="aim-mark" picking-mode="Ignore" />
+        <ui:VisualElement name="way-mark" class="way-mark" picking-mode="Ignore">
+            <ui:Label text="LANDING" class="way-label" picking-mode="Ignore" />
+            <ui:Label name="way-distance" text="" class="way-label" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="flight-hint" text="" class="flight-hint" picking-mode="Ignore" />
+        <ui:Label name="landing-report" text="" class="landing-report" picking-mode="Ignore" />
         <ui:VisualElement name="target-marker" class="target-marker on-hud" picking-mode="Ignore" />
         <ui:VisualElement class="panel">
             <ui:VisualElement class="readout readout--on-instruments">
@@ -47,37 +53,45 @@
                     <ui:VisualElement name="health-fill" class="health-fill" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="readout on-hud">
+            <ui:VisualElement class="readout on-hud combat-only">
                 <ui:Label text="MSL" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="missile-reload" class="missile-reload" />
                 </ui:VisualElement>
                 <ui:Label name="missile-count" text="-" class="readout-unit missile-count" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout on-hud">
+            <ui:VisualElement class="readout on-hud combat-only">
                 <ui:Label text="FLR" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="flare-reload" class="flare-reload" />
                 </ui:VisualElement>
                 <ui:Label name="flare-count" text="-" class="readout-unit flare-count" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout on-hud">
+            <ui:VisualElement class="readout on-hud combat-only">
                 <ui:Label text="GUN" class="readout-label" />
                 <ui:VisualElement class="throttle-track">
                     <ui:VisualElement name="gun-heat-fill" class="gun-heat-fill" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout combat-only">
                 <ui:Label text="LIV" class="readout-label" />
                 <ui:Label name="lives-value" text="-" class="readout-value lives-value" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout combat-only">
                 <ui:Label text="ENY" class="readout-label" />
                 <ui:Label name="enemies-value" text="-" class="readout-value" />
             </ui:VisualElement>
-            <ui:VisualElement class="readout">
+            <ui:VisualElement class="readout combat-only">
                 <ui:Label text="SCR" class="readout-label" />
                 <ui:Label name="score-value" text="-" class="readout-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout free-flight-only">
+                <ui:Label text="GEAR" class="readout-label" />
+                <ui:Label name="gear-value" text="DOWN" class="readout-value readout-value--word" />
+            </ui:VisualElement>
+            <ui:VisualElement class="readout free-flight-only">
+                <ui:Label text="BEST" class="readout-label" />
+                <ui:Label name="best-landing-value" text="-" class="readout-value" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="minimap" class="minimap minimap--hidden" picking-mode="Ignore">

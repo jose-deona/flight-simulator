@@ -83,6 +83,13 @@ namespace FlightSimulator.Flight
         private Vector3 AroundBuildings(Vector3 position, Vector3 velocity, Vector3 wanted, float lowest, float stallSpeed, float gravity)
         {
             float speed = velocity.magnitude;
+            if (speed < 1f)
+            {
+                // Almost stopped there is no course to check.
+                IsDetouring = false;
+                return wanted;
+            }
+
             float highest = settings.MaxClimbAngle * Mathf.InverseLerp(stallSpeed * ClimbSpeedRatio, stallSpeed * FullClimbSpeedRatio, speed);
             wanted = AimSteering.LimitClimb(wanted, lowest, highest);
 

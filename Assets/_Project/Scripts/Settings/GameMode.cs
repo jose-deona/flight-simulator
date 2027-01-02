@@ -1,6 +1,6 @@
 namespace FlightSimulator.Settings
 {
-    /// <summary>Who fights whom in a match. Chosen in the main menu.</summary>
+    /// <summary>Who fights whom in a match, if anyone does. Chosen in the main menu.</summary>
     public enum GameMode
     {
         /// <summary>The player alone against the trained pilots and the target drones.</summary>
@@ -11,5 +11,8 @@ namespace FlightSimulator.Settings
 
         /// <summary>Everyone against everyone.</summary>
         FreeForAll = 2,
+
+        /// <summary>Nobody to fight: the player takes off from the runway, flies over the city and lands.</summary>
+        FreeFlight = 3,
     }
 }
