@@ -23,8 +23,11 @@ namespace FlightSimulator.UI
             return true;
         }
 
-        /// <summary>The same, but a point off the screen stays at its edge, <paramref name="margin"/> pixels in.</summary>
-        public static bool PlaceInside(VisualElement element, Vector3 worldPoint, float size, float margin)
+        /// <summary>
+        /// The same, but a point off the screen stays at its edge, <paramref name="margin"/> pixels in, or
+        /// <paramref name="bottomMargin"/> at the bottom if there is something else there.
+        /// </summary>
+        public static bool PlaceInside(VisualElement element, Vector3 worldPoint, float size, float margin, float bottomMargin = 0f)
         {
             if (!HudView.TryGetPoint(element.panel, worldPoint, out Vector2 point))
             {
@@ -33,9 +36,16 @@ namespace FlightSimulator.UI
 
             Rect screen = element.panel.visualTree.layout;
             point.x = Mathf.Clamp(point.x, margin, Mathf.Max(margin, screen.width - margin));
-            point.y = Mathf.Clamp(point.y, margin, Mathf.Max(margin, screen.height - margin));
+            point.y = Mathf.Clamp(point.y, margin, Mathf.Max(margin, screen.height - Mathf.Max(margin, bottomMargin)));
             MoveTo(element, point, size);
             return true;
+        }
+
+        /// <summary>Puts it halfway up one side of the screen, to say that what it marks is behind, on that side.</summary>
+        public static void PlaceAtSide(VisualElement element, bool right, float size, float margin)
+        {
+            Rect screen = element.panel.visualTree.layout;
+            MoveTo(element, new Vector2(right ? screen.width - margin : margin, screen.height / 2f), size);
         }
 
         private static void MoveTo(VisualElement element, Vector2 centre, float size)

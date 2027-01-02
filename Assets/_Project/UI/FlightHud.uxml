@@ -87,7 +87,7 @@
             </ui:VisualElement>
             <ui:VisualElement class="readout free-flight-only">
                 <ui:Label text="GEAR" class="readout-label" />
-                <ui:Label name="gear-value" text="DOWN" class="readout-value" />
+                <ui:Label name="gear-value" text="DOWN" class="readout-value readout-value--word" />
             </ui:VisualElement>
             <ui:VisualElement class="readout free-flight-only">
                 <ui:Label text="BEST" class="readout-label" />

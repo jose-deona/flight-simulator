@@ -36,6 +36,11 @@
     color: rgb(120, 255, 170);
 }
 
+/* A word is wider than a number. */
+.readout-value--word {
+    font-size: 24px;
+}
+
 .readout-unit {
     margin-left: 6px;
     font-size: 16px;
@@ -421,8 +426,8 @@
 .way-mark {
     display: none;
     position: absolute;
-    width: 90px;
-    height: 90px;
+    width: 160px;
+    height: 160px;
     align-items: center;
     justify-content: center;
 }
@@ -436,9 +441,9 @@
     padding: 0;
     -unity-text-align: middle-center;
     -unity-font-style: bold;
-    font-size: 18px;
-    color: rgb(120, 255, 170);
-    text-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 /* Cockpit view: the instruments on the dashboard already show these, so the HUD hides them. */

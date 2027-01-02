@@ -19,8 +19,11 @@ namespace FlightSimulator.UI
         private const string MarkVisibleClass = "way-mark--visible";
 
         /// <summary>Width and height in pixels; must match .way-mark in FlightHud.uss.</summary>
-        private const float MarkSize = 90f;
-        private const float EdgeMargin = 70f;
+        private const float MarkSize = 160f;
+        private const float EdgeMargin = 90f;
+
+        /// <summary>The same at the bottom, where the minimap is.</summary>
+        private const float BottomMargin = 320f;
 
         /// <summary>Distance of the mark along the way down, in metres: where to join it.</summary>
         private const float JoinDistance = 3000f;
@@ -109,12 +112,11 @@ namespace FlightSimulator.UI
             bestValue.text = flight.Judge.Best > 0 ? flight.Judge.Best.ToString() : "-";
 
             Vector3 join = flight.WayDown.PathPoint(JoinDistance);
-            bool isMarked = isFlying && !flight.IsComingIn && owner.Altitude > GearUpHeight
-                && ScreenMark.PlaceInside(wayMark, join, MarkSize, EdgeMargin);
+            bool isMarked = isFlying && !flight.IsComingIn && owner.Altitude > GearUpHeight;
             wayMark.EnableInClassList(MarkVisibleClass, isMarked);
             if (isMarked)
             {
-                wayDistance.text = $"{Vector3.Distance(owner.transform.position, join) / 1000f:0.0} km";
+                MarkWayDown(join);
             }
 
             if (Time.time >= reportUntil || owner.Input.Throttle > 0.5f)
@@ -122,6 +124,22 @@ namespace FlightSimulator.UI
                 report.text = "";
                 hint.text = owner.enabled ? Hint(isFlying) : "";
             }
+        }
+
+        /// <summary>Marks where the way down starts. Behind the plane it goes to a side, with an arrow to turn that way.</summary>
+        private void MarkWayDown(Vector3 join)
+        {
+            Vector3 towards = join - owner.transform.position;
+            string distance = (towards.magnitude / 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " km";
+            if (!ScreenMark.PlaceInside(wayMark, join, MarkSize, EdgeMargin, BottomMargin))
+            {
+                Vector3 level = Vector3.ProjectOnPlane(owner.transform.forward, Vector3.up);
+                bool isRight = Vector3.Dot(Vector3.Cross(Vector3.up, level), towards) > 0f;
+                ScreenMark.PlaceAtSide(wayMark, isRight, MarkSize, EdgeMargin);
+                distance = isRight ? distance + " >" : "< " + distance;
+            }
+
+            wayDistance.text = distance;
         }
 
         /// <summary>What to do now, or nothing when it is clear.</summary>
@@ -175,10 +193,10 @@ namespace FlightSimulator.UI
 
             string grade = landing.Score >= 90 ? "PERFECT LANDING" : landing.Score >= 75 ? "GREAT LANDING" : landing.Score >= 50 ? "GOOD LANDING" : "ROUGH LANDING";
             string place = !landing.IsOnRunway ? "OFF THE RUNWAY"
-                : $"{landing.Offset:0} m OFF THE MIDDLE      {Mathf.Abs(landing.PastMarks):0} m {(landing.PastMarks < 0f ? "BEFORE" : "PAST")} THE MARKS";
+                : $"{landing.Offset:0} m OFF THE MIDDLE  /  {Mathf.Abs(landing.PastMarks):0} m {(landing.PastMarks < 0f ? "BEFORE" : "PAST")} THE MARKS";
             string record = landing.Score >= best ? "NEW BEST" : $"BEST {best}";
             string sink = landing.Sink.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-            return $"{grade}  {landing.Score}\n<size=45%>{sink} m/s DOWN      {place}\n{record}</size>";
+            return $"{grade}  {landing.Score}\n<size=45%>{sink} m/s DOWN  /  {place}\n{record}</size>";
         }
 
         private void Forget()
